@@ -26,7 +26,7 @@ Independent project
 
 <div class="paper-links">
   <a class="paper-button" href="https://github.com/goodboychan/qnx-hackathon"><i class="fab fa-github"></i> Code and results (GitHub)</a>
-  <a class="paper-button" href="https://www.youtube.com/watch?v=FhvpcueTXqg"><i class="fab fa-youtube"></i> Video (2:55)</a>
+  <a class="paper-button" href="https://www.youtube.com/watch?v=zqQsZ2Ogd5E"><i class="fab fa-youtube"></i> Video (2:50)</a>
   <a class="paper-button" href="https://github.com/goodboychan/qnx-hackathon/blob/main/docs/codelab.md"><i class="fas fa-book"></i> Codelab</a>
   <a class="paper-button" href="https://github.com/qnx/bsp_raspberrypi-bcm2712-rpi5/pull/4"><i class="fas fa-code-branch"></i> Upstream BSP fix</a>
 </div>
@@ -35,7 +35,7 @@ Independent project
 ## TL;DR
 
 ::: {.paper-tldr}
-A robot that runs AI next to its motors needs the motors to stay safe when the AI fails. We rebuilt a face-tracking robot head from scratch on QNX 8.0 and a Raspberry Pi 5 so that the vision and the motion are separate processes, and the vision never drives a servo. Kill the vision process in the middle of a move and **301 ms** later the servo server turns the head home. QNX's System Launch and Monitor restarts the tracker, which sees its first frame **610 ms** after it starts and greets the face again, with no reboot. A frozen tracker and an impossible command end the same way: the head goes home or stops at the joint limit.
+A robot that runs AI next to its motors needs the motors to stay safe when the AI fails. We rebuilt a face-tracking robot head from scratch on QNX 8.0 and a Raspberry Pi 5 so that the vision and the motion are separate processes, and the vision never drives a servo. Kill the vision process in the middle of a move and **301 ms** later the servo server turns the head home. QNX's System Launch and Monitor restarts the tracker, which finds the face and greets it again, with no reboot. A frozen tracker and an impossible command end the same way: the head goes home or stops at the joint limit.
 :::
 
 ::: {.paper-teaser}
@@ -55,13 +55,13 @@ A robot that runs AI next to its motors needs the motors to stay safe when the A
 :::
 
 ::: {.paper-metric}
-<strong>610 ms</strong>
-<span>from the restart to the new tracker's first camera frame; 2.0 s after starting it greets the face again</span>
+<strong>315 ms &rarr; home</strong>
+<span>from freezing the tracker to servod's watchdog turning the head home</span>
 :::
 
 ::: {.paper-metric}
-<strong>5 &micro;s vs 13 &micro;s</strong>
-<span>worst wake-up of a 1 ms real-time loop on the same Pi 5, idle: QNX 8.0 against Linux and Linux PREEMPT_RT</span>
+<strong>9999 &rarr; 1570 &micro;s</strong>
+<span>an impossible pan command, clamped by servod to the joint limit</span>
 :::
 :::
 
@@ -83,7 +83,7 @@ The tracker finds and recognizes faces on the device, but it can only write targ
 ::: {.paper-summary-card}
 ### Outcome
 
-On QNX 8.0 on a Raspberry Pi 5, the head recovers from a killed tracker without a reboot and stays safe through a frozen tracker and an impossible command. Neither process runs as root. On the same Pi, QNX had the shortest worst-case wake-up under every load we tried, and it lost on vision throughput under heavy memory traffic.
+On QNX 8.0 on a Raspberry Pi 5, the head recovers from a killed tracker without a reboot and stays safe through a frozen tracker and an impossible command. Neither process runs as root, and the codelab takes a reader from an empty SD card to the same robot.
 :::
 :::
 
@@ -93,7 +93,7 @@ On QNX 8.0 on a Raspberry Pi 5, the head recovers from a killed tracker without 
 ![Each box is its own process. The tracker's only way to move the head is a write() to /dev/servo, which QNX delivers to servod as a message.](assets/architecture.png){.paper-image}
 
 ::: {.paper-media-caption}
-The tracker runs UltraFace (face detection, 26 ms per frame at the camera's 29 fps) and SFace (face recognition) on ONNX Runtime, at `SCHED_FIFO` priority 60 on CPU 3, as an ordinary user. servod gives up root right after it registers its paths. With autostart enabled, the head is tracking 14 s after power-on.
+The tracker runs UltraFace (face detection, 26 ms per frame at the camera's 29 fps) and SFace (face recognition) on ONNX Runtime, at `SCHED_FIFO` priority 60 on CPU 3, as an ordinary user. servod gives up root right after it registers its paths. With autostart enabled, the robot starts at power-on.
 :::
 :::
 
@@ -103,7 +103,7 @@ The tracker runs UltraFace (face detection, 26 ms per frame at the camera's 29 f
 ::: {.pipeline-stage}
 <span>Crash</span>
 <strong>`slay -s KILL tracker`</strong>
-<p>servod reports 301 ms of silence and turns the head home. SLM restarts the tracker; its first frame arrives 610 ms after it starts, and 2.0 s in it greets the face again.</p>
+<p>servod reports 301 ms of silence and turns the head home. SLM restarts the tracker, which finds the face and greets it again.</p>
 :::
 
 ::: {.pipeline-arrow}
@@ -135,7 +135,7 @@ The tracker runs UltraFace (face detection, 26 ms per frame at the camera's 29 f
 
 ![Left: the robot. Right: the command terminal and the robot's log, recorded at the same time. The numbered lines are taken from that log.](assets/crash_live.jpg){.paper-image}
 
-The tracker was killed in the middle of tracking a face. No other process on the Pi noticed: the camera service, servod and the shell kept running, and the head was tracking again about two seconds later. An earlier kill in the same session gave 320 ms and 487 ms.
+The tracker was killed in the middle of tracking a face. No other process on the Pi noticed: the camera service, servod and the shell kept running, and the head was tracking again without a reboot. An earlier kill in the same session ended the same way, with the watchdog at 320 ms.
 :::
 
 ::: {.paper-result-card}
@@ -158,42 +158,6 @@ One shell line freezes the tracker, writes 9999 to `/dev/servo/pan` sixty times,
 ### Found along the way
 
 - The Pi 5 Quick Start image does not boot with bootloaders from 2026-06-17 on: its `config.txt` asks for `kernel_address=0x8000000`, but the image is linked to run at 0x80000. Setting 0x80000 fixes it.
-- QNX starts its graphics stack even with no monitor, and the 1080p scan-out costs about 0.5 GB/s of DRAM bandwidth.
-- QNX's default `memset` is 8&times; slower than its NEON variant; `LIBC_STRINGS=aarch64_neon` selects it.
-:::
-
-::: {.paper-result-card .paper-result-wide}
-### Scheduling latency: QNX 8.0 against Linux on the same Pi
-
-![Worst wake-up of a 1 ms real-time loop, worst of three 5-minute runs per condition.](assets/latency.png){.paper-image}
-
-| Worst wake-up per run (&micro;s) | Idle | Memory 3 &times; 600 MB/s | Pipe IPC | UDP 20k pps |
-|---|---:|---:|---:|---:|
-| Linux stock | 13 / 12 / 13 | 93 / 71 / 83 | 13 / 13 / 16 | 15 / 12 / 15 |
-| Linux PREEMPT_RT | 13 / 12 / 10 | 61 / 65 / 102 | 16 / 15 / 14 | 13 / 9 / 13 |
-| **QNX 8.0** | **5 / 5 / 5** | **61 / 63 / 59** | **11 / 8 / 8** | **8 / 6 / 6** |
-
-A 1 ms `SCHED_FIFO` loop on CPU 3 while CPUs 0 to 2 run a background load, with the CPU fixed at 1.5 GHz: 5 minutes &times; 3 runs per condition, 900,000 wake-ups each. QNX had the shortest and most repeatable worst case in every condition. Linux had the lower median under memory and IPC load.
-:::
-
-::: {.paper-result-card .paper-result-wide}
-### The whole robot loop
-
-| Callback &rarr; servo, p50 / max (ms) | Idle | Memory load |
-|---|---:|---:|
-| Linux stock | 23.2 / 34.4 (28.3 fps) | 30.2 / 33.6 (29.3 fps) |
-| Linux PREEMPT_RT | 23.3 / 26.2 (29.4 fps) | 32.1 / 35.9 (29.3 fps) |
-| QNX 8.0 | 27.1 / 29.8 (29.3 fps) | **79.6 / 99.4 (12.3 fps)** |
-
-Camera &rarr; face detection &rarr; servo command, 60 s &times; 3 runs per condition, with the same tracker built for each OS.
-:::
-
-::: {.paper-result-card .paper-result-wide}
-### Where QNX lost
-
-![Face-tracking frame rate on the robot with three cores copying 600 MB/s each.](assets/vision.png){.paper-image}
-
-Idle, all three keep up with the camera. Under memory load QNX's face detector slows to a third: on this board QNX's DRAM write bandwidth is lower than Linux's, so the same load nearly fills the memory bus. We traced part of it to QNX's display scan-out, which runs even with no monitor (about 0.5 GB/s), and ruled out five other causes. The motion stays on servod's own profile, so slower vision means a later reaction, not an unsafe move.
 :::
 :::
 
@@ -211,7 +175,7 @@ We kept the kit's shell, servos and eye camera and replaced its Arduino Mega and
 
 ```{=html}
 <div style="position:relative;width:100%;aspect-ratio:16/9;margin:0.5rem 0 1.5rem">
-  <iframe src="https://www.youtube-nocookie.com/embed/FhvpcueTXqg" title="When the AI Crashes, the Robot Doesn't (2:55)" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  <iframe src="https://www.youtube-nocookie.com/embed/zqQsZ2Ogd5E" title="When the AI Crashes, the Robot Doesn't (2:50)" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 </div>
 ```
 
@@ -235,7 +199,6 @@ We kept the kit's shell, servos and eye camera and replaced its Arduino Mega and
 | Abilities | `drop_privileges()` in `servod.c` |
 | Camera API | `src/tracker/cam_qnx.c` |
 | I2C | `i2c_write()` in `src/tracker/servo.c` |
-| High-resolution timers | `src/rt_loop.c`, the latency benchmark |
 | ONNX Runtime package | `src/tracker/face_ort.c` (`apk add onnxruntime`) |
 :::
 :::
@@ -248,7 +211,7 @@ We kept the kit's shell, servos and eye camera and replaced its Arduino Mega and
 
 - The safety rules live in the one process that can reach the servos, so a crash, a freeze and a bad command from the AI all end the same way.
 - On QNX the boundary is a file path. Any client, including a shell, gets the same clamping and the same watchdog.
-- Latency and throughput are separate questions. QNX had the tightest worst case on this Pi, and the face detector lost the most under memory load.
+- Hobby servos report nothing back, so the limits were found by hand once and are enforced in one place.
 :::
 
 ::: {.paper-summary-card}
@@ -257,13 +220,13 @@ We kept the kit's shell, servos and eye camera and replaced its Arduino Mega and
 - One robot, one camera, and a few runs of each failure in the recorded session (kills: 320 and 301 ms; freezes: 315 and 313 ms).
 - Hobby servos give no position feedback, so "home" is the position servod commands, not a measured angle.
 - A frozen tracker is held safe, but nothing restarts it until it resumes.
-- The rest of the vision slowdown under memory load is not explained, and the upstream BSP fix is still an open pull request.
+- The upstream BSP fix is still an open pull request.
 :::
 
 ::: {.paper-summary-card}
 ### Provenance
 
-Built from scratch for the QNX Global Hackathon 2026 in November and December 2026. Along the way we found why the Raspberry Pi 5 Quick Start image no longer boots on current bootloaders and proposed the fix upstream. The repository has the code, the codelab, the benchmark logs and the results. Code under Apache-2.0.
+Built from scratch for the QNX Global Hackathon 2026 in November and December 2026. Along the way we found why the Raspberry Pi 5 Quick Start image no longer boots on current bootloaders and proposed the fix upstream. The repository has the code and the codelab. Code under Apache-2.0.
 :::
 :::
 
