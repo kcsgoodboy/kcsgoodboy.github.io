@@ -26,7 +26,7 @@ QNX Global Hackathon 2026 &middot; Robotics &amp; Medical &middot; 2026년 11월
 
 <div class="paper-links">
   <a class="paper-button" href="https://github.com/goodboychan/qnx-hackathon"><i class="fab fa-github"></i> 코드와 결과 (GitHub)</a>
-  <a class="paper-button" href="https://www.youtube.com/watch?v=zqQsZ2Ogd5E"><i class="fab fa-youtube"></i> 영상 (2:50)</a>
+  <a class="paper-button" href="https://www.youtube.com/watch?v=gEOLMjhV1A4"><i class="fab fa-youtube"></i> 영상 (2:58)</a>
   <a class="paper-button" href="https://github.com/goodboychan/qnx-hackathon/blob/main/docs/codelab.md"><i class="fas fa-book"></i> 코드랩</a>
   <a class="paper-button" href="https://github.com/qnx/bsp_raspberrypi-bcm2712-rpi5/pull/4"><i class="fas fa-code-branch"></i> 업스트림 BSP 수정</a>
 </div>
@@ -93,7 +93,7 @@ Raspberry Pi 5의 QNX 8.0에서 tracker를 죽여도 재부팅 없이 복구되�
 ![상자 하나가 프로세스 하나입니다. tracker가 머리를 움직일 방법은 /dev/servo에 write()하는 것뿐이고, QNX는 이를 servod에게 메시지로 전달합니다.](assets/architecture.png){.paper-image}
 
 ::: {.paper-media-caption}
-tracker는 ONNX Runtime으로 UltraFace(얼굴 검출, 카메라 29 fps에서 프레임당 26 ms)와 SFace(얼굴 인식)를 돌리며, 일반 사용자 권한으로 CPU 3에서 `SCHED_FIFO` 우선순위 60으로 실행됩니다. servod는 경로를 등록하자마자 root 권한을 버립니다. 자동 시작을 켜 두면 전원을 넣을 때 로봇이 바로 시작됩니다.
+tracker는 ONNX Runtime으로 UltraFace(얼굴 검출, 프레임당 26 ms)와 SFace(얼굴 인식)를 돌리며, 일반 사용자 권한으로 CPU 3에서 `SCHED_FIFO` 우선순위 60으로 실행됩니다. servod는 경로를 등록하자마자 root 권한을 버립니다. 자동 시작을 켜 두면 전원을 넣을 때 로봇이 바로 시작됩니다.
 :::
 :::
 
@@ -175,7 +175,7 @@ tracker는 ONNX Runtime으로 UltraFace(얼굴 검출, 카메라 29 fps에서 �
 
 ```{=html}
 <div style="position:relative;width:100%;aspect-ratio:16/9;margin:0.5rem 0 1.5rem">
-  <iframe src="https://www.youtube-nocookie.com/embed/zqQsZ2Ogd5E" title="When the AI Crashes, the Robot Doesn't (2:50)" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  <iframe src="https://www.youtube-nocookie.com/embed/gEOLMjhV1A4" title="When the AI Crashes, the Robot Doesn't (2:58)" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 </div>
 ```
 

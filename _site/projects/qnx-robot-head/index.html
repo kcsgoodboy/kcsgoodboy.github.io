@@ -183,7 +183,7 @@ When the AI Crashes, the Robot Doesn’t
 <p>Independent project</p>
 </div>
 <div class="paper-links">
-<p><a class="paper-button" href="https://github.com/goodboychan/qnx-hackathon"><i class="fab fa-github"></i> Code and results (GitHub)</a> <a class="paper-button" href="https://www.youtube.com/watch?v=zqQsZ2Ogd5E"><i class="fab fa-youtube"></i> Video (2:50)</a> <a class="paper-button" href="https://github.com/goodboychan/qnx-hackathon/blob/main/docs/codelab.md"><i class="fas fa-book"></i> Codelab</a> <a class="paper-button" href="https://github.com/qnx/bsp_raspberrypi-bcm2712-rpi5/pull/4"><i class="fas fa-code-branch"></i> Upstream BSP fix</a></p>
+<p><a class="paper-button" href="https://github.com/goodboychan/qnx-hackathon"><i class="fab fa-github"></i> Code and results (GitHub)</a> <a class="paper-button" href="https://www.youtube.com/watch?v=gEOLMjhV1A4"><i class="fab fa-youtube"></i> Video (2:58)</a> <a class="paper-button" href="https://github.com/goodboychan/qnx-hackathon/blob/main/docs/codelab.md"><i class="fas fa-book"></i> Codelab</a> <a class="paper-button" href="https://github.com/qnx/bsp_raspberrypi-bcm2712-rpi5/pull/4"><i class="fas fa-code-branch"></i> Upstream BSP fix</a></p>
 </div>
 </div>
 <section id="tldr" class="level2"><h2 class="anchored" data-anchor-id="tldr">TL;DR</h2>
@@ -229,7 +229,7 @@ When the AI Crashes, the Robot Doesn’t
 <figcaption>Each box is its own process. The tracker’s only way to move the head is a write() to /dev/servo, which QNX delivers to servod as a message.</figcaption></figure>
 </div>
 <div class="paper-media-caption">
-<p>The tracker runs UltraFace (face detection, 26 ms per frame at the camera’s 29 fps) and SFace (face recognition) on ONNX Runtime, at <code>SCHED_FIFO</code> priority 60 on CPU 3, as an ordinary user. servod gives up root right after it registers its paths. With autostart enabled, the robot starts at power-on.</p>
+<p>The tracker runs UltraFace (face detection, 26 ms per frame) and SFace (face recognition) on ONNX Runtime, at <code>SCHED_FIFO</code> priority 60 on CPU 3, as an ordinary user. servod gives up root right after it registers its paths. With autostart enabled, the robot starts at power-on.</p>
 </div>
 </div>
 </section><section id="three-ways-for-the-ai-to-fail" class="level2"><h2 class="anchored" data-anchor-id="three-ways-for-the-ai-to-fail">Three ways for the AI to fail</h2>
@@ -304,7 +304,7 @@ servod clamps the request to the pan limit, 1570 µs, and moves there on its pro
 <p>We kept the kit’s shell, servos and eye camera and replaced its Arduino Mega and servo board. The CRICKIT drives the servos over I2C from its own 5 V supply, so three jumper wires (SDA, SCL, GND) connect it to the Pi. Hobby servos report no position, so the servo map (home, limits and direction of each joint) was found by moving one joint at a time with the head supported; the <a href="https://github.com/goodboychan/qnx-hackathon/blob/main/docs/codelab.md">codelab</a> walks through it.</p>
 </section><section id="video" class="level2"><h2 class="anchored" data-anchor-id="video">Video</h2>
 <div style="position:relative;width:100%;aspect-ratio:16/9;margin:0.5rem 0 1.5rem">
-  <iframe src="https://www.youtube-nocookie.com/embed/zqQsZ2Ogd5E" title="When the AI Crashes, the Robot Doesn't (2:50)" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+  <iframe src="https://www.youtube-nocookie.com/embed/gEOLMjhV1A4" title="When the AI Crashes, the Robot Doesn't (2:58)" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
 </div>
 </section><section id="how-qnx-8.0-is-used" class="level2"><h2 class="anchored" data-anchor-id="how-qnx-8.0-is-used">How QNX 8.0 is used</h2>
 <div class="paper-method">
