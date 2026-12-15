@@ -17,6 +17,29 @@ library(distilltools)
 ## 2026
 
 ::: {.activity-card .activity-highlight}
+**(2026. 12)** As team Chans, I took part in the **Nebius × Positronic Physical AI Competition** and finished 4th of 69 teams on the simulation leaderboard (0.650). The entry serves two robot policies, MolmoBot and pi0.5, from one Docker image and picks one per episode. It trained no new model: the gains came from how the policies are served and from a mix of two public checkpoints.
+`r icon_link(text = "Leaderboard", url = "https://competition.phail.ai/#leaderboard")` 
+`r icon_link(text = "Project", url = "projects/phail-two-policies/")` 
+`r icon_link(text = "Code", url = "https://github.com/goodboychan/phail-two-policies")`
+:::
+
+::: {.activity-card .activity-highlight}
+**(2026. 12)** I participated in NeurIPS 2026 ML Intern Reproduction Hackathon as a solo entry, and submitted **Five NeurIPS 2026 Reinforcement-Learning Claims, Re-run by AI Agents**, re-running one central claim from each of five RL papers using AI coding agents (ML Intern and Claude Code) and computation resources (Modal GPU and Mirendil's Lor Cloud) with results of 3 verified, 1 falsified, and 1 inconclusive.
+
+`r icon_link(icon = "fas fa-link", text = "Project", url = "projects/neurips-2026-rl-reproductions/", target = "_self")`
+`r suppressMessages(icon_link(icon = "hf-icon", text = "HuggingFace Hub", url = "https://huggingface.co/collections/Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026"))`
+`r icon_link(icon = "fab fa-github", text = "GitHub", url = "https://github.com/goodboychan/hf-neurips-repro")`
+:::
+
+::: {.activity-card .activity-highlight}
+**(2026. 12)** I presented a poster entitled **"Same Policy, Different Artifacts: Paired Task Audits for On-Device Neural Control"** at the **NeurIPS 2026 Workshop on On-Device Intelligence: Foundation Models under Real-World Constraints (ODI)** in Sydney, Australia.
+
+`r icon_link(icon = "fas fa-link", text = "Project", url = "projects/paired-task-audits-on-device/", target = "_self")`
+`r icon_link(icon = "fas fa-file-alt", text = "OpenReview", url = "https://openreview.net/forum?id=gvQyNdXzRc")`
+`r icon_link(icon = "fas fa-image", text = "Poster", url = "projects/paired-task-audits-on-device/assets/odi2026_poster.pdf")`
+:::
+
+::: {.activity-card .activity-highlight}
 **(2026. 11)** I participated in QNX Global Hackathon 2026, and built **When the AI Crashes, the Robot Doesn't**, a QNX Application for controlling Robot head with Raspberry PI 5 and Adafruit Crickit HAT.
 
 `r icon_link(icon = "fas fa-link", text = "Project", url = "projects/qnx-robot-head/", target = "_self")`

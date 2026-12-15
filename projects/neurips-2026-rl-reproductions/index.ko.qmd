@@ -1,0 +1,251 @@
+---
+pagetitle: "Five NeurIPS 2026 RL Claims, Re-run by AI Agents"
+description: "NeurIPS 2026 ML Intern Reproduction Hackathon에 혼자 낸 출품작의 프로젝트 페이지입니다. 강화학습 논문 다섯 편에서 핵심 주장을 하나씩 골라 AI 코딩 에이전트(ML Intern, Claude Code)로 다시 실행하고, 논문의 수치 옆에 우리 수치를 두고 verified, falsified, inconclusive로 판정했습니다."
+lang: ko
+page-layout: full
+toc: false
+comments: false
+resources:
+  - assets/*
+---
+
+::: {.paper-project}
+
+::: {.paper-hero}
+<div class="paper-title">Five NeurIPS 2026 Reinforcement-Learning Claims, Re-run by AI Agents</div>
+
+::: {.paper-venue}
+NeurIPS 2026 ML Intern Reproduction Hackathon &middot; 2026년 11월 30일 ~ 12월 14일 &middot; 12월 14일 기준: 다섯 편 모두 제출
+:::
+
+<div class="paper-authors">
+  <a class="paper-author" href="../../about.html">Chanseok Kang</a>
+</div>
+
+::: {.paper-affiliation}
+개인 프로젝트 &middot; 1인 참가
+:::
+
+<div class="paper-links">
+  <a class="paper-button" href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-overview"><i class="fas fa-table-list"></i> 개요 페이지</a>
+  <a class="paper-button" href="https://github.com/goodboychan/hf-neurips-repro"><i class="fas fa-code"></i> 코드</a>
+  <a class="paper-button" href="https://huggingface.co/collections/Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026"><i class="fas fa-layer-group"></i> 전체 결과물</a>
+  <a class="paper-button" href="https://huggingface.co/datasets/chans/neurips26-repro-traces"><i class="fas fa-shoe-prints"></i> 에이전트 기록</a>
+</div>
+:::
+
+## 요약
+
+::: {.paper-tldr}
+이 해커톤은 NeurIPS 2026 논문마다 핵심 주장 하나와, 그 주장을 반증된 것으로 볼 기준을 줍니다. 참가자는 주장을 다시 실행해 verified(검증), falsified(반증), inconclusive(판정 불가) 가운데 하나로 판정하고, 논문 수치 옆에 자기 수치를 적습니다. 이 출품작은 강화학습과 in-context RL 논문 다섯 편을 다룹니다. 논문마다 AI 코딩 에이전트 세션을 따로 열었고, ML Intern이 한 편과 다른 한 편의 첫 작업을, Claude Code가 나머지를 맡았습니다. 결과는 **검증 3편, 반증 1편, 판정 불가 1편**이고, 판정 불가인 한 편은 축소 규모로 실행했습니다. 다섯 편 중 네 편은 반증 기준을 어떻게 적용할지를, 그 기준으로 판정할 실행보다 먼저 git에 커밋했습니다. 페이지의 수치는 모두 커밋된 결과 파일에서 읽었고, 에이전트 세션 기록도 모두 공개되어 있습니다.
+:::
+
+::: {.paper-teaser}
+::: {.paper-figure .paper-figure-main}
+![개요 페이지: 주장마다 질문 하나, 판정, 그리고 논문 수치와 우리 수치.](assets/preview.png){.paper-image}
+
+::: {.paper-media-caption}
+Hugging Face에 있는 [개요 페이지](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-overview)입니다. 논문마다 주장, 계획, 원래 설정과 달라진 점, 결과, 판정을 적은 페이지(logbook)도 따로 있습니다.
+:::
+:::
+:::
+
+::: {.paper-metric-strip}
+::: {.paper-metric}
+<strong>3 &middot; 1 &middot; 1</strong>
+<span>주장 다섯 개 가운데 검증, 반증, 판정 불가</span>
+:::
+
+::: {.paper-metric}
+<strong>9,880개 중 0개</strong>
+<span>우리 시드 40개에서 뽑은 3개 시드 조합 가운데, 학습 400~1000 스텝 네 지점 모두에서 논문의 보상 차이에 닿은 조합의 수 (2605.27946, 반증)</span>
+:::
+
+::: {.paper-metric}
+<strong>0.9999924</strong>
+<span>학습된 트랜스포머 가중치와 손으로 만든 가중치 사이 |코사인 유사도|의 20개 측정 중 최솟값. 논문 값은 1.000 (2605.05755, 검증)</span>
+:::
+:::
+
+## 개요
+
+::: {.paper-summary-grid}
+::: {.paper-summary-card}
+### 문제
+
+해커톤의 주장 목록에는 논문마다 주장 하나와 반증 기준이 있습니다. 제출물은 논문 수치 옆에 우리 수치를 둔 판정과, Hugging Face Hub에 올린 코드, 로그, 결과, 에이전트 기록입니다.
+:::
+
+::: {.paper-summary-card}
+### 접근
+
+논문마다 에이전트 세션 하나를 쓰고, 저자 코드는 특정 커밋에 고정했습니다. 유료 컴퓨팅을 쓰기 전에는 로컬에서 짧게 시간을 재고 비용을 추산했습니다. 다섯 편 중 네 편은 반증 기준을 어떻게 적용할지를 그 기준으로 판정할 실행보다 먼저 정해 두었고, 미리 정하지 못한 것은 README에 따로 적었습니다. 이 저장소 작업에 참여하지 않은 다른 에이전트가 새 x86 머신에서 작업 일부를 다시 실행하고 검토했습니다.
+:::
+
+::: {.paper-summary-card}
+### 결과
+
+검증: 2605.05755(트랜스포머 가중치), 2509.23209(가치 메모, 우리가 직접 학습한 시드 두 개 기준), 2603.20103(행동 반복). 반증: 2605.27946(synthetic gradients)의 보상 부분. 판정 불가: 2605.25267(안전 실드), 논문 학습량의 4.3%.
+:::
+:::
+
+## 진행 방식
+
+::: {.paper-pipeline}
+::: {.pipeline-stage}
+<span>계획</span>
+<strong>주장, 기준, 코드 고정</strong>
+<p>README에 주장과 반증 기준을 인용합니다. 저자 코드는 커밋에 고정하고, 긴 실행 전에 짧게 시간을 재고 비용을 추산합니다.</p>
+:::
+
+::: {.pipeline-arrow}
+&rarr;
+:::
+
+::: {.pipeline-stage}
+<span>실행</span>
+<strong>전체 로그를 남기는 실행</strong>
+<p>논문마다 처음부터 끝까지 도는 스크립트 하나를 Hugging Face Jobs, Modal, 로컬 GPU에서 실행합니다. 실패한 실행도 로그에 남깁니다.</p>
+:::
+
+::: {.pipeline-arrow}
+&rarr;
+:::
+
+::: {.pipeline-stage}
+<span>보고</span>
+<strong>판정과 외부 검토</strong>
+<p>Hub에 논문별 페이지와 결과 데이터셋, 기록을 올리고, 두 번째 에이전트가 작업 일부를 바깥에서 검토합니다.</p>
+:::
+:::
+
+## 결과
+
+::: {.paper-result-grid}
+::: {.paper-result-card .paper-result-wide}
+### 2605.27946: 보상에서 synthetic gradients가 역전파를 이기지 못함 (반증)
+
+![학습 스텝별로 논문의 보상 차이(주황)와 따로 떼어 둔 시드 10~39에서 잰 우리 차이(파랑, 95% 구간), 시드 0~39에서 뽑은 3개 시드 조합 9,880개의 차이(회색).](assets/fig-2605.27946.svg){.paper-image}
+
+*Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency.* 잡음이 섞인 이미지 분류 밴딧에서, synthetic gradients로 학습한 네트워크가 같은 네트워크를 역전파로 학습했을 때보다 보상을 더 받는가? 학습 400~1000 스텝의 보상 우위는 논문이 **+0.081 ~ +0.111**(시드 3개), 우리가 **+0.003 ~ +0.032**(따로 떼어 둔 시드 30개)입니다. 우리 값의 95% 상한인 +0.035 ~ +0.059도 네 지점 모두 논문 값보다 낮습니다. 기울기 오차 부분은 수치로는 재현됩니다. synthetic gradients의 기울기 MSE가 역전파보다 논문에서 약 18배, 우리 실행에서 19.6배 낮습니다. 하지만 같은 실행에서 항상 0을 내놓는 추정기의 MSE가 synthetic gradients보다 31배 더 낮으므로, 이 수치는 기울기를 더 정확히 추정한다는 근거가 되지 못합니다.
+
+12월 13일에는 원인을 찾으려고 저자의 본 실험 스크립트를 본 실험의 synthetic gradient 학습률과 Table 4 설정으로 돌렸습니다(시드 10개). 이 설정에서 synthetic gradients는 거의 학습하지 못해, 1000 스텝에서 0.178로 역전파의 0.481에 크게 못 미쳤습니다. 공개된 코드를 논문에 적힌 설정으로 돌려서는 논문 수치가 나오지 않았고, 그 수치가 어떻게 나왔는지는 저자만 답할 수 있습니다.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946) &middot; [시드 탐색기](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946) &middot; [데이터](https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro) &middot; [코드](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.27946-synthetic-gradients-bandit) &middot; ML Intern, 이어서 Claude Code &middot; Hugging Face T4, 이어서 Modal
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### 2605.05755: 학습된 가중치가 손으로 만든 가중치와 일치 (검증)
+
+![학습된 가중치 블록과 논문의 닫힌 형태 구성 사이의 1 − |cos|, 학습량에 따라.](assets/fig-2605.05755.svg){.paper-image}
+
+*Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement.* MDP 과제 5,000개로 학습한 뒤 학습된 가중치 블록과 손으로 만든 가중치 블록의 코사인 유사도는, 논문이 4개 블록 모두 1.000이고 우리는 20개 측정(블록 4개 &times; 시드 5개) 모두 절댓값 **0.9999924** 이상입니다. 20개 중 8개는 부호가 음수지만, 부호를 뒤집은 가중치도 모델 출력은 같습니다.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755) &middot; [데이터](https://huggingface.co/datasets/chans/transformer-icrl-table1-repro) &middot; [코드](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory) &middot; ML Intern &middot; CPU (Hugging Face Jobs)
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### 2603.20103: 행동을 반복하면 에이전트가 목표에 훨씬 더 자주 도달 (검증)
+
+![설정별 평균 테스트 성공률, 설정마다 시드 5개: 반복 k = 10에서 0.90, 반복 없는 설정은 모두 0.10~0.16, 점선은 논문 값.](assets/fig-2603.20103.png){.paper-image}
+
+*Spectral Alignment in Forward–Backward Representations via Temporal Abstraction.* 방 네 개짜리 미로에서 행동을 10번씩 반복할 때와 반복하지 않을 때의 성공률은 논문이 약 0.87 대 0.20, 우리가 **0.896** [0.860, 0.932] 대 **0.108** [0.080, 0.136]입니다(각 시드 5개, 95% 구간). 반복하지 않는 6개 설정 가운데 가장 높은 값은 0.160입니다.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103) &middot; [데이터](https://huggingface.co/datasets/chans/fb-fourrooms-spectral-repro) &middot; [코드](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2603.20103-fb-spectral-alignment) &middot; Claude Code &middot; 로컬 GPU
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### 2509.23209: 에이전트가 스스로 적은 가치 메모에 의존 (검증, 직접 학습한 시드 두 개)
+
+![두 과제에서 조건별 평균 에피소드 보상(학습 시드 0), 논문(주황)과 우리(파랑), 점은 우리 평가 스트림 20개.](assets/fig-2509.23209.svg){.paper-image}
+
+*Context Value Informed In-Context Reinforcement Learning.* CV-ICRL 에이전트는 행동하면서 자기 가치 추정치를 메모로 계속 적습니다. 이 메모를 0으로 만들거나 고정하면 평균 보상이 논문에서는 0.66~0.85 떨어지고, 우리 실행에서는 과제 2개에서 0.65~0.89(학습 시드 0), 0.67~0.86(시드 1) 떨어집니다. 하락 8개 모두 95% 구간이 0.51 이상에서 시작합니다. 저자가 체크포인트를 공개하지 않아서, 학습한 모델은 모두 우리가 직접 학습한 것입니다.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209) &middot; [설명 페이지](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) &middot; [체크포인트](https://huggingface.co/chans/cvicrl-minigrid-seed0) &middot; [코드](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2509.23209-cv-icrl) &middot; Claude Code &middot; 로컬 GPU
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### 2605.25267: 축소 규모로 본 안전 실드 (판정 불가)
+
+![Q-Barrier 실드가 있을 때와 없을 때 에피소드당 보상과 비용: 논문은 3,000 에포크, 우리는 100, 130 에포크.](assets/fig-2605.25267.svg){.paper-image}
+
+*Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning.* 실드를 쓴 에이전트의 보상에서 쓰지 않은 에이전트의 보상을 빼면, 논문은 3,000 에포크 학습 뒤 +0.28, 우리는 130 에포크(논문 학습량의 4.3%, 시드 1개) 뒤 **&minus;0.047 &plusmn; 0.050**입니다. 같은 방식으로 잰 비용 차이는 논문 &minus;0.79, 우리 &minus;3.62 &plusmn; 0.34입니다. 보상은 늘지 않고 비용만 줄어든 결과는 논문이 주장한 동시 개선이 아니고, 이 규모로는 주장을 반증할 수도 없습니다.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267) &middot; [데이터](https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro) &middot; [코드](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.25267-q-barrier-safe-icrl) &middot; Claude Code &middot; Modal(학습), 로컬 GPU(평가)
+:::
+:::
+
+## 판정 외의 작업
+
+::: {.paper-summary-grid}
+::: {.paper-summary-card}
+### 이론 논문에서 만든 RL 환경
+
+2605.05755의 손으로 만든 구성을 Hub의 RL 환경 두 개로 옮겼습니다. 하나는 Table 1을 다시 실행하고, 다른 하나에서는 에이전트가 가중치를 직접 만들어야 합니다. 두 번째 환경에서 Qwen3-4B 모델을 학습했고([모델](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507), [데모](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo)), 에이전트 시험에서는 API 모델 10개 중 8개가 따로 떼어 둔 과제 18개를 모두 풀었습니다([시험 결과](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials)).
+:::
+
+::: {.paper-summary-card}
+### 결과를 살펴보는 페이지
+
+CV-ICRL 가치 메모의 [설명 페이지](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer), 2605.27946의 시드 40개를 보는 [시드 탐색기](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946), 2605.05755의 [workflow app](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755), [실행 대시보드](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-trackio)(Trackio)가 있습니다.
+:::
+
+::: {.paper-summary-card}
+### 다른 에이전트의 검토
+
+이 저장소 작업에 참여하지 않은 에이전트 Lor가 각 폴더의 안내만 보고 2605.05755와 2605.27946 실행 두 개를 다시 돌렸습니다. 2605.27946과 2605.25267 판정에 우리 파이프라인 버그가 없는지도 검토했는데, 두 판정 모두 바뀌지 않았습니다. 2605.05755 환경과 거기서 학습한 모델을 감사한 결과, 점수가 재현되었고 허점은 찾지 못했습니다. 자세한 내용은 [cleanroom/](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/README.md)에 있습니다.
+:::
+:::
+
+## ML Intern을 쓴 방식
+
+ML Intern은 2605.05755 전체와 2605.27946의 첫 작업을 맡았습니다. 모델 설정은 기본 라우터인 Omni였고, Omni가 `zai-org/GLM-5.3-Flash`를 골랐습니다. 기록에도 이 모델이 남아 있습니다.
+
+> 제 소감: 사실 호출되는 모델의 정확성을 모르는 상태에서 어떤 모델을 쓸지를 ML Intern에게 맡긴다는 것 자체가 신뢰도를 떨어뜨렸습니다. 대신 Hugging Face와 연계해서 실험을 다시 진행하는 과정을 상세하게 볼 수 있던 것은 좋았습니다.
+
+<!-- 소감과 배운 점: 저자가 직접 씁니다. -->
+
+## 한계와 출처
+
+::: {.paper-summary-grid}
+::: {.paper-summary-card}
+### 한계
+
+- 2605.25267은 논문의 학습 3,000 에포크 가운데 130 에포크만 시드 하나로 돌려서, 반증하거나 검증하기에는 규모가 작습니다.
+- 2509.23209는 저자가 체크포인트를 공개하지 않아 우리가 직접 학습한 시드 두 개로 검증했습니다. 대조 실험은 에이전트가 메모의 내용에 의존한다는 것을 보여 주지만, 메모를 계속 갱신해야 한다는 것까지 보여 주지는 않습니다.
+- 2603.20103: 반복하지 않는 우리 기준선(0.108)이 논문(약 0.20)보다 낮아서 차이가 더 벌어졌습니다.
+- 2605.27946은 보상 부분만 반증했습니다. 논문 수치가 왜 다른지는 아직 모릅니다.
+:::
+
+::: {.paper-summary-card}
+### 출처
+
+수치는 [goodboychan/hf-neurips-repro](https://github.com/goodboychan/hf-neurips-repro)의 개요 페이지 데이터 파일과 논문별 README에서 가져왔습니다. 제출한 Space 커밋: 2605.05755 `31baab63`, 2605.27946 `fd0e558a`, 2509.23209 `5207b08a`, 2603.20103 `1afa8013`, 2605.25267 `764b1f8f`. 코드 작성과 실행은 각 페이지에 적힌 에이전트가 했고, 세션 기록은 모두 [chans/neurips26-repro-traces](https://huggingface.co/datasets/chans/neurips26-repro-traces)에 있습니다.
+:::
+
+::: {.paper-summary-card}
+### 저자 코드
+
+[harris-liang/Transformer-in-context-RL](https://github.com/harris-liang/Transformer-in-context-RL) `e9ad857`, [jackyzyb/sgprop](https://github.com/jackyzyb/sgprop) `fb5c6e6`, [Bluixe/CV-ICRL](https://github.com/Bluixe/CV-ICRL) `8b3b44e`, [erfi/spectral_alignment](https://github.com/erfi/spectral_alignment) `79454f7`, [kmj1122/q-barrier](https://github.com/kmj1122/q-barrier) `622d9b9`.
+:::
+:::
+
+## 인용
+
+::: {.paper-citation}
+```bibtex
+@misc{kang2026neuripsrepro,
+  title        = {Five NeurIPS 2026 Reinforcement-Learning Claims, Re-run by AI Agents},
+  author       = {Kang, Chanseok},
+  howpublished = {NeurIPS 2026 ML Intern Reproduction Hackathon},
+  year         = {2026},
+  url          = {https://github.com/goodboychan/hf-neurips-repro}
+}
+```
+:::
+
+## 감사의 말
+
+코드를 공개해 준 다섯 논문의 저자들과, 주장 목록과 ML Intern을 마련해 준 해커톤 주최 측에 감사드립니다.
+
+:::

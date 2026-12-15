@@ -1,0 +1,251 @@
+---
+pagetitle: "Five NeurIPS 2026 RL Claims, Re-run by AI Agents"
+description: "Project page for a solo entry to the NeurIPS 2026 ML Intern Reproduction Hackathon: one central claim from each of five reinforcement-learning papers, re-run by AI coding agents (ML Intern and Claude Code) and judged verified, falsified or inconclusive, with the paper's numbers next to ours."
+lang: en
+page-layout: full
+toc: false
+comments: false
+resources:
+  - assets/*
+---
+
+::: {.paper-project}
+
+::: {.paper-hero}
+<div class="paper-title">Five NeurIPS 2026 Reinforcement-Learning Claims, Re-run by AI Agents</div>
+
+::: {.paper-venue}
+NeurIPS 2026 ML Intern Reproduction Hackathon &middot; 30 November to 14 December 2026 &middot; Status of 14 December: all five entries submitted
+:::
+
+<div class="paper-authors">
+  <a class="paper-author" href="../../about.html">Chanseok Kang</a>
+</div>
+
+::: {.paper-affiliation}
+Personal project &middot; solo entry
+:::
+
+<div class="paper-links">
+  <a class="paper-button" href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-overview"><i class="fas fa-table-list"></i> Overview</a>
+  <a class="paper-button" href="https://github.com/goodboychan/hf-neurips-repro"><i class="fas fa-code"></i> Code</a>
+  <a class="paper-button" href="https://huggingface.co/collections/Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026"><i class="fas fa-layer-group"></i> All artifacts</a>
+  <a class="paper-button" href="https://huggingface.co/datasets/chans/neurips26-repro-traces"><i class="fas fa-shoe-prints"></i> Agent traces</a>
+</div>
+:::
+
+## TL;DR
+
+::: {.paper-tldr}
+The hackathon lists one central claim per NeurIPS 2026 paper, with a rule for when the claim counts as falsified. An entry re-runs the claim, judges it verified, falsified or inconclusive, and puts its own numbers next to the paper's. This entry covers five reinforcement-learning and in-context RL papers. Each had its own AI coding agent session: ML Intern did one paper and the first pass of a second, and Claude Code did the rest. The result is **3 verified, 1 falsified and 1 inconclusive**, and the inconclusive one ran at reduced scale. For four of the five, the way we apply the rule went into git before the runs it judges. Every number on the pages comes from committed result files, and every agent session trace is public.
+:::
+
+::: {.paper-teaser}
+::: {.paper-figure .paper-figure-main}
+![The overview page: each claim as a question, its verdict and the paper's numbers next to ours.](assets/preview.png){.paper-image}
+
+::: {.paper-media-caption}
+The [overview page](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-overview) on Hugging Face. Each paper also has its own page (a logbook) with the claim, the plan, deviations, results and the verdict.
+:::
+:::
+:::
+
+::: {.paper-metric-strip}
+::: {.paper-metric}
+<strong>3 &middot; 1 &middot; 1</strong>
+<span>verified, falsified and inconclusive, of five claims</span>
+:::
+
+::: {.paper-metric}
+<strong>0 of 9,880</strong>
+<span>three-seed subsets of our 40 seeds that reach the paper's reward gap at all four training steps 400 to 1000 (2605.27946, falsified)</span>
+:::
+
+::: {.paper-metric}
+<strong>0.9999924</strong>
+<span>smallest |cosine| between learned and hand-built transformer weights in 20 measurements; the paper prints 1.000 (2605.05755, verified)</span>
+:::
+:::
+
+## Overview
+
+::: {.paper-summary-grid}
+::: {.paper-summary-card}
+### Problem
+
+Each paper on the hackathon's claim list comes with one claim and a falsification rule. A submission is a verdict with our numbers next to the paper's, plus the code, logs, results and agent trace on the Hugging Face Hub.
+:::
+
+::: {.paper-summary-card}
+### Approach
+
+Each paper got one agent session, with the authors' code pinned to a commit. A short local timing run and a cost estimate came before any paid compute. For four of the five papers, how the falsification rule would be applied was fixed before the runs it judges, and each README lists what was not fixed in advance. A second agent that had not worked on the repository re-ran and reviewed parts of the work on fresh x86 machines.
+:::
+
+::: {.paper-summary-card}
+### Outcome
+
+Verified: 2605.05755 (transformer weights), 2509.23209 (value note, for two training seeds of our own) and 2603.20103 (action repetition). Falsified: the reward part of 2605.27946 (synthetic gradients). Inconclusive: 2605.25267 (safety shield), at 4.3% of the paper's training.
+:::
+:::
+
+## How it works
+
+::: {.paper-pipeline}
+::: {.pipeline-stage}
+<span>Plan</span>
+<strong>Claim, rule, pinned code</strong>
+<p>The README quotes the claim and its falsification rule. Author code is pinned to a commit, and a short timing run and a cost estimate come before longer runs.</p>
+:::
+
+::: {.pipeline-arrow}
+&rarr;
+:::
+
+::: {.pipeline-stage}
+<span>Run</span>
+<strong>Runs with full logs</strong>
+<p>Each paper has one end-to-end script, run on Hugging Face Jobs, Modal or a local GPU. Failed runs stay in the logs.</p>
+:::
+
+::: {.pipeline-arrow}
+&rarr;
+:::
+
+::: {.pipeline-stage}
+<span>Report</span>
+<strong>Verdict and checks</strong>
+<p>Each paper gets a page on the Hub, with results datasets and traces. A second agent checks parts of the work from outside.</p>
+:::
+:::
+
+## Results
+
+::: {.paper-result-grid}
+::: {.paper-result-card .paper-result-wide}
+### 2605.27946: synthetic gradients do not beat backpropagation on reward (falsified)
+
+![Per training step, the paper's reward gap (orange) against ours on the held-out seeds 10 to 39 (blue, 95% intervals) and the gap of all 9,880 three-seed subsets of seeds 0 to 39 (gray).](assets/fig-2605.27946.svg){.paper-image}
+
+*Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency.* On a noisy image-classification bandit, does a network trained with synthetic gradients earn more reward than the same network trained with backpropagation? At training steps 400 to 1000 the reward advantage is **+0.081 to +0.111** in the paper (3 seeds) and **+0.003 to +0.032** in ours (30 held-out seeds). Our 95% upper bounds, +0.035 to +0.059, are below the paper's value at 4 of 4 steps. The gradient-error part reproduces as a number: synthetic gradients have about 18&times; lower gradient MSE than backpropagation in the paper and 19.6&times; lower in ours. On the same runs, though, an estimator that always outputs zero scores 31&times; lower than synthetic gradients, so the number does not show more accurate gradients.
+
+On 13 December a root-cause check ran the authors' main-experiment script at the main experiments' synthetic-gradient learning rate and the Table 4 settings (10 seeds). At those settings synthetic gradients hardly learn: 0.178 at step 1000 against 0.481 for backpropagation. The released code, run at the stated settings, did not produce the paper's numbers, and only the authors can say what did.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946) &middot; [Seed explorer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946) &middot; [Data](https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro) &middot; [Code](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.27946-synthetic-gradients-bandit) &middot; ML Intern, then Claude Code &middot; Hugging Face T4, then Modal
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### 2605.05755: learned weights match the hand-built ones (verified)
+
+![1 − |cos| between each learned weight block and the paper's closed-form construction, against the training budget.](assets/fig-2605.05755.svg){.paper-image}
+
+*Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement.* After training on 5,000 sampled MDP tasks, the cosine similarity between learned and hand-built weight blocks is 1.000 in all 4 blocks in the paper. Ours is at least **0.9999924** in absolute value in all 20 measurements (4 blocks &times; 5 seeds). In 8 of the 20 the sign is negative, and negated weights give the same model output.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755) &middot; [Data](https://huggingface.co/datasets/chans/transformer-icrl-table1-repro) &middot; [Code](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory) &middot; ML Intern &middot; CPU (Hugging Face Jobs)
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### 2603.20103: the agent reaches its goal far more often when it repeats actions (verified)
+
+![Mean test return per setting, 5 seeds each: repetition k = 10 at 0.90, every setting without repetition at 0.10 to 0.16; the paper's values as dashed marks.](assets/fig-2603.20103.png){.paper-image}
+
+*Spectral Alignment in Forward–Backward Representations via Temporal Abstraction.* In a four-room maze, the success rate with each action repeated 10 times is about 0.87 in the paper, against 0.20 without repetition. Ours is **0.896** [0.860, 0.932] against **0.108** [0.080, 0.136] (5 seeds each, 95% intervals), and the best of 6 settings without repetition reaches 0.160.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103) &middot; [Data](https://huggingface.co/datasets/chans/fb-fourrooms-spectral-repro) &middot; [Code](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2603.20103-fb-spectral-alignment) &middot; Claude Code &middot; local GPU
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### 2509.23209: the agent relies on its own value note (verified, two seeds of our own)
+
+![Average episode return per condition on both tasks for training seed 0, paper (orange) next to ours (blue), with our 20 evaluation streams as dots.](assets/fig-2509.23209.svg){.paper-image}
+
+*Context Value Informed In-Context Reinforcement Learning.* While it acts, a CV-ICRL agent writes itself a note: a running estimate of its value. Zeroing or freezing that note lowers average return by 0.66 to 0.85 in the paper. Here, over 2 tasks, it lowers return by 0.65 to 0.89 for training seed 0 and 0.67 to 0.86 for seed 1, and all 8 drops have 95% intervals starting at 0.51 or higher. The authors release no checkpoints, so the trained models are ours.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209) &middot; [Explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) &middot; [Checkpoints](https://huggingface.co/chans/cvicrl-minigrid-seed0) &middot; [Code](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2509.23209-cv-icrl) &middot; Claude Code &middot; local GPU
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### 2605.25267: the safety shield at reduced scale (inconclusive)
+
+![Return and cost per episode of the agent with and without the Q-Barrier shield: the paper at 3,000 epochs, ours at 100 and 130 epochs.](assets/fig-2605.25267.svg){.paper-image}
+
+*Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning.* Return of the shielded agent minus the unshielded one is +0.28 in the paper after 3,000 training epochs and **&minus;0.047 &plusmn; 0.050** in ours after 130 epochs (4.3% of the paper's training, one seed). The cost difference is &minus;0.79 in the paper and &minus;3.62 &plusmn; 0.34 in ours. Lower cost with no gain in return is not the joint improvement the paper claims, and at this scale the run cannot falsify the claim either.
+
+[Logbook](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267) &middot; [Data](https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro) &middot; [Code](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.25267-q-barrier-safe-icrl) &middot; Claude Code &middot; Modal (training), local GPU (evaluation)
+:::
+:::
+
+## Other work in the entry
+
+::: {.paper-summary-grid}
+::: {.paper-summary-card}
+### An RL environment from a theory paper
+
+For 2605.05755 we turned the paper's hand-built construction into two RL environments on the Hub. One re-runs Table 1; in the other, an agent has to build the weights itself. We trained a Qwen3-4B model in the second ([model](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507), [demo](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo)), and in agent trials 8 of 10 API models solved all 18 held-out tasks ([trials](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials)).
+:::
+
+::: {.paper-summary-card}
+### Pages to explore the results
+
+The entry also has an [explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) for the CV-ICRL value note, a [seed explorer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946) for the 40 seeds of 2605.27946, a [workflow app](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755) for 2605.05755 and a [run dashboard](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-trackio) (Trackio).
+:::
+
+::: {.paper-summary-card}
+### Checks by another agent
+
+Lor, an agent that had not worked on the repository, followed each folder's own instructions to re-run 2605.05755 and two 2605.27946 runs. It also reviewed the 2605.27946 and 2605.25267 verdicts for bugs in our pipeline, and neither verdict changed. Its audit of the 2605.05755 environment and trained model found that the scores reproduce and found no exploit. Details are in [cleanroom/](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/README.md).
+:::
+:::
+
+## How ML Intern was used
+
+ML Intern worked on 2605.05755 and did the first pass of 2605.27946. It ran with the default model router, Omni, which picked `zai-org/GLM-5.3-Flash`, and the traces record that model.
+
+> In my own words: I could choose the model, but the default, Omni, picked zai-org/GLM-5.3-Flash automatically, and I don't know on what basis. In a reproduction hallucination is an important concern, and without knowing how well each model handles it, choosing one myself was hard too. That lowered my trust in its output. On the other hand, I liked that I could see in detail how it re-ran the experiments on Hugging Face.
+
+<!-- Takeaways: to be written by the author. -->
+
+## Limits and provenance
+
+::: {.paper-summary-grid}
+::: {.paper-summary-card}
+### Limits
+
+- 2605.25267 ran 130 of the paper's 3,000 training epochs with one seed, too few to falsify or verify the claim.
+- 2509.23209 is verified for two training seeds of our own, because the authors release no checkpoints. The control shows that the agent relies on what the note says; it does not show that the note has to keep being updated.
+- 2603.20103: our baseline without repetition (0.108) is below the paper's (about 0.20), which widens the gap.
+- 2605.27946 is falsified for the reward part only. We do not know why the paper's numbers differ.
+:::
+
+::: {.paper-summary-card}
+### Provenance
+
+The numbers come from the overview page's data file and the paper READMEs in [goodboychan/hf-neurips-repro](https://github.com/goodboychan/hf-neurips-repro). Submitted Space commits: 2605.05755 `31baab63`, 2605.27946 `fd0e558a`, 2509.23209 `5207b08a`, 2603.20103 `1afa8013`, 2605.25267 `764b1f8f`. The agents named on each page wrote the code and did the runs, and every session trace is in [chans/neurips26-repro-traces](https://huggingface.co/datasets/chans/neurips26-repro-traces).
+:::
+
+::: {.paper-summary-card}
+### Author code
+
+[harris-liang/Transformer-in-context-RL](https://github.com/harris-liang/Transformer-in-context-RL) at `e9ad857`, [jackyzyb/sgprop](https://github.com/jackyzyb/sgprop) at `fb5c6e6`, [Bluixe/CV-ICRL](https://github.com/Bluixe/CV-ICRL) at `8b3b44e`, [erfi/spectral_alignment](https://github.com/erfi/spectral_alignment) at `79454f7`, [kmj1122/q-barrier](https://github.com/kmj1122/q-barrier) at `622d9b9`.
+:::
+:::
+
+## Citation
+
+::: {.paper-citation}
+```bibtex
+@misc{kang2026neuripsrepro,
+  title        = {Five NeurIPS 2026 Reinforcement-Learning Claims, Re-run by AI Agents},
+  author       = {Kang, Chanseok},
+  howpublished = {NeurIPS 2026 ML Intern Reproduction Hackathon},
+  year         = {2026},
+  url          = {https://github.com/goodboychan/hf-neurips-repro}
+}
+```
+:::
+
+## Acknowledgements
+
+Thanks to the authors of the five papers for releasing their code, and to the hackathon organisers for the claim list and ML Intern.
+
+:::
