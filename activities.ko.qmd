@@ -29,7 +29,7 @@ library(distilltools)
 ::: {.activity-card .activity-highlight data-cat="milestone"}
 **(2026. 12)** Nebius와 Positronic이 주최한 **Physical AI Competition**에 팀 Chans로 참가해 시뮬레이션 리더보드 69팀 중 4위(0.650)로 마감했습니다. 로봇 정책 두 개(MolmoBot, pi0.5)를 Docker 이미지 하나로 서빙하고 환경에 따라 골라 쓰는 방식으로, 새 모델을 학습하지 않고 서빙 방식과 공개 체크포인트 혼합만으로 점수를 올렸습니다.
 `r icon_link(text = "Leaderboard", url = "https://competition.phail.ai/#leaderboard")` 
-`r icon_link(text = "Project", url = "projects/phail-two-policies/index.ko.html")` 
+`r icon_link(text = "Project", url = "projects/phail-two-policies/")` 
 `r icon_link(text = "Code", url = "https://github.com/goodboychan/phail-two-policies")`
 :::
 
