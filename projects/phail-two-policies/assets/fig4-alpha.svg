@@ -66,5 +66,5 @@
 <text x="700.0" y="203.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">45</text>
 <text x="700.0" y="330.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">ratio 0.5</text>
 <text x="20.0" y="378.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Bars are means, dots single runs. Orange is the shipped ratio (four runs, 74 to 87).</text>
-<text x="20.0" y="394.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">0.125 and 0.35 ran once each; their gap to 0.25 is within the spread between runs.</text>
+<text x="20.0" y="394.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">0.125 and 0.35 ran once each; both fell below all four runs at 0.25.</text>
 </svg>
