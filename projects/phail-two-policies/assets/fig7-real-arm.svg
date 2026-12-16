@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif" role="img" aria-label="Real-arm checks: 4 of 4 for all four images">
+<rect width="760" height="360" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="700">Real-arm checks: 4 of 4 for all four images</text>
+<text x="20.0" y="52.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">The same two tasks, two episodes each. One dot is the duration of one episode</text>
+<line x1="60.0" y1="290.0" x2="740.0" y2="290.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="52.0" y="294.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0 s</text>
+<line x1="60.0" y1="248.0" x2="740.0" y2="248.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="252.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">10 s</text>
+<line x1="60.0" y1="206.0" x2="740.0" y2="206.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="210.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">20 s</text>
+<line x1="60.0" y1="164.0" x2="740.0" y2="164.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="168.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">30 s</text>
+<line x1="60.0" y1="122.0" x2="740.0" y2="122.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="126.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">40 s</text>
+<line x1="60.0" y1="80.0" x2="740.0" y2="80.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="84.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">50 s</text>
+<circle cx="118.0" cy="234.1" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="136.0" cy="233.7" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="154.0" cy="230.8" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="172.0" cy="223.2" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="189.0" y="227.2" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">max 16 s</text>
+<text x="145.0" y="310.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v35n</text>
+<text x="145.0" y="327.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Stock pi0.5</text>
+<circle cx="288.0" cy="235.4" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="306.0" cy="212.7" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="324.0" cy="148.5" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="342.0" cy="84.6" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="359.0" y="88.6" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">max 49 s</text>
+<text x="315.0" y="310.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v36b</text>
+<text x="315.0" y="327.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">PolaRiS</text>
+<circle cx="458.0" cy="223.6" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="476.0" cy="215.7" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="494.0" cy="195.9" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="512.0" cy="180.8" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="529.0" y="184.8" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">max 26 s</text>
+<text x="485.0" y="310.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v36c</text>
+<text x="485.0" y="327.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">PolaRiS + grip rules</text>
+<circle cx="628.0" cy="225.3" r="5.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="646.0" cy="224.1" r="5.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="664.0" cy="193.8" r="5.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="682.0" cy="186.7" r="5.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="699.0" y="190.7" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">max 25 s</text>
+<text x="655.0" y="310.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v36e</text>
+<text x="655.0" y="327.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">mixed checkpoint</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif" role="img" aria-label="Stage 1: from 0.17 to 0.72 by serving alone">
+<rect width="760" height="360" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="700">Stage 1: from 0.17 to 0.72 by serving alone</text>
+<text x="20.0" y="52.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">MolmoSpaces success rate over 320 episodes, board scores</text>
+<line x1="60.0" y1="300.0" x2="740.0" y2="300.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="52.0" y="304.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.0</text>
+<line x1="60.0" y1="245.0" x2="740.0" y2="245.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="249.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.2</text>
+<line x1="60.0" y1="190.0" x2="740.0" y2="190.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="194.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.4</text>
+<line x1="60.0" y1="135.0" x2="740.0" y2="135.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="139.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.6</text>
+<line x1="60.0" y1="80.0" x2="740.0" y2="80.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="84.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.8</text>
+<path d="M98.0,300.0 V257.5 Q98.0,253.5 102.0,253.5 H154.0 Q158.0,253.5 158.0,257.5 V300.0 Z" fill="#c2c2c2"/>
+<text x="128.0" y="245.5" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">0.169</text>
+<text x="128.0" y="320.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Stock pi0.5</text>
+<path d="M234.0,300.0 V189.6 Q234.0,185.6 238.0,185.6 H290.0 Q294.0,185.6 294.0,189.6 V300.0 Z" fill="#257de0"/>
+<text x="264.0" y="177.6" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">0.416</text>
+<text x="264.0" y="320.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">MolmoBot, stop and call</text>
+<path d="M370.0,300.0 V196.5 Q370.0,192.5 374.0,192.5 H426.0 Q430.0,192.5 430.0,196.5 V300.0 Z" fill="#257de0"/>
+<text x="400.0" y="184.5" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">0.391</text>
+<text x="400.0" y="320.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">MolmoBot, continuous</text>
+<path d="M506.0,300.0 V146.7 Q506.0,142.7 510.0,142.7 H562.0 Q566.0,142.7 566.0,146.7 V300.0 Z" fill="#257de0"/>
+<text x="536.0" y="134.7" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">0.572</text>
+<text x="536.0" y="320.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hybrid, first version</text>
+<path d="M642.0,300.0 V106.3 Q642.0,102.3 646.0,102.3 H698.0 Q702.0,102.3 702.0,106.3 V300.0 Z" fill="#257de0"/>
+<text x="672.0" y="94.3" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">0.719</text>
+<text x="672.0" y="320.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hybrid, best</text>
+<text x="20.0" y="345.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Grey: the organisers' baseline as is. Blue: MolmoBot with our serving layer.</text>
+</svg>
