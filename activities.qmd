@@ -17,10 +17,11 @@ library(distilltools)
 ## 2026
 
 ::: {.activity-card .activity-highlight}
-**(2026. 12)** As team Chans, I took part in the **Nebius × Positronic Physical AI Competition** and finished 4th of 69 teams on the simulation leaderboard (0.650). The entry serves two robot policies, MolmoBot and pi0.5, from one Docker image and picks one per episode. It trained no new model: the gains came from how the policies are served and from a mix of two public checkpoints.
-`r icon_link(text = "Leaderboard", url = "https://competition.phail.ai/#leaderboard")` 
-`r icon_link(text = "Project", url = "projects/phail-two-policies/")` 
-`r icon_link(text = "Code", url = "https://github.com/goodboychan/phail-two-policies")`
+**(2026. 12)** As team Chans, I took part in the **Nebius × Positronic Physical AI Competition** and finished 4th of 69 teams on the simulation leaderboard (0.650). One Docker image serves two open robot policies, MolmoBot and pi0.5, and picks one for each episode. I trained no new model. The score came from how the two policies are served and from a weight mix of two public pi0.5 checkpoints (75% PolaRiS, 25% the original). The code and a write-up that also covers the failed attempts and the cloud cost are open source under Apache-2.0.
+
+`r icon_link(icon = "fas fa-trophy", text = "Leaderboard", url = "https://competition.phail.ai/#leaderboard")`
+`r icon_link(icon = "fas fa-link", text = "Project", url = "projects/phail-two-policies/", target = "_self")`
+`r icon_link(icon = "fab fa-github", text = "GitHub", url = "https://github.com/goodboychan/phail-two-policies")`
 :::
 
 ::: {.activity-card .activity-highlight}

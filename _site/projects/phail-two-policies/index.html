@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/projects/phail-two-policies/index.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/projects/phail-two-policies/index.ko.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="description" content="Project page for team Chans’ entry to the Nebius × Positronic Physical AI Competition: one Docker image that serves MolmoBot for MolmoSpaces and a mixed pi0.5 checkpoint for RoboLab, lab scenes and a real Franka arm, on one 24 GB GPU slice.">
+<title>Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container – Chan's Research Note</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-c5853d92d9a2d653d7e99eb962b95d90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-e2470ee5f06e35366eb5de6618cfc828.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container">
+<meta property="og:description" content="Project page for team Chans’ entry to the Nebius × Positronic Physical AI Competition: one Docker image that serves MolmoBot for MolmoSpaces and a mixed pi0.5 checkpoint for RoboLab, lab scenes and a real Franka arm, on one 24 GB GPU slice.">
+<meta property="og:image" content="https://kcsgoodboy.github.io/projects/phail-two-policies/contents/images/persona.png">
+<meta property="og:site_name" content="Chan's Research Note">
+<meta name="twitter:title" content="Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container">
+<meta name="twitter:description" content="Project page for team Chans’ entry to the Nebius × Positronic Physical AI Competition: one Docker image that serves MolmoBot for MolmoSpaces and a mixed pi0.5 checkpoint for RoboLab, lab scenes and a real Franka arm, on one 24 GB GPU slice.">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/projects/phail-two-policies/contents/images/persona.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chan’s Research Note</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> English</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/ko/projects/phail-two-policies/index.html" id="language-link-ko">한국어</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">Activities</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header><div class="paper-project">
+<div class="paper-hero">
+<div class="paper-title">
+Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container
+</div>
+<div class="paper-venue">
+<p>Nebius × Positronic Physical AI Competition · October to December 2026 · Status of 16 December: entries closed; the finale on the real arm runs 15 to 17 December, results on 18 December</p>
+</div>
+<div class="paper-authors">
+<p><a class="paper-author" href="../../about.html">Chanseok Kang</a></p>
+</div>
+<div class="paper-affiliation">
+<p>Personal project · team Chans</p>
+</div>
+<div class="paper-links">
+<p><a class="paper-button" href="https://competition.phail.ai"><i class="fas fa-trophy"></i> Competition</a> <a class="paper-button" href="https://github.com/goodboychan/phail-two-policies"><i class="fab fa-github"></i> Code and write-up (Apache 2.0)</a> <a class="paper-button" href="https://hub.docker.com/r/kcsgoodboy/molmobot-droid"><i class="fab fa-docker"></i> Submitted image (Docker Hub, tag v37g)</a></p>
+</div>
+</div>
+<section id="tldr" class="level2"><h2 class="anchored" data-anchor-id="tldr">TL;DR</h2>
+<div class="paper-tldr">
+<p>The competition scores one Docker image in two simulators and, for the finalists, on a real Franka arm. No public model was good everywhere, so this entry runs <strong>two policies in one container</strong> and picks one per episode: MolmoBot for MolmoSpaces, pi0.5 for RoboLab, the lab scenes and the real arm. The final image contains no model that I trained. The score came from serving: when the arm stops to look, how action chunks are played, and how fast the server answers. The largest late gain was a <strong>weighted average of two public pi0.5 checkpoints</strong>, made on a CPU in minutes. The final entry scored <strong>0.650</strong> on the board, fourth of 69 when entries closed, against 0.392 for the pi0.5 baseline; the same simulated behaviour scored 0.603 to 0.652 over seven runs. Its real-arm path is the one judged a success on <strong>7 of 10 tasks</strong> in a rehearsal on the real arm. On the same tasks our November entry had solved 3 of 30. The last week went to trial and error on the lab scenes. The server now tells them from the real arm by their start pose, and a leak that would have stopped the server during the long final run is fixed; the fix reached real-arm sessions on the last day.</p>
+</div>
+<div class="paper-teaser">
+<div class="paper-figure paper-figure-main">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="assets/preview.gif" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="One image in three environments: successful episodes in MolmoSpaces, RoboLab and on the real Franka arm, at 6× speed."><img src="assets/preview.gif" class="paper-image img-fluid figure-img" alt="One image in three environments: successful episodes in MolmoSpaces, RoboLab and on the real Franka arm, at 6× speed."></a></p>
+<figcaption>One image in three environments: successful episodes in MolmoSpaces, RoboLab and on the real Franka arm, at 6× speed.</figcaption></figure>
+</div>
+<div class="paper-media-caption">
+<p>Nine successful episodes at 6× speed. The real-arm row is a check of v36e on the organisers’ robot; the final image keeps v36e’s real-arm path. The RoboLab row is a local run of the final pi0.5 weights, and the MolmoSpaces row a local run of the same MolmoBot serving code in an earlier image.</p>
+</div>
+</div>
+</div>
+<div class="paper-metric-strip">
+<div class="paper-metric">
+<p><strong>0.650</strong> <span>Combined score of the final entry on the final evaluation set, fourth of 69 at the close; the same simulated behaviour scored 0.603 to 0.652 in seven runs, the pi0.5 baseline 0.392</span></p>
+</div>
+<div class="paper-metric">
+<p><strong>0.169 to 0.719</strong> <span>MolmoSpaces in stage 1, from the stock baseline to MolmoBot with our serving layer, with no training</span></p>
+</div>
+<div class="paper-metric">
+<p><strong>7 of 10</strong> <span>real-arm tasks solved in a ten-task rehearsal of the real-arm path that the final image keeps, with no safety stop; the November entry solved 3 of 30 on the same tasks</span></p>
+</div>
+</div>
+</section><section id="overview" class="level2"><h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<div class="paper-summary-grid">
+<section id="problem" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="problem">Problem</h3>
+<p>One image is scored everywhere, on one 24 GB GPU slice, with up to 12 sessions at once. The simulator clock keeps running while the policy computes, and one call over 15 seconds fails the whole submission. pi0.5 is good on RoboLab and weak on MolmoSpaces; MolmoBot is the opposite.</p>
+</section><section id="approach" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="approach">Approach</h3>
+<p>Both models run in one container behind one port. The server recognises the environment from the first gripper reading, plays MolmoBot’s action chunks in a way that suits a running clock, batches pi0.5 requests, and clips every target to the joint limits on the real arm and in the lab scenes, with a step cap on the real arm only.</p>
+</section><section id="outcome" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="outcome">Outcome</h3>
+<p>The final entry scored 0.650 Combined, fourth of 69 when entries closed, and the same simulated behaviour scored 0.603 to 0.652 over seven runs. On the real arm, four short checks of earlier images each went 4 of 4, and a ten-task rehearsal of v36e went 7 of 10. Fine-tuning on our own rollouts looked like the largest gain and was dropped after a test on unseen tasks. The finale result on the real robot is not out yet.</p>
+</section>
+</div>
+</section><section id="how-it-works" class="level2"><h2 class="anchored" data-anchor-id="how-it-works">How it works</h2>
+<div class="paper-pipeline">
+<div class="pipeline-stage">
+<span>Recognise</span> <strong>Which environment is this?</strong>
+<p>
+The first gripper reading decides. The start pose is only a fallback, because hidden tasks may start anywhere.
+</p>
+</div>
+<div class="pipeline-arrow">
+<p>→</p>
+</div>
+<div class="pipeline-stage">
+<span>Route</span> <strong>One policy per episode</strong>
+<p>
+MolmoBot for MolmoSpaces standard tasks. pi0.5 in a subprocess for RoboLab, the lab scenes and the real arm.
+</p>
+</div>
+<div class="pipeline-arrow">
+<p>→</p>
+</div>
+<div class="pipeline-stage">
+<span>Play</span> <strong>Chunks under a running clock</strong>
+<p>
+Pick-and-place plans from a still robot, then moves. Opening and closing furniture runs without stops. The first word of the task picks the mode.
+</p>
+</div>
+<div class="pipeline-arrow">
+<p>→</p>
+</div>
+<div class="pipeline-stage">
+<span>Guard</span> <strong>Latency and safety</strong>
+<p>
+A call that is late gets a hold of the current pose. Real sessions get a 0.15 rad step cap and a joint-limit clip. Lab scenes, known by their fixed start pose, keep only the clip.
+</p>
+</div>
+</div>
+<div class="paper-figure">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="assets/fig1-architecture.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="The server tells the environment from the first observation of a session and routes the episode to one of two models."><img src="assets/fig1-architecture.svg" class="paper-image img-fluid figure-img" alt="The server tells the environment from the first observation of a session and routes the episode to one of two models."></a></p>
+<figcaption>The server tells the environment from the first observation of a session and routes the episode to one of two models.</figcaption></figure>
+</div>
+<div class="paper-media-caption">
+<p>Sessions from both simulators arrive at one port, up to 12 at once. The first gripper reading says where a session comes from: 0.003592 in MolmoSpaces, 0 in RoboLab, 3/255 on the real gripper, in every one of about 4,000 recorded sessions.</p>
+</div>
+</div>
+<section id="two-models-in-24-gb" class="level3"><h3 class="anchored" data-anchor-id="two-models-in-24-gb">Two models in 24 GB</h3>
+<p>MolmoBot has a second checkpoint that is better at picking, but two MolmoBot checkpoints and pi0.5 do not fit together. The two checkpoints come from one training run, so the pick checkpoint is stored as a difference from the main one, quantised to five levels per weight. That costs 1.5 GiB of GPU memory instead of 7.6 GiB. On 116 pick episodes the rebuilt checkpoint solved 86 and the original 84.</p>
+</section></section><section id="results" class="level2"><h2 class="anchored" data-anchor-id="results">Results</h2>
+<div class="paper-result-grid">
+<section id="stage-1-serving-alone" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="stage-1-serving-alone">Stage 1: serving alone</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="assets/fig2-stage1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="MolmoSpaces board scores by serving mode."><img src="assets/fig2-stage1.svg" class="paper-image img-fluid figure-img" alt="MolmoSpaces board scores by serving mode."></a></p>
+<figcaption>MolmoSpaces board scores by serving mode.</figcaption></figure>
+</div>
+<p>MolmoBot predicts 16 steps at a time. Stopping after every 8 steps to call the model scored 0.416. Never stopping scored 0.391: opening and closing improved a lot, and pick-and-place fell by half. Pick-and-place needs a sharp view from a robot that is not moving, and furniture needs a motion that is not interrupted. Choosing the mode by task scored 0.572, and refinements brought it to 0.719.</p>
+</section><section id="stage-2-the-final-evaluation-set" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="stage-2-the-final-evaluation-set">Stage 2: the final evaluation set</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="assets/fig3-final-set.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Combined score of each image on the final set."><img src="assets/fig3-final-set.svg" class="paper-image img-fluid figure-img" alt="Combined score of each image on the final set."></a></p>
+<figcaption>Combined score of each image on the final set.</figcaption></figure>
+</div>
+<p>The final set adds lab scenes that copy the organisers’ robot cell, in both simulators, and a stricter success check. Up to v36e each step is one change: a better pi0.5 checkpoint, new grip rules under the step cap, then the mixed checkpoint. After that came a week of trial and error on the lab scenes, described in the next two cards. v37d is a step back: its shorter pi0.5 prompt cost the RoboLab standard tasks 0.14, and the next image dropped it. v37g, the final image, plays the same actions as v37e and changes only how a real-arm session ends. Its three runs on the last day, 0.642, 0.615 and 0.650, show how far one image moves between draws.</p>
+</section><section id="a-week-of-trial-and-error-on-the-lab-scenes" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="a-week-of-trial-and-error-on-the-lab-scenes">A week of trial and error on the lab scenes</h3>
+<p>On 9 December the lab parts were where we lost to the top two teams: 8 to 10 of 110 episodes, about 0.04 to 0.05 Combined. Every failed lab episode ran to the time limit with the arm still moving. The public pi0.5 rarely solves the tasks we missed, such as closing a drawer, taking something out of a container or flipping an object. That is a gap in model capability, and a week was too short to train it. Serving could still change how the real-arm safety treated the lab scenes.</p>
+<p>For the two weeks since the lab scenes arrived, I had missed a detail in the recordings: all 110 lab sessions started at one exact joint vector with the arm still, while real sessions started at 26 different poses, 0.05 to 0.125 rad from home, with sensor noise in the velocities. The server can therefore tell a lab scene from the real arm without touching the real-arm path, and on the recorded real starts that path stayed the same bit for bit in every image below.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Image</th>
+<th>Change, in lab scenes only</th>
+<th>Combined</th>
+<th>Lab successes of 110</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>v36e</td>
+<td>none (reference)</td>
+<td>0.600, 0.617</td>
+<td>66, 64</td>
+</tr>
+<tr class="even">
+<td>v36f</td>
+<td>pi0.5 plans again every 8 steps; the step cap is measured from the arm’s actual joints</td>
+<td>0.620</td>
+<td>67</td>
+</tr>
+<tr class="odd">
+<td>v37c</td>
+<td>no step cap, the joint clip stays; gripper debounce over the whole plan</td>
+<td>0.642, 0.652, 0.603</td>
+<td>66, 69, 68</td>
+</tr>
+<tr class="even">
+<td>v37e</td>
+<td>as v37c, plus the leak fix in the next card</td>
+<td>0.649</td>
+<td>75</td>
+</tr>
+<tr class="odd">
+<td>v37g</td>
+<td>as v37e; real-arm sessions also close their connection</td>
+<td>0.642, 0.615, 0.650</td>
+<td>71, 66, 72</td>
+</tr>
+</tbody>
+</table>
+<p>v36f alone did not change the lab success count, 67 against 64 and 66, but its MolmoSpaces lab successes took longer (median 37.8 s against 26.0). The step cap still cut a quarter to a third of the chunk starts in the lab scenes, so v37c lifted it there. MolmoSpaces lab successes went from 35 and 32 to 38, 37, 37 and 43, and their median time came back to 27.5 s; v37g’s three runs added 37, 34 and 36. RoboLab lab stayed about where it was, 28 to 36 against 29 and 34. Over the six complete runs of this behaviour the Combined mean is 0.642 with a standard deviation of 0.014, against 0.609 for v36e’s two runs. The gain is more than twice the spread of one run, but v36e ran only twice, so I count it as likely, not proven.</p>
+<p>Two more ideas failed. A shorter pi0.5 prompt in simulated sessions (v37d, about 20% faster calls) dropped the RoboLab standard tasks to 0.517 against 0.658 and 0.660; two tasks that every earlier run of the mix had solved went to zero. Playing pi0.5’s chunks without stopping, with the next plan fetched ahead, solved 3 of 36 local RoboLab episodes against 17 of 36 for the shipped way.</p>
+</section><section id="a-leak-that-only-a-long-run-finds" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="a-leak-that-only-a-long-run-finds">A leak that only a long run finds</h3>
+<p>On 10 December a second run of v37c ran in the same container as the first. Forty minutes into the run, three hours and forty minutes after the container started, the server stopped accepting new connections. Both RoboLab parts failed, and for about two hours the board showed 0.314 for us. Our log stopped without an error line. The organisers’ copy ended at the same second, and their timeline showed open sessions still getting answers while new ones timed out. They re-ran the two failed parts without counting a submission.</p>
+<p>An automated review of 34 improvement ideas, each checked by two skeptic agents, refuted 27 and found the likely cause. The server opened one connection to the pi0.5 subprocess per session and never closed it, in every image since November. A fresh container never got that far: it served 158 to 183 sessions per run. The failed run reused its container, and its log ends just after the 241st connection. In a CPU reproduction the default limit of 1,024 open files ran out after about 257 sessions. The finalist re-run plays at least 300 simulator episodes per team, so it would have crossed that point.</p>
+<p>v37e closes each connection when its session ends, raises the open-file limit, and logs open files, threads and memory every five minutes. Real-arm sessions keep their connection as before. Before the push, a gate ran 380 sessions on a fresh server without an error, and every connection closed except the 20 real-arm ones. After the board run I ran v37e locally for 4.5 hours under a mixed load: 5,829 sessions without a failure, 2,914 connections opened and 2,914 closed, and memory flat at about 6,680 MiB after a warm-up. The platform log never showed a “too many open files” line, so the leak is the likely cause of that failure, not a proven one.</p>
+<p>On 13 December the organisers answered two questions about the final run: if the server crashes or stops answering, that part ends with no score and is not run again, and the unpublished tasks may start from other poses. A lab task that does not start at the exact published pose takes the real-arm path, and under v37e each of those sessions kept its connection. The server cannot raise the open-file limit if the platform holds it at 1,024, and at that limit v37e failed in a CPU reproduction after about 257 such sessions. v37g also closes the connection of real-arm sessions, and it closed 1,000 of 1,000. Its actions are the same as v37e’s: in a CPU test over 4,819 session starts, 160 of them lab starts off the pose, the two gave identical answers. The gate passed with 420 of 420 sessions and 421 connections opened and 421 closed, at a peak of 22,468 MiB, and v37g became the final image the same day.</p>
+</section><section id="a-mix-of-two-checkpoints-beats-both" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="a-mix-of-two-checkpoints-beats-both">A mix of two checkpoints beats both</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="assets/fig4-alpha.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Local RoboLab successes by mix ratio."><img src="assets/fig4-alpha.svg" class="paper-image img-fluid figure-img" alt="Local RoboLab successes by mix ratio."></a></p>
+<figcaption>Local RoboLab successes by mix ratio.</figcaption></figure>
+</div>
+<p>The idea came from Gemini 4 Carbon, which proposed this mix when I asked it to review the plan on 29 November. The PolaRiS project publishes the pi0.5 DROID checkpoint trained for 1,000 more steps with 10% simulated data. It differs from the stock checkpoint by 0.67% in relative norm, close enough that an average of the two weight sets is a working model. A mix of 75% PolaRiS and 25% stock solved 80.5 of 240 local episodes on average over four runs (87, 74, 75 and 86; the 75 run used the shorter prompt padding and the 86 run scaled the start noise by 0.6), against 59.2 for PolaRiS alone over four runs and 46.7 for stock over three. The first run’s 87 was a lucky draw, but each of the 16 pairings of a mix run with a PolaRiS run still favours the mix, by 13 to 31 episodes.</p>
+<p>Per task, the mix beats both of its parents on 17 of the 40 tasks and falls below both on two. Mixes of 12.5% and 35% solved 70 and 72 in one run each, below all four 25% runs. At 50% the gain was gone. On the board the RoboLab standard tasks scored 0.565 to 0.660 over ten runs with the mix, not counting the image with the shorter prompt, and 0.515, 0.448 and 0.454 before.</p>
+<p>Why a quarter of the older weights helps this much, I do not know. Mixing only one part of the model brings back only part of the gain: the language model alone solved 65 and 70, the action expert alone 66, the vision encoder alone 60. The language model gives about 40% of the gain, and no single part comes close to the full mix.</p>
+</section><section id="fine-tuning-did-not-transfer" class="level3 paper-result-card"><h3 class="anchored" data-anchor-id="fine-tuning-did-not-transfer">Fine-tuning did not transfer</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="assets/fig5-finetune.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Fine-tuned against stock, on trained and unseen tasks."><img src="assets/fig5-finetune.svg" class="paper-image img-fluid figure-img" alt="Fine-tuned against stock, on trained and unseen tasks."></a></p>
+<figcaption>Fine-tuned against stock, on trained and unseen tasks.</figcaption></figure>
+</div>
+<p>pi0.5 fine-tuned on 194 of its own successful episodes went from 46 to 73 successes on the tasks those episodes came from. On 40 tasks it had not seen it fell from 72 to 63. The finalists are re-run on unseen tasks, so I did not ship it. That check took 21 hours of the only GPU and was the most useful measurement of the season. Afterwards I found a bug in my training setup: the padded part of the action vector was 0 in my targets where the checkpoint expects -1, so much of the training relearned values that serving throws away. A full fine-tune with the fix needs a rented 80 GB GPU and never ran.</p>
+</section><section id="the-real-arm" class="level3 paper-result-card"><h3 class="anchored" data-anchor-id="the-real-arm">The real arm</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="assets/fig7-real-arm.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Episode durations of the four real-arm checks."><img src="assets/fig7-real-arm.svg" class="paper-image img-fluid figure-img" alt="Episode durations of the four real-arm checks."></a></p>
+<figcaption>Episode durations of the four real-arm checks.</figcaption></figure>
+</div>
+<p>Each candidate image ran the same two tasks on the organisers’ Franka, two episodes each. All four went 4 of 4. Four episodes are enough to see that the arm moves sensibly and safely, and too few for a success rate. PolaRiS alone needed up to 49 seconds for an episode. With the grip rules and the mixed checkpoint every episode ended within 25.</p>
+</section><section id="ten-tasks-on-the-real-arm" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="ten-tasks-on-the-real-arm">Ten tasks on the real arm</h3>
+<video class="paper-image" controls="" autoplay="" muted="" loop="" playsinline="" preload="metadata" poster="assets/rehearsal-poster.png"><source src="assets/rehearsal.mp4" type="video/mp4"></source></video><div class="paper-media-caption">
+<p>All ten episodes at 6× speed, failures included. Each tile shows the left shoulder camera, the view the policy used, and stops when its episode ends.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="assets/fig8-rehearsal.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Episode length per task, and the success rate against the November entry."><img src="assets/fig8-rehearsal.svg" class="paper-image img-fluid figure-img" alt="Episode length per task, and the success rate against the November entry."></a></p>
+<figcaption>Episode length per task, and the success rate against the November entry.</figcaption></figure>
+</div>
+<p>Six days before entries closed I spent the competition credits on a rehearsal: v36e, whose real-arm path the final image keeps, on the ten tasks of the organisers’ November robot check, one episode each, 90 seconds per episode. It was judged a success on 7 of 10, with no safety stop, and the seven took 12 to 50 seconds. Our November entry sent the real arm to MolmoBot; it solved 3 of 30 on these tasks with four safety stops, and no team solved more.</p>
+<p>All three failures ran to the time limit, and more time would not have helped: each time the policy acted, took the task for done and waited. In one episode it put the orange block beside the green block. In another it spent 40 seconds near a wine glass and a skillet, then carried the towel to the edge of the plate and did not wipe. In the third it took the marker out of the cup and put it down at a wooden block, one of the other objects on the table, and the box stayed empty. One of the seven successes carries a judge’s note: the marker ended on the bag, not in it. The organisers left that task out of their November count. On the other nine tasks the rehearsal stands at 6 of 9, the November entry at 2 of 27, and the public models together at 21 of 50 on other days.</p>
+<p>Nothing went wrong in serving. The camera classifier picked the left camera in all ten episodes, five with the cameras in each order. The step cap touched 1 to 4% of the steps, no target reached a joint limit, and 1 of 6,108 scheduled commands was dropped.</p>
+</section><section id="one-image-different-scores" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="one-image-different-scores">One image, different scores</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="assets/fig6-variance.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="The four parts of the final set over five scored runs."><img src="assets/fig6-variance.svg" class="paper-image img-fluid figure-img" alt="The four parts of the final set over five scored runs."></a></p>
+<figcaption>The four parts of the final set over five scored runs.</figcaption></figure>
+</div>
+<p>Most changes here are worth one to three percent, and the measurement is noisier than that. One image scored 0.518 and 0.573. Between the two runs of v36e, 47 of 210 episodes changed their outcome. The organisers traced part of the spread to load: in the lower run one container served all four parts at once, the model time per call rose from about 300 to 500 ms, and the arm waited 5.2 seconds per episode against 2.4. The clock runs while the policy computes, so a busier container means more episodes run into the time limit.</p>
+<p>The organisers later shared the time of every call. In the run they timed on 2 December, MolmoBot’s calls took 49% of the clock on the MolmoSpaces standard tasks, and every failure there ended at the time limit. On the three parts that pi0.5 serves, the calls took 16 to 21% and the successes all ended in the first half of the limit, so a faster pi0.5 had little to gain. The organisers also corrected one rule: an image can run in several copies at once, each with its own share of a GPU.</p>
+<p>The same simulated behaviour ran seven times on the board: 0.642, 0.603 and 0.652 as v37c, 0.649 as v37e, and 0.642, 0.615 and 0.650 as v37g on the last day. Over the six complete runs the mean is 0.642 and the standard deviation 0.014. The spread of each part is what independent coin flips per task predict, with no factor that moves a whole run. MolmoSpaces lab successes per run were 38, 37, 37, 43, 37, 34 and 36, so v37e’s 43 was a high draw, not a better image. All 123 failed MolmoSpaces lab episodes ran to the time limit, while the successes on tasks that sometimes fail finished at a median 23% of the limit, so a failing arm is stuck, not slow. Telling a gain of 0.01 from this noise would take about 20 runs per image. The board keeps each team’s latest scored run, so every resubmission is a new draw. After the third v37g run scored 0.650, another draw would have landed lower about 70% of the time, and I stopped.</p>
+</section>
+</div>
+</section><section id="the-real-robot-changed-the-design" class="level2"><h2 class="anchored" data-anchor-id="the-real-robot-changed-the-design">The real robot changed the design</h2>
+<div class="paper-summary-grid">
+<section id="the-camera-that-looked-right-in-simulation" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="the-camera-that-looked-right-in-simulation">The camera that looked right in simulation</h3>
+<p>The platform sends two shoulder cameras in random order. A classifier on colour features picked the left one in 98% of simulated scenes and was wrong in all five episodes of the first real-robot check. A version on edge features has been right in every real episode since, with the two cameras in either order.</p>
+</section><section id="commands-past-the-joint-limits" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="commands-past-the-joint-limits">Commands past the joint limits</h3>
+<p>In one early real episode a joint was commanded 0.54 rad beyond its limit for 200 commands. The simulated arm reaches past the real limits, so simulation never taught the policy to respect them. The server now clips every target and caps each step at 0.15 rad in real sessions.</p>
+</section><section id="lab-scenes-that-look-like-the-robot" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="lab-scenes-that-look-like-the-robot">Lab scenes that look like the robot</h3>
+<p>The lab scenes copy the real cell so well that until 9 December the server took them for the real robot, so 110 of the 210 board episodes ran with the real-arm safety on. Under the cap the first grip rule put off 23 gripper changes per session. A rule that lets the gripper follow the capped arm cut that to 10 in 650 chunks. On 9 December I found the one way the lab scenes differ from the robot: they all start at the same exact pose with the arm still. Since then the lab scenes keep the joint clip but not the step cap, and the real arm runs as before.</p>
+</section>
+</div>
+</section><section id="what-did-not-work" class="level2"><h2 class="anchored" data-anchor-id="what-did-not-work">What did not work</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Change</th>
+<th>Result against the reference</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Continuous execution for every task</td>
+<td>pick-and-place fell from 51 to 26 of 112</td>
+</tr>
+<tr class="even">
+<td>Real-time chunking, blending a new chunk into the running one</td>
+<td>65 against 76 of 116 picks</td>
+</tr>
+<tr class="odd">
+<td>LoRA on 7,528 scripted pick demonstrations for MolmoBot</td>
+<td>55 against 85 of 116</td>
+</tr>
+<tr class="even">
+<td>Removing the joint speed cap</td>
+<td>60 against 60 of 80; no faster on the hardest picks either</td>
+</tr>
+<tr class="odd">
+<td>Playing every third planned step</td>
+<td>55 against 60 of 80</td>
+</tr>
+<tr class="even">
+<td>A longer, more specific instruction for pi0.5</td>
+<td>12 against 12</td>
+</tr>
+<tr class="odd">
+<td>The medoid of four sampled pi0.5 chunks</td>
+<td>7 against 10</td>
+</tr>
+<tr class="even">
+<td>Full fine-tune of pi0.5 on its own successes</td>
+<td>better on trained tasks, worse on unseen ones</td>
+</tr>
+<tr class="odd">
+<td>Mix ratio 0.5</td>
+<td>45 of 132, where ratio 0.25 had 55</td>
+</tr>
+<tr class="even">
+<td>Mix ratio 0.125</td>
+<td>70 of 240, against 74 to 87 in four runs at 0.25</td>
+</tr>
+<tr class="odd">
+<td>Mix ratio 0.35</td>
+<td>72 of 240, against 74 to 87 in four runs at 0.25</td>
+</tr>
+<tr class="even">
+<td>Shorter prompt padding for pi0.5 (20% faster calls)</td>
+<td>75 of 240, against 87 and 74 without it</td>
+</tr>
+<tr class="odd">
+<td>The same shorter prompt on the board, in simulated sessions</td>
+<td>RoboLab standard 0.517, against 0.658 and 0.660</td>
+</tr>
+<tr class="even">
+<td>Mixing one part of the model only (language, action or vision)</td>
+<td>60 to 70 of 240, against 80.5 for the full mix</td>
+</tr>
+<tr class="odd">
+<td>Playing pi0.5 chunks without stopping, next plan fetched ahead</td>
+<td>3 against 17 of 36 local RoboLab episodes</td>
+</tr>
+</tbody>
+</table></section><section id="cost-and-mistakes" class="level2"><h2 class="anchored" data-anchor-id="cost-and-mistakes">Cost and mistakes</h2>
+<p>Nearly every run on this page used one local RTX A5000. Cloud GPUs were rented six times, paid from the $100 Nebius credit that the first 50 teams with a scored submission received.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What</th>
+<th>Machine</th>
+<th>Cost</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>4-5 Nov</td>
+<td>LoRA fine-tune of MolmoBot on pick demonstrations</td>
+<td>H100 spot, 6.6 h</td>
+<td>about $7</td>
+</tr>
+<tr class="even">
+<td>6 Nov</td>
+<td>The 47 longest RoboLab tasks with the MolmoBot image, preempted five times</td>
+<td>L40S spot, about 13 h</td>
+<td>about $12</td>
+</tr>
+<tr class="odd">
+<td>13 Nov</td>
+<td>MolmoSpaces with 2 s added to each call</td>
+<td>L40S, 4.6 h</td>
+<td>about $9</td>
+</tr>
+<tr class="even">
+<td>21 Nov</td>
+<td>Full fine-tune of pi0.5</td>
+<td>H100, 4.8 h</td>
+<td>about $22</td>
+</tr>
+<tr class="odd">
+<td>23 Nov</td>
+<td>Second fine-tune, first try: upload too slow, never trained</td>
+<td>H100, 6.3 h</td>
+<td>about $28</td>
+</tr>
+<tr class="even">
+<td>23 Nov</td>
+<td>Second fine-tune, second try: trained, checkpoint lost</td>
+<td>H100 spot, 5.5 h</td>
+<td>about $7</td>
+</tr>
+</tbody>
+</table>
+<p>That is about $85, estimated from hourly prices, with about $6 left after 23 November. The real-arm runs used the Positronic platform credits that the organisers handed out. I had also hoped to use another $100 of Nebius credit, but it did not reach me within the competition period, which was a pity.</p>
+<p>My mistakes, roughly by cost:</p>
+<ul>
+<li>I did not measure the upload speed to a rented H100 in the first minutes. After 6.3 hours and about $28, 24 of 36 GB had arrived and nothing had trained.</li>
+<li>The retry trained in two hours, but the checkpoint came back at 0.7 MiB/s and my own cost timer deleted the machine, disk included, with 6.9 of 12.4 GB copied. I had planned no check at the end of training.</li>
+<li>I budgeted an on-demand H100 at $3 an hour; it was $4.50, so the first fine-tune cost about $22, not $14.</li>
+<li>The padding bug in the fine-tune targets, found after both full runs.</li>
+<li>The camera classifier: right on 98% of simulated scenes, wrong on all five first real-arm episodes.</li>
+<li>The connection leak, in every image since November, found by a failed board run and not by a test.</li>
+<li>The fixed start pose of the lab scenes sat in my recordings for two weeks before I read it.</li>
+</ul></section><section id="the-full-log" class="level2"><h2 class="anchored" data-anchor-id="the-full-log">The full log</h2>
+<p>The sections above are the parts that moved the score. This is everything else, in order, including what failed. Each row is one attempt with its own measurement; numbers are successes against the reference on the same episodes unless a score is named.</p>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+1. Choosing a base model (28 to 30 October)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What was tried</th>
+<th>Result</th>
+<th>Outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>10-28</td>
+<td>Stock pi0.5 DROID image, first submission</td>
+<td>0.169 over 320 episodes</td>
+<td>baseline</td>
+</tr>
+<tr class="even">
+<td>10-28</td>
+<td>Local comparison of public models on 20 pick episodes</td>
+<td>pi0.5 0.25, GR00T N1.7 0.25, MolmoAct2 0.45, MolmoBot 0.85</td>
+<td>MolmoBot chosen</td>
+</tr>
+<tr class="odd">
+<td>10-29</td>
+<td>MolmoAct2 baseline image submitted</td>
+<td>0.269</td>
+<td>superseded</td>
+</tr>
+<tr class="even">
+<td>10-29</td>
+<td>Shoulder cameras arrive in random order; the first image read a fixed one</td>
+<td>0.32 with the right camera, 0.85 with the left</td>
+<td>bug found</td>
+</tr>
+<tr class="odd">
+<td>10-30</td>
+<td>Left-camera classifier on colour features</td>
+<td>98.2% in simulation; board 0.416</td>
+<td>adopted, replaced 8 Nov</td>
+</tr>
+<tr class="even">
+<td>10-30</td>
+<td>MolmoBot and MolmoAct2 on one GPU</td>
+<td>out of memory on the first call</td>
+<td>rejected</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+2. MolmoSpaces serving (30 October to 9 November)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What was tried</th>
+<th>Result</th>
+<th>Outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>10-30</td>
+<td>Batching across sessions</td>
+<td>1.03 requests per batch locally, 40 vs 43 of 107</td>
+<td>kept in code, no gain alone</td>
+</tr>
+<tr class="even">
+<td>10-31</td>
+<td>CUDA graph for the flow loop</td>
+<td>flow loop 543 to 105 ms, call 723 to about 330 ms</td>
+<td>adopted</td>
+</tr>
+<tr class="odd">
+<td>10-31</td>
+<td>Continuous execution for all tasks</td>
+<td>local 0.472 vs 0.421, board 0.391 vs 0.416</td>
+<td>kept for open and close only</td>
+</tr>
+<tr class="even">
+<td>10-31</td>
+<td>Hybrid chunk play</td>
+<td>board 0.572</td>
+<td>adopted</td>
+</tr>
+<tr class="odd">
+<td>11-01</td>
+<td>Longer moves; end a chunk at the gripper close</td>
+<td>0.594 to 0.616</td>
+<td>adopted</td>
+</tr>
+<tr class="even">
+<td>11-01</td>
+<td>Freeze bug: two identical frames make the model plan to stay still</td>
+<td>about 6% of local pick-and-place episodes</td>
+<td>fixed</td>
+</tr>
+<tr class="odd">
+<td>11-02</td>
+<td>One image submitted six times</td>
+<td>187 to 204 of 320, sd about 6</td>
+<td>became the noise model</td>
+</tr>
+<tr class="even">
+<td>11-02</td>
+<td>Halved flow noise</td>
+<td>57 of 106, open 1 of 10</td>
+<td>rejected</td>
+</tr>
+<tr class="odd">
+<td>11-02</td>
+<td>Play every second planned step</td>
+<td>local pooled 117 vs 114 of 172; board 200 and 202 vs a mean of 191</td>
+<td>adopted on board evidence</td>
+</tr>
+<tr class="even">
+<td>11-03</td>
+<td>A crash from a graph-capture race between threads</td>
+<td>one failed submission</td>
+<td>fixed</td>
+</tr>
+<tr class="odd">
+<td>11-03/04</td>
+<td>Real-time chunking, two variants</td>
+<td>65 vs 76 of 116; successes 9.4 s vs 7.7 s</td>
+<td>rejected</td>
+</tr>
+<tr class="even">
+<td>11-04</td>
+<td>One-step hold for pick-only tasks</td>
+<td>picks 1.2 s faster locally; board unchanged</td>
+<td>shipped</td>
+</tr>
+<tr class="odd">
+<td>11-04</td>
+<td>Two holds after a close</td>
+<td>124 vs 133 of 188</td>
+<td>rejected</td>
+</tr>
+<tr class="even">
+<td>11-06</td>
+<td>Single-frame MolmoBot checkpoint</td>
+<td>picks 89 vs 82; other tasks 116 vs 137</td>
+<td>adopted for picks only</td>
+</tr>
+<tr class="odd">
+<td>11-08</td>
+<td>Lock barging between the two checkpoints</td>
+<td>worst call 7.5 s to about 2.3 s at 12 sessions</td>
+<td>fixed with a fair lock</td>
+</tr>
+<tr class="even">
+<td>11-08</td>
+<td>Left-camera classifier on edge features</td>
+<td>real frames 100% (colour version 8.5 to 14%)</td>
+<td>adopted</td>
+</tr>
+<tr class="odd">
+<td>11-09</td>
+<td>Stage-1 best, one image scored seven times</td>
+<td>213 to 230 of 320; best 0.719</td>
+<td>milestone</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+3. Training MolmoBot (30 October to 5 November)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What was tried</th>
+<th>Result</th>
+<th>Outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>10-30</td>
+<td>Scripted open and close demonstrations from the simulator’s data generator</td>
+<td>about 290 demonstrations an hour after a generator bug was patched</td>
+<td>used below</td>
+</tr>
+<tr class="even">
+<td>10-30/31</td>
+<td>Action-expert fine-tune, three runs</td>
+<td>open 0 of 30 in each; the offline loss fell every time</td>
+<td>rejected</td>
+</tr>
+<tr class="odd">
+<td>11-02</td>
+<td>LoRA on the language model and action expert, 8,297 demonstrations</td>
+<td>open 3 of 30, close 12 of 30, against 6 and 17</td>
+<td>rejected</td>
+</tr>
+<tr class="even">
+<td>11-05</td>
+<td>Pick LoRA on a rented H100, 7,528 demonstrations, about $7</td>
+<td>55 vs 85 of 116</td>
+<td>rejected, track closed</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+4. RoboLab and two models in one container (1 to 20 November)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What was tried</th>
+<th>Result</th>
+<th>Outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>11-01..07</td>
+<td>MolmoBot on RoboLab</td>
+<td>10 of 73 short tasks; 65% of gripper closes touch nothing</td>
+<td>baseline</td>
+</tr>
+<tr class="even">
+<td>11-03/05</td>
+<td>Deeper grasp by inverse kinematics; grasp latch; carry guard</td>
+<td>5 vs 4 of 36; latch 8 vs 4 on RoboLab but 145 vs 158 of 232 on MolmoSpaces; 5 vs 7 of 44</td>
+<td>latch kept for RoboLab only</td>
+</tr>
+<tr class="odd">
+<td>11-06</td>
+<td>The 120 RoboLab tasks on a spot cloud GPU, preempted five times, about $12</td>
+<td>11 successes, subtask 0.212</td>
+<td>baseline</td>
+</tr>
+<tr class="even">
+<td>11-08</td>
+<td>Scripted RoboLab grasp demonstrations</td>
+<td>0 of 14 lifts</td>
+<td>abandoned</td>
+</tr>
+<tr class="odd">
+<td>11-09</td>
+<td>Stock pi0.5 on RoboLab</td>
+<td>10 of 29 against MolmoBot’s 5 of 29</td>
+<td>adopted</td>
+</tr>
+<tr class="even">
+<td>11-09</td>
+<td>Memory fit tests, five rounds</td>
+<td>two MolmoBot checkpoints 17.3 GiB + pi0.5 8.2 GiB do not fit in 23.5</td>
+<td>main checkpoint only, capped</td>
+</tr>
+<tr class="odd">
+<td>11-10</td>
+<td>Hold after a pi0.5 chunk: 8 steps or 1</td>
+<td>subtask 0.344 vs 0.507</td>
+<td>1 step adopted</td>
+</tr>
+<tr class="even">
+<td>11-11</td>
+<td>Pick checkpoint as a quantised difference</td>
+<td>+1.5 GiB instead of 7.6; 86 vs 84 of 116</td>
+<td>adopted</td>
+</tr>
+<tr class="odd">
+<td>11-11</td>
+<td>Batched pi0.5 serving</td>
+<td>at 12 sessions 805 to 555 ms</td>
+<td>adopted</td>
+</tr>
+<tr class="even">
+<td>11-12</td>
+<td>FLUX 3 Action as a third model; later Cosmos 3 Nano and Edge</td>
+<td>out of memory alone on 24 GB; Nano too large, Edge below pi0.5</td>
+<td>rejected</td>
+</tr>
+<tr class="odd">
+<td>11-12/13</td>
+<td>Added-delay tests in both simulators, one on a cloud GPU for about $9</td>
+<td>RoboLab subtask 0.507 to 0.378 at +400 ms; MolmoSpaces 106 to 59 of 160 at +2 s</td>
+<td>latency became a priority</td>
+</tr>
+<tr class="even">
+<td>11-14</td>
+<td>Give pi0.5 priority on the GPU</td>
+<td>no change in either model’s latency</td>
+<td>rejected</td>
+</tr>
+<tr class="odd">
+<td>11-16</td>
+<td>First stage-2 entry</td>
+<td>Combined 0.560</td>
+<td>milestone</td>
+</tr>
+<tr class="even">
+<td>11-17..20</td>
+<td>pi0.5 A/Bs: specific prompts, stop on close, other camera, table crop, 8 of 15 steps, medoid of 4 samples, start-noise 0.6, masking distractors</td>
+<td>12 vs 12, 7 vs 12, 13 vs 12, 0 of 13, 11 vs 12, 7 vs 10, 8 vs 12, 2 of 21 vs 1 of 14</td>
+<td>none adopted</td>
+</tr>
+<tr class="odd">
+<td>11-19/20</td>
+<td>Flow steps 10, 5, 3; stride 3</td>
+<td>346, 285, 261 ms; 60, 62, 60 of 80; stride 3 55</td>
+<td>5 steps adopted</td>
+</tr>
+<tr class="even">
+<td>11-20</td>
+<td>A 744 MiB allocation on every forward pass made the gate fail twice</td>
+<td>peak 23,243 to 22,561 MiB after joining the tables once</td>
+<td>fixed</td>
+</tr>
+<tr class="odd">
+<td>11-20</td>
+<td>RoboLab with cloned environments for faster local runs</td>
+<td>about 6 times faster at 4 clones; 10 clones ran out of GPU memory</td>
+<td>6 clones adopted</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+5. The real robot and safety (8 to 21 November)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What was tried</th>
+<th>Result</th>
+<th>Outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>11-08</td>
+<td>Organisers’ first real-robot check</td>
+<td>2 of 5; the camera classifier was wrong in all five</td>
+<td>led to the edge classifier</td>
+</tr>
+<tr class="even">
+<td>11-08</td>
+<td>Joint speed cap of 1.5 rad/s</td>
+<td>65 vs 65 of 80; next-to tasks 5 vs 11 of 32</td>
+<td>adopted, off for next-to tasks</td>
+</tr>
+<tr class="odd">
+<td>11-10</td>
+<td>Speed limit only while the gripper is open</td>
+<td>22 and 21 vs 24 and 24</td>
+<td>rejected</td>
+</tr>
+<tr class="even">
+<td>11-14</td>
+<td>Organisers’ second check</td>
+<td>2 of 27 with 4 safety stops; public models 21 of 50</td>
+<td>real arm moved to pi0.5</td>
+</tr>
+<tr class="odd">
+<td>11-14/15</td>
+<td>Joint-limit clip and 0.15 rad step cap, first on every session</td>
+<td>the clip fired in 77 of 320 simulated sessions; those tasks 0.43 vs 0.55</td>
+<td>real sessions only</td>
+</tr>
+<tr class="even">
+<td>11-20</td>
+<td>Routing by the first gripper reading</td>
+<td>4,423 recorded starts keep their route</td>
+<td>adopted</td>
+</tr>
+<tr class="odd">
+<td>11-21</td>
+<td>Five rounds of hardening: non-finite inputs, one shared deadline, an empty answer for an unreadable gripper</td>
+<td>Combined 0.513</td>
+<td>adopted, then stopped hardening</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+6. pi0.5 weights and the final set (21 November to 7 December)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What was tried</th>
+<th>Result</th>
+<th>Outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>11-21..23</td>
+<td>Full fine-tune of pi0.5 on 194 own successes, rented H100, about $22</td>
+<td>trained tasks 73 vs 46 of 240; unseen tasks 63 vs 72</td>
+<td>rejected</td>
+</tr>
+<tr class="even">
+<td>11-23</td>
+<td>Second fine-tune run, twice</td>
+<td>a slow upload used the first budget; the second run trained, and its weights were lost when a cost timer deleted the machine</td>
+<td>failed, my mistakes</td>
+</tr>
+<tr class="odd">
+<td>11-25</td>
+<td>LoRA on the local GPU</td>
+<td>34 vs 42 of 240 on unseen tasks</td>
+<td>rejected</td>
+</tr>
+<tr class="even">
+<td>11-25/26</td>
+<td>New evaluation set with strict scoring</td>
+<td>local runs need one client: 52 vs 39 of 80 with four</td>
+<td>method changed</td>
+</tr>
+<tr class="odd">
+<td>11-26</td>
+<td>Organisers’ re-run on the new set</td>
+<td>Combined 0.504</td>
+<td>milestone</td>
+</tr>
+<tr class="even">
+<td>11-26/27</td>
+<td>PolaRiS pi0.5 checkpoint</td>
+<td>56 and 59 vs 42 of 240, p = 0.036</td>
+<td>adopted</td>
+</tr>
+<tr class="odd">
+<td>11-27</td>
+<td>First image with the new checkpoint was over the 50 GB limit</td>
+<td>52.1 GB; 39.7 GB after replacing the layer</td>
+<td>fixed</td>
+</tr>
+<tr class="even">
+<td>11-27/28</td>
+<td>Debounce of one- or two-step gripper opens</td>
+<td>blips 852 to 0; 61 vs 59 of 240</td>
+<td>adopted, score-neutral</td>
+</tr>
+<tr class="odd">
+<td>11-28/29</td>
+<td>Grip rule under the step cap</td>
+<td>884 put-offs in 38 sessions before; with the cap forced on, 62 vs 46 of 240</td>
+<td>adopted</td>
+</tr>
+<tr class="even">
+<td>11-28/29</td>
+<td>Why one image scored 0.518 and 0.573</td>
+<td>my first explanation was wrong; the organisers’ figures showed container load</td>
+<td>corrected</td>
+</tr>
+<tr class="odd">
+<td>11-30</td>
+<td>Prompt padding of pi0.5 cut from 200 to 96 tokens</td>
+<td>147 to 119 ms alone, 378 to 262 ms for a batch of four</td>
+<td>measured, not shipped</td>
+</tr>
+<tr class="even">
+<td>11-30</td>
+<td>Mix of 0.75 PolaRiS and 0.25 stock</td>
+<td>87 of 240</td>
+<td>adopted</td>
+</tr>
+<tr class="odd">
+<td>12-01</td>
+<td>Mix ratio 0.5</td>
+<td>45 of 132 vs 55</td>
+<td>rejected</td>
+</tr>
+<tr class="even">
+<td>12-01</td>
+<td>Speed cap off on the 57 hardest picks</td>
+<td>26 vs 22, with 14 gained and 10 lost; no faster</td>
+<td>rejected</td>
+</tr>
+<tr class="odd">
+<td>12-01</td>
+<td>v36e, two submissions</td>
+<td>0.600 and 0.617</td>
+<td>final entry until 12-09</td>
+</tr>
+<tr class="even">
+<td>11-26..12-02</td>
+<td>Four paid real-arm checks, one per candidate</td>
+<td>4 of 4 each</td>
+<td>used as a gate</td>
+</tr>
+<tr class="odd">
+<td>12-02</td>
+<td>Rebuild from one Dockerfile</td>
+<td>the first build missed one environment variable and one package pin; the second matches file by file</td>
+<td>fixed</td>
+</tr>
+<tr class="even">
+<td>12-02</td>
+<td>Per-call times from the platform, for all four parts of the last run</td>
+<td>MolmoBot calls used 49% of the clock on the standard MolmoSpaces tasks, pi0.5 calls 16 to 21% elsewhere</td>
+<td>measured</td>
+</tr>
+<tr class="odd">
+<td>12-02</td>
+<td>Mix ratio 0.125, after the final image was fixed</td>
+<td>70 vs 87 of 240</td>
+<td>rejected</td>
+</tr>
+<tr class="even">
+<td>12-02/03</td>
+<td>The shorter pi0.5 prompt padding of 11-30, on all 240 episodes</td>
+<td>75 vs 87; calls about 140 ms vs 175 ms; the run took as long</td>
+<td>rejected, no gain</td>
+</tr>
+<tr class="odd">
+<td>12-03/04</td>
+<td>Mix ratio 0.35</td>
+<td>72 vs 87 of 240; the near-repeat of 0.25 above scored 75</td>
+<td>rejected</td>
+</tr>
+<tr class="even">
+<td>12-04</td>
+<td>pi0.5 start noise scaled by 0.6, on all 240 episodes</td>
+<td>86 vs 87</td>
+<td>not shipped, no gain</td>
+</tr>
+<tr class="odd">
+<td>12-05/07</td>
+<td>Exact repeats with the v36e serving code: stock twice, PolaRiS once, the final mix once</td>
+<td>stock 44 and 54, PolaRiS 61, mix 74; over all runs 46.7, 59.2 and 80.5</td>
+<td>gain confirmed, about 21 over PolaRiS</td>
+</tr>
+<tr class="even">
+<td>12-07</td>
+<td>Ten-task rehearsal of v36e on the real arm, with the competition credits</td>
+<td>7 of 10, no safety stop; the three failures ran to the time limit</td>
+<td>real-arm path frozen</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+7. Lab scenes and a long-run fault (7 to 11 December)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What was tried</th>
+<th>Result</th>
+<th>Outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>12-07..09</td>
+<td>The 0.25 mix in one part of the model only: language model, action expert, vision encoder</td>
+<td>65 and 70, 66, 60 of 240; PolaRiS 59.2, full mix 80.5</td>
+<td>not used; the language model gives about 40% of the gain</td>
+</tr>
+<tr class="even">
+<td>12-08</td>
+<td>The board switched from each team’s best run to its latest scored run</td>
+<td>every new submission replaces the final entry</td>
+<td>rule</td>
+</tr>
+<tr class="odd">
+<td>12-09</td>
+<td>Where the top two teams gain, from public replays by task</td>
+<td>the lab parts, 8 to 10 of 110; tasks the public pi0.5 rarely solves</td>
+<td>no serving fix for those</td>
+</tr>
+<tr class="even">
+<td>12-09</td>
+<td>An outside plan that promised +0.05 to 0.08, checked against our recordings</td>
+<td>“objects lifted, then dropped”: false, none was lifted; “step cap measured from a stale reference”: partly true; “play 8 of 15 steps”: lost in our 11-11 test</td>
+<td>parts reused, in lab scenes only</td>
+</tr>
+<tr class="odd">
+<td>12-09</td>
+<td>Start poses of all recorded sessions</td>
+<td>110 of 110 lab sessions at one joint vector with the arm still; real sessions at 26 poses with sensor noise</td>
+<td>lab scenes told apart</td>
+</tr>
+<tr class="even">
+<td>12-09</td>
+<td>v36f: plan again every 8 steps, step cap from the actual joints, lab scenes only</td>
+<td>0.620; lab 67 against 64 and 66</td>
+<td>no gain; kept as the base</td>
+</tr>
+<tr class="odd">
+<td>12-10</td>
+<td>v37c: no step cap in lab scenes, clip kept, debounce over the whole plan</td>
+<td>0.642</td>
+<td>adopted</td>
+</tr>
+<tr class="even">
+<td>12-10</td>
+<td>v37c again, on the same container</td>
+<td>RoboLab parts failed 40 minutes in; board 0.314 for about two hours; the organisers’ re-run gave about 0.603</td>
+<td>led to the leak</td>
+</tr>
+<tr class="odd">
+<td>12-10</td>
+<td>v37c a third time</td>
+<td>0.652</td>
+<td>final entry for five hours</td>
+</tr>
+<tr class="even">
+<td>12-10</td>
+<td>v37d: shorter pi0.5 prompt in simulated sessions</td>
+<td>0.595; RoboLab standard 0.517 against 0.658 and 0.660</td>
+<td>rejected, but it stayed the final entry until v37e scored</td>
+</tr>
+<tr class="odd">
+<td>12-10</td>
+<td>Automated review: 34 ideas, two skeptic agents each</td>
+<td>27 refuted; found the pi0.5 connection leak</td>
+<td>led to v37e</td>
+</tr>
+<tr class="even">
+<td>12-10</td>
+<td>v37e gate: 380 sessions on a fresh server</td>
+<td>0 errors; every connection closed except the 20 real-arm ones</td>
+<td>pushed</td>
+</tr>
+<tr class="odd">
+<td>12-11</td>
+<td>v37e on the board</td>
+<td>0.649; MolmoSpaces lab 43 of 55, the best of the season</td>
+<td>final entry until 12-13</td>
+</tr>
+<tr class="even">
+<td>12-11</td>
+<td>Second automated review: what could still raise the score before the close</td>
+<td>nothing checkable in time; a new draw of the same image would more likely score lower</td>
+<td>stopped submitting</td>
+</tr>
+<tr class="odd">
+<td>12-11</td>
+<td>4.5-hour local soak of v37e</td>
+<td>5,829 sessions, 0 failures, 2,914 connections opened and closed, memory flat at about 6,680 MiB</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>12-11</td>
+<td>pi0.5 chunks without stopping, next plan fetched ahead, 6 RoboLab tasks locally</td>
+<td>3 against 17 of 36</td>
+<td>rejected</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+8. The last day (13 December)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What was tried</th>
+<th>Result</th>
+<th>Outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>12-13</td>
+<td>The organisers’ answers about the final run</td>
+<td>a crash or no answer ends that part with no score and no re-run; unpublished tasks may start from other poses</td>
+<td>lab tasks off the pose would keep their connection under v37e</td>
+</tr>
+<tr class="even">
+<td>12-13</td>
+<td>v37g: real-arm sessions also close their pi0.5 connection</td>
+<td>same answers as v37e over 4,819 session starts; 1,000 of 1,000 off-pose lab sessions closed, where v37e failed after about 257 under a 1,024 limit</td>
+<td>built and gated</td>
+</tr>
+<tr class="odd">
+<td>12-13</td>
+<td>v37g gate</td>
+<td>420 of 420 sessions, 421 connections opened and 421 closed, peak 22,468 MiB</td>
+<td>pushed</td>
+</tr>
+<tr class="even">
+<td>12-13</td>
+<td>v37g on the board, the same image three times</td>
+<td>0.642, 0.615, 0.650</td>
+<td>the third is the final entry, fourth of 69 at the close</td>
+</tr>
+<tr class="odd">
+<td>12-13</td>
+<td>Spread of six complete runs of the same behaviour</td>
+<td>mean 0.642, SD 0.014; each part spreads as independent per-task flips predict; v37e’s 43 MolmoSpaces lab successes a high draw</td>
+<td>stopped submitting</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section><section id="takeaways-and-limits" class="level2"><h2 class="anchored" data-anchor-id="takeaways-and-limits">Takeaways and limits</h2>
+<div class="paper-summary-grid">
+<section id="takeaways" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="takeaways">Takeaways</h3>
+<ul>
+<li>Most of the score came from how the two models are served. Stage 1 went from 0.169 with stock pi0.5 to 0.719 with MolmoBot and our serving changes, with no training.</li>
+<li>A weighted average of two public checkpoints was the cheapest gain: no training, a few CPU minutes.</li>
+<li>Test a learned change on tasks it was not fitted to before you trust it.</li>
+<li>Pair every comparison episode by episode. A net change that is small beside the number of flips is noise.</li>
+<li>Stop when the remaining ideas are smaller than the spread between repeats.</li>
+<li>Run the image for as long as the final run will last. A leak of one connection per session passed every test shorter than about 250 sessions.</li>
+<li>Read the raw logs again late in the project. The fixed start pose of the lab scenes had been in every log for two weeks.</li>
+<li>Ask early what happens when something fails in the final run. The answer came on the last day and decided the final image.</li>
+</ul></section><section id="limits" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="limits">Limits</h3>
+<ul>
+<li>Closing drawers, taking objects out of containers and flipping objects stayed rare in every scored run, and the stacking task failed on the real arm too. The top teams solve more of these; serving changes did not help there.</li>
+<li>Why the mix works is not explained. Ratios 0.125, 0.25 and 0.35 were measured in full; the run at 0.5 was stopped after 22 of 40 tasks. Four runs at 0.25 gave 74 to 87, two of them with a small serving change, so a single run of the mix can swing by about 13; the gain over PolaRiS held in every run.</li>
+<li>The real-arm rehearsal is one episode per task. Seven of ten leaves the true rate anywhere from about 40% to 90%, and one of the seven was a lenient call. Stock pi0.5 has not run the same ten tasks, so how much the mix adds on the real arm is not measured.</li>
+<li>The rehearsal ran v36e. The final image keeps v36e’s real-arm path, the same bit for bit on the recorded real starts, and for real sessions adds one thing: it closes the pi0.5 connection when a real session ends. Before the finale, the final image itself had not run on the real arm.</li>
+<li>The lab-scene changes rely on the fixed start pose of the published lab scenes. If the unpublished tasks start elsewhere, those sessions get the real-arm path, as in v36e; since v37g their connections are closed as well.</li>
+<li>The single-Dockerfile rebuilds of v36e (2 December), v37e (12 December) and the final v37g (14 December) match the submitted images file by file, but they were not scored.</li>
+</ul></section><section id="provenance" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="provenance">Provenance</h3>
+<p>Scores are the platform’s results as of 14 December 2026, after entries closed on 13 December at 23:59 UTC; local numbers come from recorded runs on one RTX A5000. Code and an English write-up are published under Apache-2.0. The repository holds no model weights, and the mixed checkpoint can be rebuilt from the two public ones; the submitted image on Docker Hub contains the weights, each under its own terms. Claude Code (Anthropic) wrote most of the code, the experiment scripts and the first drafts of this page under my direction, and Gemini 4 Carbon (Google) proposed the weight mix. I decided what to try, what to submit, what to spend and when to stop, and I checked the numbers against the run records.</p>
+</section>
+</div>
+</section><section id="acknowledgements" class="level2"><h2 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
+<p>MolmoBot and MolmoSpaces are by the Allen Institute for AI. openpi and pi0.5 are by Physical Intelligence. The PolaRiS checkpoint is by the PolaRiS authors. The Positronic team built the platform, ran the real robot and answered questions about individual runs in detail. Positronic Robotics is the source of the robot data and of the scored evaluations on this page.</p>
+<p>The robot evaluations in this work ran on the Positronic Robotics platform (https://positronic.ro).</p>
+</section>
+</div>
+
+
+
+</main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>

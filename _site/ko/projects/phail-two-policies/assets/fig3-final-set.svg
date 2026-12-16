@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif" role="img" aria-label="Scores on the final evaluation set">
+<rect width="760" height="430" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="700">Scores on the final evaluation set</text>
+<text x="20.0" y="52.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">Combined score. Several dots on one image are separate submissions of that image</text>
+<line x1="60.0" y1="330.0" x2="740.0" y2="330.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="52.0" y="334.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.35</text>
+<line x1="60.0" y1="294.3" x2="740.0" y2="294.3" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="298.3" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.40</text>
+<line x1="60.0" y1="258.6" x2="740.0" y2="258.6" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="262.6" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.45</text>
+<line x1="60.0" y1="222.9" x2="740.0" y2="222.9" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="226.9" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.50</text>
+<line x1="60.0" y1="187.1" x2="740.0" y2="187.1" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="191.1" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.55</text>
+<line x1="60.0" y1="151.4" x2="740.0" y2="151.4" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="155.4" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.60</text>
+<line x1="60.0" y1="115.7" x2="740.0" y2="115.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="119.7" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.65</text>
+<line x1="60.0" y1="80.0" x2="740.0" y2="80.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="84.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0.70</text>
+<line x1="60.0" y1="300.0" x2="740.0" y2="300.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="740.0" y="294.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">pi0.5 baseline 0.392</text>
+<circle cx="97.8" cy="220.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="108.8" y="224.0" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.504</text>
+<text x="97.8" y="350.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v35n</text>
+<text x="97.8" y="366.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">safety</text>
+<text x="97.8" y="381.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">hardened</text>
+<line x1="173.3" y1="210.0" x2="173.3" y2="170.7" stroke="#257de0" stroke-width="2"/>
+<circle cx="173.3" cy="210.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="173.3" cy="170.7" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="184.3" y="214.0" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.518</text>
+<text x="184.3" y="174.7" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.573</text>
+<text x="173.3" y="350.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v36b</text>
+<text x="173.3" y="366.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">PolaRiS</text>
+<text x="173.3" y="381.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">checkpoint</text>
+<circle cx="248.9" cy="172.9" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="259.9" y="176.9" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.570</text>
+<text x="248.9" y="350.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v36c</text>
+<text x="248.9" y="366.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">grip rules</text>
+<line x1="324.4" y1="151.4" x2="324.4" y2="139.3" stroke="#257de0" stroke-width="2"/>
+<circle cx="324.4" cy="151.4" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="324.4" cy="139.3" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="313.4" y="155.4" font-size="12" fill="#191919" text-anchor="end" font-weight="700">0.600</text>
+<text x="335.4" y="143.3" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.617</text>
+<text x="324.4" y="350.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v36e</text>
+<text x="324.4" y="366.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">mixed</text>
+<text x="324.4" y="381.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">checkpoint</text>
+<circle cx="400.0" cy="137.1" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="411.0" y="141.1" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.620</text>
+<text x="400.0" y="350.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v36f</text>
+<text x="400.0" y="366.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">lab: 8-step</text>
+<text x="400.0" y="381.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">plans</text>
+<line x1="475.6" y1="149.3" x2="475.6" y2="114.3" stroke="#257de0" stroke-width="2"/>
+<circle cx="475.6" cy="149.3" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="475.6" cy="121.4" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="475.6" cy="114.3" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="486.6" y="153.3" font-size="12" fill="#666666" text-anchor="start" font-weight="400">0.603</text>
+<text x="464.6" y="125.4" font-size="12" fill="#191919" text-anchor="end" font-weight="700">0.642</text>
+<text x="486.6" y="118.3" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.652</text>
+<text x="475.6" y="350.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v37c</text>
+<text x="475.6" y="366.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">lab: no</text>
+<text x="475.6" y="381.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">step cap</text>
+<circle cx="551.1" cy="155.0" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="562.1" y="159.0" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.595</text>
+<text x="551.1" y="350.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v37d</text>
+<text x="551.1" y="366.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">shorter</text>
+<text x="551.1" y="381.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">prompt</text>
+<circle cx="626.7" cy="116.4" r="5.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="615.7" y="120.4" font-size="12" fill="#191919" text-anchor="end" font-weight="700">0.649</text>
+<text x="626.7" y="350.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v37e</text>
+<text x="626.7" y="366.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">connection</text>
+<text x="626.7" y="381.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">leak fixed</text>
+<line x1="702.2" y1="140.7" x2="702.2" y2="115.7" stroke="#f47230" stroke-width="2"/>
+<circle cx="702.2" cy="121.4" r="5.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="702.2" cy="140.7" r="5.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="702.2" cy="115.7" r="5.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="713.2" y="144.7" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.615</text>
+<text x="691.2" y="125.4" font-size="12" fill="#191919" text-anchor="end" font-weight="700">0.642</text>
+<text x="713.2" y="119.7" font-size="12" fill="#191919" text-anchor="start" font-weight="700">0.650</text>
+<text x="702.2" y="350.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">v37g</text>
+<text x="702.2" y="366.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">real-arm</text>
+<text x="702.2" y="381.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">conn. closed</text>
+<text x="20.0" y="404.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Orange is the final entry (the last v37g run, 0.650). The hollow dot is a run whose RoboLab parts failed, re-scored by the organisers.</text>
+<text x="20.0" y="420.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">From v36f to v37g the real-arm path is the same as in v36e.</text>
+</svg>

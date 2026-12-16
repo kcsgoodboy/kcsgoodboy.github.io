@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif" role="img" aria-label="파인튜닝은 배운 과제에서만 좋아졌다">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="700">파인튜닝은 배운 과제에서만 좋아졌다</text>
+<text x="20.0" y="52.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">pi0.5를 자기 성공 에피소드로 파인튜닝. 240 에피소드 중 성공 수</text>
+<rect x="60.0" y="71.0" width="10.0" height="10.0" fill="#257de0" rx="2" stroke="none" stroke-width="1"/>
+<text x="75.0" y="80.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">기본 체크포인트</text>
+<rect x="171.0" y="71.0" width="10.0" height="10.0" fill="#f47230" rx="2" stroke="none" stroke-width="1"/>
+<text x="186.0" y="80.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">파인튜닝</text>
+<line x1="60.0" y1="310.0" x2="740.0" y2="310.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="52.0" y="314.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<line x1="60.0" y1="257.5" x2="740.0" y2="257.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="261.5" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">20</text>
+<line x1="60.0" y1="205.0" x2="740.0" y2="205.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="209.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">40</text>
+<line x1="60.0" y1="152.5" x2="740.0" y2="152.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="156.5" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">60</text>
+<line x1="60.0" y1="100.0" x2="740.0" y2="100.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52.0" y="104.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">80</text>
+<path d="M168.0,310.0 V193.2 Q168.0,189.2 172.0,189.2 H224.0 Q228.0,189.2 228.0,193.2 V310.0 Z" fill="#257de0"/>
+<text x="198.0" y="181.2" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">46</text>
+<path d="M232.0,310.0 V122.4 Q232.0,118.4 236.0,118.4 H288.0 Q292.0,118.4 292.0,122.4 V310.0 Z" fill="#f47230"/>
+<text x="262.0" y="110.4" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">73</text>
+<text x="230.0" y="332.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="400">학습 에피소드가 나온 40개 과제</text>
+<text x="230.0" y="350.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">파인튜닝 +27</text>
+<path d="M508.0,310.0 V125.0 Q508.0,121.0 512.0,121.0 H564.0 Q568.0,121.0 568.0,125.0 V310.0 Z" fill="#257de0"/>
+<text x="538.0" y="113.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">72</text>
+<path d="M572.0,310.0 V148.6 Q572.0,144.6 576.0,144.6 H628.0 Q632.0,144.6 632.0,148.6 V310.0 Z" fill="#f47230"/>
+<text x="602.0" y="136.6" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">63</text>
+<text x="570.0" y="332.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="400">처음 보는 40개 과제</text>
+<text x="570.0" y="350.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">파인튜닝 -9</text>
+</svg>

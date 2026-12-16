@@ -1,0 +1,520 @@
+---
+pagetitle: "Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container"
+description: "Project page for team Chans' entry to the Nebius × Positronic Physical AI Competition: one Docker image that serves MolmoBot for MolmoSpaces and a mixed pi0.5 checkpoint for RoboLab, lab scenes and a real Franka arm, on one 24 GB GPU slice."
+lang: en
+page-layout: full
+toc: false
+comments: false
+resources:
+  - assets/*
+---
+
+::: {.paper-project}
+
+::: {.paper-hero}
+<div class="paper-title">Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container</div>
+
+::: {.paper-venue}
+Nebius &times; Positronic Physical AI Competition &middot; October to December 2026 &middot; Status of 16 December: entries closed; the finale on the real arm runs 15 to 17 December, results on 18 December
+:::
+
+<div class="paper-authors">
+  <a class="paper-author" href="../../about.html">Chanseok Kang</a>
+</div>
+
+::: {.paper-affiliation}
+Personal project &middot; team Chans
+:::
+
+<div class="paper-links">
+  <a class="paper-button" href="https://competition.phail.ai"><i class="fas fa-trophy"></i> Competition</a>
+  <a class="paper-button" href="https://github.com/goodboychan/phail-two-policies"><i class="fab fa-github"></i> Code and write-up (Apache 2.0)</a>
+  <a class="paper-button" href="https://hub.docker.com/r/kcsgoodboy/molmobot-droid"><i class="fab fa-docker"></i> Submitted image (Docker Hub, tag v37g)</a>
+</div>
+:::
+
+## TL;DR
+
+::: {.paper-tldr}
+The competition scores one Docker image in two simulators and, for the finalists, on a real Franka arm. No public model was good everywhere, so this entry runs **two policies in one container** and picks one per episode: MolmoBot for MolmoSpaces, pi0.5 for RoboLab, the lab scenes and the real arm. The final image contains no model that I trained. The score came from serving: when the arm stops to look, how action chunks are played, and how fast the server answers. The largest late gain was a **weighted average of two public pi0.5 checkpoints**, made on a CPU in minutes. The final entry scored **0.650** on the board, fourth of 69 when entries closed, against 0.392 for the pi0.5 baseline; the same simulated behaviour scored 0.603 to 0.652 over seven runs. Its real-arm path is the one judged a success on **7 of 10 tasks** in a rehearsal on the real arm. On the same tasks our November entry had solved 3 of 30. The last week went to trial and error on the lab scenes. The server now tells them from the real arm by their start pose, and a leak that would have stopped the server during the long final run is fixed; the fix reached real-arm sessions on the last day.
+:::
+
+::: {.paper-teaser}
+::: {.paper-figure .paper-figure-main}
+![One image in three environments: successful episodes in MolmoSpaces, RoboLab and on the real Franka arm, at 6&times; speed.](assets/preview.gif){.paper-image}
+
+::: {.paper-media-caption}
+Nine successful episodes at 6&times; speed. The real-arm row is a check of v36e on the organisers' robot; the final image keeps v36e's real-arm path. The RoboLab row is a local run of the final pi0.5 weights, and the MolmoSpaces row a local run of the same MolmoBot serving code in an earlier image.
+:::
+:::
+:::
+
+::: {.paper-metric-strip}
+::: {.paper-metric}
+<strong>0.650</strong>
+<span>Combined score of the final entry on the final evaluation set, fourth of 69 at the close; the same simulated behaviour scored 0.603 to 0.652 in seven runs, the pi0.5 baseline 0.392</span>
+:::
+
+::: {.paper-metric}
+<strong>0.169 to 0.719</strong>
+<span>MolmoSpaces in stage 1, from the stock baseline to MolmoBot with our serving layer, with no training</span>
+:::
+
+::: {.paper-metric}
+<strong>7 of 10</strong>
+<span>real-arm tasks solved in a ten-task rehearsal of the real-arm path that the final image keeps, with no safety stop; the November entry solved 3 of 30 on the same tasks</span>
+:::
+:::
+
+## Overview
+
+::: {.paper-summary-grid}
+::: {.paper-summary-card}
+### Problem
+
+One image is scored everywhere, on one 24 GB GPU slice, with up to 12 sessions at once. The simulator clock keeps running while the policy computes, and one call over 15 seconds fails the whole submission. pi0.5 is good on RoboLab and weak on MolmoSpaces; MolmoBot is the opposite.
+:::
+
+::: {.paper-summary-card}
+### Approach
+
+Both models run in one container behind one port. The server recognises the environment from the first gripper reading, plays MolmoBot's action chunks in a way that suits a running clock, batches pi0.5 requests, and clips every target to the joint limits on the real arm and in the lab scenes, with a step cap on the real arm only.
+:::
+
+::: {.paper-summary-card}
+### Outcome
+
+The final entry scored 0.650 Combined, fourth of 69 when entries closed, and the same simulated behaviour scored 0.603 to 0.652 over seven runs. On the real arm, four short checks of earlier images each went 4 of 4, and a ten-task rehearsal of v36e went 7 of 10. Fine-tuning on our own rollouts looked like the largest gain and was dropped after a test on unseen tasks. The finale result on the real robot is not out yet.
+:::
+:::
+
+## How it works
+
+::: {.paper-pipeline}
+::: {.pipeline-stage}
+<span>Recognise</span>
+<strong>Which environment is this?</strong>
+<p>The first gripper reading decides. The start pose is only a fallback, because hidden tasks may start anywhere.</p>
+:::
+
+::: {.pipeline-arrow}
+&rarr;
+:::
+
+::: {.pipeline-stage}
+<span>Route</span>
+<strong>One policy per episode</strong>
+<p>MolmoBot for MolmoSpaces standard tasks. pi0.5 in a subprocess for RoboLab, the lab scenes and the real arm.</p>
+:::
+
+::: {.pipeline-arrow}
+&rarr;
+:::
+
+::: {.pipeline-stage}
+<span>Play</span>
+<strong>Chunks under a running clock</strong>
+<p>Pick-and-place plans from a still robot, then moves. Opening and closing furniture runs without stops. The first word of the task picks the mode.</p>
+:::
+
+::: {.pipeline-arrow}
+&rarr;
+:::
+
+::: {.pipeline-stage}
+<span>Guard</span>
+<strong>Latency and safety</strong>
+<p>A call that is late gets a hold of the current pose. Real sessions get a 0.15 rad step cap and a joint-limit clip. Lab scenes, known by their fixed start pose, keep only the clip.</p>
+:::
+:::
+
+::: {.paper-figure}
+![The server tells the environment from the first observation of a session and routes the episode to one of two models.](assets/fig1-architecture.svg){.paper-image}
+
+::: {.paper-media-caption}
+Sessions from both simulators arrive at one port, up to 12 at once. The first gripper reading says where a session comes from: 0.003592 in MolmoSpaces, 0 in RoboLab, 3/255 on the real gripper, in every one of about 4,000 recorded sessions.
+:::
+:::
+
+### Two models in 24 GB
+
+MolmoBot has a second checkpoint that is better at picking, but two MolmoBot checkpoints and pi0.5 do not fit together. The two checkpoints come from one training run, so the pick checkpoint is stored as a difference from the main one, quantised to five levels per weight. That costs 1.5 GiB of GPU memory instead of 7.6 GiB. On 116 pick episodes the rebuilt checkpoint solved 86 and the original 84.
+
+## Results
+
+::: {.paper-result-grid}
+::: {.paper-result-card .paper-result-wide}
+### Stage 1: serving alone
+
+![MolmoSpaces board scores by serving mode.](assets/fig2-stage1.svg){.paper-image}
+
+MolmoBot predicts 16 steps at a time. Stopping after every 8 steps to call the model scored 0.416. Never stopping scored 0.391: opening and closing improved a lot, and pick-and-place fell by half. Pick-and-place needs a sharp view from a robot that is not moving, and furniture needs a motion that is not interrupted. Choosing the mode by task scored 0.572, and refinements brought it to 0.719.
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### Stage 2: the final evaluation set
+
+![Combined score of each image on the final set.](assets/fig3-final-set.svg){.paper-image}
+
+The final set adds lab scenes that copy the organisers' robot cell, in both simulators, and a stricter success check. Up to v36e each step is one change: a better pi0.5 checkpoint, new grip rules under the step cap, then the mixed checkpoint. After that came a week of trial and error on the lab scenes, described in the next two cards. v37d is a step back: its shorter pi0.5 prompt cost the RoboLab standard tasks 0.14, and the next image dropped it. v37g, the final image, plays the same actions as v37e and changes only how a real-arm session ends. Its three runs on the last day, 0.642, 0.615 and 0.650, show how far one image moves between draws.
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### A week of trial and error on the lab scenes
+
+On 9 December the lab parts were where we lost to the top two teams: 8 to 10 of 110 episodes, about 0.04 to 0.05 Combined. Every failed lab episode ran to the time limit with the arm still moving. The public pi0.5 rarely solves the tasks we missed, such as closing a drawer, taking something out of a container or flipping an object. That is a gap in model capability, and a week was too short to train it. Serving could still change how the real-arm safety treated the lab scenes.
+
+For the two weeks since the lab scenes arrived, I had missed a detail in the recordings: all 110 lab sessions started at one exact joint vector with the arm still, while real sessions started at 26 different poses, 0.05 to 0.125 rad from home, with sensor noise in the velocities. The server can therefore tell a lab scene from the real arm without touching the real-arm path, and on the recorded real starts that path stayed the same bit for bit in every image below.
+
+| Image | Change, in lab scenes only | Combined | Lab successes of 110 |
+|---|---|---|---|
+| v36e | none (reference) | 0.600, 0.617 | 66, 64 |
+| v36f | pi0.5 plans again every 8 steps; the step cap is measured from the arm's actual joints | 0.620 | 67 |
+| v37c | no step cap, the joint clip stays; gripper debounce over the whole plan | 0.642, 0.652, 0.603 | 66, 69, 68 |
+| v37e | as v37c, plus the leak fix in the next card | 0.649 | 75 |
+| v37g | as v37e; real-arm sessions also close their connection | 0.642, 0.615, 0.650 | 71, 66, 72 |
+
+v36f alone did not change the lab success count, 67 against 64 and 66, but its MolmoSpaces lab successes took longer (median 37.8 s against 26.0). The step cap still cut a quarter to a third of the chunk starts in the lab scenes, so v37c lifted it there. MolmoSpaces lab successes went from 35 and 32 to 38, 37, 37 and 43, and their median time came back to 27.5 s; v37g's three runs added 37, 34 and 36. RoboLab lab stayed about where it was, 28 to 36 against 29 and 34. Over the six complete runs of this behaviour the Combined mean is 0.642 with a standard deviation of 0.014, against 0.609 for v36e's two runs. The gain is more than twice the spread of one run, but v36e ran only twice, so I count it as likely, not proven.
+
+Two more ideas failed. A shorter pi0.5 prompt in simulated sessions (v37d, about 20% faster calls) dropped the RoboLab standard tasks to 0.517 against 0.658 and 0.660; two tasks that every earlier run of the mix had solved went to zero. Playing pi0.5's chunks without stopping, with the next plan fetched ahead, solved 3 of 36 local RoboLab episodes against 17 of 36 for the shipped way.
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### A leak that only a long run finds
+
+On 10 December a second run of v37c ran in the same container as the first. Forty minutes into the run, three hours and forty minutes after the container started, the server stopped accepting new connections. Both RoboLab parts failed, and for about two hours the board showed 0.314 for us. Our log stopped without an error line. The organisers' copy ended at the same second, and their timeline showed open sessions still getting answers while new ones timed out. They re-ran the two failed parts without counting a submission.
+
+An automated review of 34 improvement ideas, each checked by two skeptic agents, refuted 27 and found the likely cause. The server opened one connection to the pi0.5 subprocess per session and never closed it, in every image since November. A fresh container never got that far: it served 158 to 183 sessions per run. The failed run reused its container, and its log ends just after the 241st connection. In a CPU reproduction the default limit of 1,024 open files ran out after about 257 sessions. The finalist re-run plays at least 300 simulator episodes per team, so it would have crossed that point.
+
+v37e closes each connection when its session ends, raises the open-file limit, and logs open files, threads and memory every five minutes. Real-arm sessions keep their connection as before. Before the push, a gate ran 380 sessions on a fresh server without an error, and every connection closed except the 20 real-arm ones. After the board run I ran v37e locally for 4.5 hours under a mixed load: 5,829 sessions without a failure, 2,914 connections opened and 2,914 closed, and memory flat at about 6,680 MiB after a warm-up. The platform log never showed a "too many open files" line, so the leak is the likely cause of that failure, not a proven one.
+
+On 13 December the organisers answered two questions about the final run: if the server crashes or stops answering, that part ends with no score and is not run again, and the unpublished tasks may start from other poses. A lab task that does not start at the exact published pose takes the real-arm path, and under v37e each of those sessions kept its connection. The server cannot raise the open-file limit if the platform holds it at 1,024, and at that limit v37e failed in a CPU reproduction after about 257 such sessions. v37g also closes the connection of real-arm sessions, and it closed 1,000 of 1,000. Its actions are the same as v37e's: in a CPU test over 4,819 session starts, 160 of them lab starts off the pose, the two gave identical answers. The gate passed with 420 of 420 sessions and 421 connections opened and 421 closed, at a peak of 22,468 MiB, and v37g became the final image the same day.
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### A mix of two checkpoints beats both
+
+![Local RoboLab successes by mix ratio.](assets/fig4-alpha.svg){.paper-image}
+
+The idea came from Gemini 4 Carbon, which proposed this mix when I asked it to review the plan on 29 November. The PolaRiS project publishes the pi0.5 DROID checkpoint trained for 1,000 more steps with 10% simulated data. It differs from the stock checkpoint by 0.67% in relative norm, close enough that an average of the two weight sets is a working model. A mix of 75% PolaRiS and 25% stock solved 80.5 of 240 local episodes on average over four runs (87, 74, 75 and 86; the 75 run used the shorter prompt padding and the 86 run scaled the start noise by 0.6), against 59.2 for PolaRiS alone over four runs and 46.7 for stock over three. The first run's 87 was a lucky draw, but each of the 16 pairings of a mix run with a PolaRiS run still favours the mix, by 13 to 31 episodes.
+
+Per task, the mix beats both of its parents on 17 of the 40 tasks and falls below both on two. Mixes of 12.5% and 35% solved 70 and 72 in one run each, below all four 25% runs. At 50% the gain was gone. On the board the RoboLab standard tasks scored 0.565 to 0.660 over ten runs with the mix, not counting the image with the shorter prompt, and 0.515, 0.448 and 0.454 before.
+
+Why a quarter of the older weights helps this much, I do not know. Mixing only one part of the model brings back only part of the gain: the language model alone solved 65 and 70, the action expert alone 66, the vision encoder alone 60. The language model gives about 40% of the gain, and no single part comes close to the full mix.
+:::
+
+::: {.paper-result-card}
+### Fine-tuning did not transfer
+
+![Fine-tuned against stock, on trained and unseen tasks.](assets/fig5-finetune.svg){.paper-image}
+
+pi0.5 fine-tuned on 194 of its own successful episodes went from 46 to 73 successes on the tasks those episodes came from. On 40 tasks it had not seen it fell from 72 to 63. The finalists are re-run on unseen tasks, so I did not ship it. That check took 21 hours of the only GPU and was the most useful measurement of the season. Afterwards I found a bug in my training setup: the padded part of the action vector was 0 in my targets where the checkpoint expects -1, so much of the training relearned values that serving throws away. A full fine-tune with the fix needs a rented 80 GB GPU and never ran.
+:::
+
+::: {.paper-result-card}
+### The real arm
+
+![Episode durations of the four real-arm checks.](assets/fig7-real-arm.svg){.paper-image}
+
+Each candidate image ran the same two tasks on the organisers' Franka, two episodes each. All four went 4 of 4. Four episodes are enough to see that the arm moves sensibly and safely, and too few for a success rate. PolaRiS alone needed up to 49 seconds for an episode. With the grip rules and the mixed checkpoint every episode ended within 25.
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### Ten tasks on the real arm
+
+```{=html}
+<video class="paper-image" controls autoplay muted loop playsinline preload="metadata" poster="assets/rehearsal-poster.png">
+  <source src="assets/rehearsal.mp4" type="video/mp4">
+</video>
+```
+
+::: {.paper-media-caption}
+All ten episodes at 6&times; speed, failures included. Each tile shows the left shoulder camera, the view the policy used, and stops when its episode ends.
+:::
+
+![Episode length per task, and the success rate against the November entry.](assets/fig8-rehearsal.svg){.paper-image}
+
+Six days before entries closed I spent the competition credits on a rehearsal: v36e, whose real-arm path the final image keeps, on the ten tasks of the organisers' November robot check, one episode each, 90 seconds per episode. It was judged a success on 7 of 10, with no safety stop, and the seven took 12 to 50 seconds. Our November entry sent the real arm to MolmoBot; it solved 3 of 30 on these tasks with four safety stops, and no team solved more.
+
+All three failures ran to the time limit, and more time would not have helped: each time the policy acted, took the task for done and waited. In one episode it put the orange block beside the green block. In another it spent 40 seconds near a wine glass and a skillet, then carried the towel to the edge of the plate and did not wipe. In the third it took the marker out of the cup and put it down at a wooden block, one of the other objects on the table, and the box stayed empty. One of the seven successes carries a judge's note: the marker ended on the bag, not in it. The organisers left that task out of their November count. On the other nine tasks the rehearsal stands at 6 of 9, the November entry at 2 of 27, and the public models together at 21 of 50 on other days.
+
+Nothing went wrong in serving. The camera classifier picked the left camera in all ten episodes, five with the cameras in each order. The step cap touched 1 to 4% of the steps, no target reached a joint limit, and 1 of 6,108 scheduled commands was dropped.
+:::
+
+::: {.paper-result-card .paper-result-wide}
+### One image, different scores
+
+![The four parts of the final set over five scored runs.](assets/fig6-variance.svg){.paper-image}
+
+Most changes here are worth one to three percent, and the measurement is noisier than that. One image scored 0.518 and 0.573. Between the two runs of v36e, 47 of 210 episodes changed their outcome. The organisers traced part of the spread to load: in the lower run one container served all four parts at once, the model time per call rose from about 300 to 500 ms, and the arm waited 5.2 seconds per episode against 2.4. The clock runs while the policy computes, so a busier container means more episodes run into the time limit.
+
+The organisers later shared the time of every call. In the run they timed on 2 December, MolmoBot's calls took 49% of the clock on the MolmoSpaces standard tasks, and every failure there ended at the time limit. On the three parts that pi0.5 serves, the calls took 16 to 21% and the successes all ended in the first half of the limit, so a faster pi0.5 had little to gain. The organisers also corrected one rule: an image can run in several copies at once, each with its own share of a GPU.
+
+The same simulated behaviour ran seven times on the board: 0.642, 0.603 and 0.652 as v37c, 0.649 as v37e, and 0.642, 0.615 and 0.650 as v37g on the last day. Over the six complete runs the mean is 0.642 and the standard deviation 0.014. The spread of each part is what independent coin flips per task predict, with no factor that moves a whole run. MolmoSpaces lab successes per run were 38, 37, 37, 43, 37, 34 and 36, so v37e's 43 was a high draw, not a better image. All 123 failed MolmoSpaces lab episodes ran to the time limit, while the successes on tasks that sometimes fail finished at a median 23% of the limit, so a failing arm is stuck, not slow. Telling a gain of 0.01 from this noise would take about 20 runs per image. The board keeps each team's latest scored run, so every resubmission is a new draw. After the third v37g run scored 0.650, another draw would have landed lower about 70% of the time, and I stopped.
+:::
+:::
+
+## The real robot changed the design
+
+::: {.paper-summary-grid}
+::: {.paper-summary-card}
+### The camera that looked right in simulation
+
+The platform sends two shoulder cameras in random order. A classifier on colour features picked the left one in 98% of simulated scenes and was wrong in all five episodes of the first real-robot check. A version on edge features has been right in every real episode since, with the two cameras in either order.
+:::
+
+::: {.paper-summary-card}
+### Commands past the joint limits
+
+In one early real episode a joint was commanded 0.54 rad beyond its limit for 200 commands. The simulated arm reaches past the real limits, so simulation never taught the policy to respect them. The server now clips every target and caps each step at 0.15 rad in real sessions.
+:::
+
+::: {.paper-summary-card}
+### Lab scenes that look like the robot
+
+The lab scenes copy the real cell so well that until 9 December the server took them for the real robot, so 110 of the 210 board episodes ran with the real-arm safety on. Under the cap the first grip rule put off 23 gripper changes per session. A rule that lets the gripper follow the capped arm cut that to 10 in 650 chunks. On 9 December I found the one way the lab scenes differ from the robot: they all start at the same exact pose with the arm still. Since then the lab scenes keep the joint clip but not the step cap, and the real arm runs as before.
+:::
+:::
+
+## What did not work
+
+| Change | Result against the reference |
+|---|---|
+| Continuous execution for every task | pick-and-place fell from 51 to 26 of 112 |
+| Real-time chunking, blending a new chunk into the running one | 65 against 76 of 116 picks |
+| LoRA on 7,528 scripted pick demonstrations for MolmoBot | 55 against 85 of 116 |
+| Removing the joint speed cap | 60 against 60 of 80; no faster on the hardest picks either |
+| Playing every third planned step | 55 against 60 of 80 |
+| A longer, more specific instruction for pi0.5 | 12 against 12 |
+| The medoid of four sampled pi0.5 chunks | 7 against 10 |
+| Full fine-tune of pi0.5 on its own successes | better on trained tasks, worse on unseen ones |
+| Mix ratio 0.5 | 45 of 132, where ratio 0.25 had 55 |
+| Mix ratio 0.125 | 70 of 240, against 74 to 87 in four runs at 0.25 |
+| Mix ratio 0.35 | 72 of 240, against 74 to 87 in four runs at 0.25 |
+| Shorter prompt padding for pi0.5 (20% faster calls) | 75 of 240, against 87 and 74 without it |
+| The same shorter prompt on the board, in simulated sessions | RoboLab standard 0.517, against 0.658 and 0.660 |
+| Mixing one part of the model only (language, action or vision) | 60 to 70 of 240, against 80.5 for the full mix |
+| Playing pi0.5 chunks without stopping, next plan fetched ahead | 3 against 17 of 36 local RoboLab episodes |
+
+## Cost and mistakes
+
+Nearly every run on this page used one local RTX A5000. Cloud GPUs were rented six times, paid from the $100 Nebius credit that the first 50 teams with a scored submission received.
+
+| Date | What | Machine | Cost |
+|---|---|---|---|
+| 4-5 Nov | LoRA fine-tune of MolmoBot on pick demonstrations | H100 spot, 6.6 h | about $7 |
+| 6 Nov | The 47 longest RoboLab tasks with the MolmoBot image, preempted five times | L40S spot, about 13 h | about $12 |
+| 13 Nov | MolmoSpaces with 2 s added to each call | L40S, 4.6 h | about $9 |
+| 21 Nov | Full fine-tune of pi0.5 | H100, 4.8 h | about $22 |
+| 23 Nov | Second fine-tune, first try: upload too slow, never trained | H100, 6.3 h | about $28 |
+| 23 Nov | Second fine-tune, second try: trained, checkpoint lost | H100 spot, 5.5 h | about $7 |
+
+That is about $85, estimated from hourly prices, with about $6 left after 23 November. The real-arm runs used the Positronic platform credits that the organisers handed out. I had also hoped to use another $100 of Nebius credit, but it did not reach me within the competition period, which was a pity.
+
+My mistakes, roughly by cost:
+
+- I did not measure the upload speed to a rented H100 in the first minutes. After 6.3 hours and about $28, 24 of 36 GB had arrived and nothing had trained.
+- The retry trained in two hours, but the checkpoint came back at 0.7 MiB/s and my own cost timer deleted the machine, disk included, with 6.9 of 12.4 GB copied. I had planned no check at the end of training.
+- I budgeted an on-demand H100 at $3 an hour; it was $4.50, so the first fine-tune cost about $22, not $14.
+- The padding bug in the fine-tune targets, found after both full runs.
+- The camera classifier: right on 98% of simulated scenes, wrong on all five first real-arm episodes.
+- The connection leak, in every image since November, found by a failed board run and not by a test.
+- The fixed start pose of the lab scenes sat in my recordings for two weeks before I read it.
+
+## The full log
+
+The sections above are the parts that moved the score. This is everything else, in order, including what failed. Each row is one attempt with its own measurement; numbers are successes against the reference on the same episodes unless a score is named.
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### 1. Choosing a base model (28 to 30 October)
+
+| Date | What was tried | Result | Outcome |
+|---|---|---|---|
+| 10-28 | Stock pi0.5 DROID image, first submission | 0.169 over 320 episodes | baseline |
+| 10-28 | Local comparison of public models on 20 pick episodes | pi0.5 0.25, GR00T N1.7 0.25, MolmoAct2 0.45, MolmoBot 0.85 | MolmoBot chosen |
+| 10-29 | MolmoAct2 baseline image submitted | 0.269 | superseded |
+| 10-29 | Shoulder cameras arrive in random order; the first image read a fixed one | 0.32 with the right camera, 0.85 with the left | bug found |
+| 10-30 | Left-camera classifier on colour features | 98.2% in simulation; board 0.416 | adopted, replaced 8 Nov |
+| 10-30 | MolmoBot and MolmoAct2 on one GPU | out of memory on the first call | rejected |
+:::
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### 2. MolmoSpaces serving (30 October to 9 November)
+
+| Date | What was tried | Result | Outcome |
+|---|---|---|---|
+| 10-30 | Batching across sessions | 1.03 requests per batch locally, 40 vs 43 of 107 | kept in code, no gain alone |
+| 10-31 | CUDA graph for the flow loop | flow loop 543 to 105 ms, call 723 to about 330 ms | adopted |
+| 10-31 | Continuous execution for all tasks | local 0.472 vs 0.421, board 0.391 vs 0.416 | kept for open and close only |
+| 10-31 | Hybrid chunk play | board 0.572 | adopted |
+| 11-01 | Longer moves; end a chunk at the gripper close | 0.594 to 0.616 | adopted |
+| 11-01 | Freeze bug: two identical frames make the model plan to stay still | about 6% of local pick-and-place episodes | fixed |
+| 11-02 | One image submitted six times | 187 to 204 of 320, sd about 6 | became the noise model |
+| 11-02 | Halved flow noise | 57 of 106, open 1 of 10 | rejected |
+| 11-02 | Play every second planned step | local pooled 117 vs 114 of 172; board 200 and 202 vs a mean of 191 | adopted on board evidence |
+| 11-03 | A crash from a graph-capture race between threads | one failed submission | fixed |
+| 11-03/04 | Real-time chunking, two variants | 65 vs 76 of 116; successes 9.4 s vs 7.7 s | rejected |
+| 11-04 | One-step hold for pick-only tasks | picks 1.2 s faster locally; board unchanged | shipped |
+| 11-04 | Two holds after a close | 124 vs 133 of 188 | rejected |
+| 11-06 | Single-frame MolmoBot checkpoint | picks 89 vs 82; other tasks 116 vs 137 | adopted for picks only |
+| 11-08 | Lock barging between the two checkpoints | worst call 7.5 s to about 2.3 s at 12 sessions | fixed with a fair lock |
+| 11-08 | Left-camera classifier on edge features | real frames 100% (colour version 8.5 to 14%) | adopted |
+| 11-09 | Stage-1 best, one image scored seven times | 213 to 230 of 320; best 0.719 | milestone |
+:::
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### 3. Training MolmoBot (30 October to 5 November)
+
+| Date | What was tried | Result | Outcome |
+|---|---|---|---|
+| 10-30 | Scripted open and close demonstrations from the simulator's data generator | about 290 demonstrations an hour after a generator bug was patched | used below |
+| 10-30/31 | Action-expert fine-tune, three runs | open 0 of 30 in each; the offline loss fell every time | rejected |
+| 11-02 | LoRA on the language model and action expert, 8,297 demonstrations | open 3 of 30, close 12 of 30, against 6 and 17 | rejected |
+| 11-05 | Pick LoRA on a rented H100, 7,528 demonstrations, about $7 | 55 vs 85 of 116 | rejected, track closed |
+:::
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### 4. RoboLab and two models in one container (1 to 20 November)
+
+| Date | What was tried | Result | Outcome |
+|---|---|---|---|
+| 11-01..07 | MolmoBot on RoboLab | 10 of 73 short tasks; 65% of gripper closes touch nothing | baseline |
+| 11-03/05 | Deeper grasp by inverse kinematics; grasp latch; carry guard | 5 vs 4 of 36; latch 8 vs 4 on RoboLab but 145 vs 158 of 232 on MolmoSpaces; 5 vs 7 of 44 | latch kept for RoboLab only |
+| 11-06 | The 120 RoboLab tasks on a spot cloud GPU, preempted five times, about $12 | 11 successes, subtask 0.212 | baseline |
+| 11-08 | Scripted RoboLab grasp demonstrations | 0 of 14 lifts | abandoned |
+| 11-09 | Stock pi0.5 on RoboLab | 10 of 29 against MolmoBot's 5 of 29 | adopted |
+| 11-09 | Memory fit tests, five rounds | two MolmoBot checkpoints 17.3 GiB + pi0.5 8.2 GiB do not fit in 23.5 | main checkpoint only, capped |
+| 11-10 | Hold after a pi0.5 chunk: 8 steps or 1 | subtask 0.344 vs 0.507 | 1 step adopted |
+| 11-11 | Pick checkpoint as a quantised difference | +1.5 GiB instead of 7.6; 86 vs 84 of 116 | adopted |
+| 11-11 | Batched pi0.5 serving | at 12 sessions 805 to 555 ms | adopted |
+| 11-12 | FLUX 3 Action as a third model; later Cosmos 3 Nano and Edge | out of memory alone on 24 GB; Nano too large, Edge below pi0.5 | rejected |
+| 11-12/13 | Added-delay tests in both simulators, one on a cloud GPU for about $9 | RoboLab subtask 0.507 to 0.378 at +400 ms; MolmoSpaces 106 to 59 of 160 at +2 s | latency became a priority |
+| 11-14 | Give pi0.5 priority on the GPU | no change in either model's latency | rejected |
+| 11-16 | First stage-2 entry | Combined 0.560 | milestone |
+| 11-17..20 | pi0.5 A/Bs: specific prompts, stop on close, other camera, table crop, 8 of 15 steps, medoid of 4 samples, start-noise 0.6, masking distractors | 12 vs 12, 7 vs 12, 13 vs 12, 0 of 13, 11 vs 12, 7 vs 10, 8 vs 12, 2 of 21 vs 1 of 14 | none adopted |
+| 11-19/20 | Flow steps 10, 5, 3; stride 3 | 346, 285, 261 ms; 60, 62, 60 of 80; stride 3 55 | 5 steps adopted |
+| 11-20 | A 744 MiB allocation on every forward pass made the gate fail twice | peak 23,243 to 22,561 MiB after joining the tables once | fixed |
+| 11-20 | RoboLab with cloned environments for faster local runs | about 6 times faster at 4 clones; 10 clones ran out of GPU memory | 6 clones adopted |
+:::
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### 5. The real robot and safety (8 to 21 November)
+
+| Date | What was tried | Result | Outcome |
+|---|---|---|---|
+| 11-08 | Organisers' first real-robot check | 2 of 5; the camera classifier was wrong in all five | led to the edge classifier |
+| 11-08 | Joint speed cap of 1.5 rad/s | 65 vs 65 of 80; next-to tasks 5 vs 11 of 32 | adopted, off for next-to tasks |
+| 11-10 | Speed limit only while the gripper is open | 22 and 21 vs 24 and 24 | rejected |
+| 11-14 | Organisers' second check | 2 of 27 with 4 safety stops; public models 21 of 50 | real arm moved to pi0.5 |
+| 11-14/15 | Joint-limit clip and 0.15 rad step cap, first on every session | the clip fired in 77 of 320 simulated sessions; those tasks 0.43 vs 0.55 | real sessions only |
+| 11-20 | Routing by the first gripper reading | 4,423 recorded starts keep their route | adopted |
+| 11-21 | Five rounds of hardening: non-finite inputs, one shared deadline, an empty answer for an unreadable gripper | Combined 0.513 | adopted, then stopped hardening |
+:::
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### 6. pi0.5 weights and the final set (21 November to 7 December)
+
+| Date | What was tried | Result | Outcome |
+|---|---|---|---|
+| 11-21..23 | Full fine-tune of pi0.5 on 194 own successes, rented H100, about $22 | trained tasks 73 vs 46 of 240; unseen tasks 63 vs 72 | rejected |
+| 11-23 | Second fine-tune run, twice | a slow upload used the first budget; the second run trained, and its weights were lost when a cost timer deleted the machine | failed, my mistakes |
+| 11-25 | LoRA on the local GPU | 34 vs 42 of 240 on unseen tasks | rejected |
+| 11-25/26 | New evaluation set with strict scoring | local runs need one client: 52 vs 39 of 80 with four | method changed |
+| 11-26 | Organisers' re-run on the new set | Combined 0.504 | milestone |
+| 11-26/27 | PolaRiS pi0.5 checkpoint | 56 and 59 vs 42 of 240, p = 0.036 | adopted |
+| 11-27 | First image with the new checkpoint was over the 50 GB limit | 52.1 GB; 39.7 GB after replacing the layer | fixed |
+| 11-27/28 | Debounce of one- or two-step gripper opens | blips 852 to 0; 61 vs 59 of 240 | adopted, score-neutral |
+| 11-28/29 | Grip rule under the step cap | 884 put-offs in 38 sessions before; with the cap forced on, 62 vs 46 of 240 | adopted |
+| 11-28/29 | Why one image scored 0.518 and 0.573 | my first explanation was wrong; the organisers' figures showed container load | corrected |
+| 11-30 | Prompt padding of pi0.5 cut from 200 to 96 tokens | 147 to 119 ms alone, 378 to 262 ms for a batch of four | measured, not shipped |
+| 11-30 | Mix of 0.75 PolaRiS and 0.25 stock | 87 of 240 | adopted |
+| 12-01 | Mix ratio 0.5 | 45 of 132 vs 55 | rejected |
+| 12-01 | Speed cap off on the 57 hardest picks | 26 vs 22, with 14 gained and 10 lost; no faster | rejected |
+| 12-01 | v36e, two submissions | 0.600 and 0.617 | final entry until 12-09 |
+| 11-26..12-02 | Four paid real-arm checks, one per candidate | 4 of 4 each | used as a gate |
+| 12-02 | Rebuild from one Dockerfile | the first build missed one environment variable and one package pin; the second matches file by file | fixed |
+| 12-02 | Per-call times from the platform, for all four parts of the last run | MolmoBot calls used 49% of the clock on the standard MolmoSpaces tasks, pi0.5 calls 16 to 21% elsewhere | measured |
+| 12-02 | Mix ratio 0.125, after the final image was fixed | 70 vs 87 of 240 | rejected |
+| 12-02/03 | The shorter pi0.5 prompt padding of 11-30, on all 240 episodes | 75 vs 87; calls about 140 ms vs 175 ms; the run took as long | rejected, no gain |
+| 12-03/04 | Mix ratio 0.35 | 72 vs 87 of 240; the near-repeat of 0.25 above scored 75 | rejected |
+| 12-04 | pi0.5 start noise scaled by 0.6, on all 240 episodes | 86 vs 87 | not shipped, no gain |
+| 12-05/07 | Exact repeats with the v36e serving code: stock twice, PolaRiS once, the final mix once | stock 44 and 54, PolaRiS 61, mix 74; over all runs 46.7, 59.2 and 80.5 | gain confirmed, about 21 over PolaRiS |
+| 12-07 | Ten-task rehearsal of v36e on the real arm, with the competition credits | 7 of 10, no safety stop; the three failures ran to the time limit | real-arm path frozen |
+:::
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### 7. Lab scenes and a long-run fault (7 to 11 December)
+
+| Date | What was tried | Result | Outcome |
+|---|---|---|---|
+| 12-07..09 | The 0.25 mix in one part of the model only: language model, action expert, vision encoder | 65 and 70, 66, 60 of 240; PolaRiS 59.2, full mix 80.5 | not used; the language model gives about 40% of the gain |
+| 12-08 | The board switched from each team's best run to its latest scored run | every new submission replaces the final entry | rule |
+| 12-09 | Where the top two teams gain, from public replays by task | the lab parts, 8 to 10 of 110; tasks the public pi0.5 rarely solves | no serving fix for those |
+| 12-09 | An outside plan that promised +0.05 to 0.08, checked against our recordings | "objects lifted, then dropped": false, none was lifted; "step cap measured from a stale reference": partly true; "play 8 of 15 steps": lost in our 11-11 test | parts reused, in lab scenes only |
+| 12-09 | Start poses of all recorded sessions | 110 of 110 lab sessions at one joint vector with the arm still; real sessions at 26 poses with sensor noise | lab scenes told apart |
+| 12-09 | v36f: plan again every 8 steps, step cap from the actual joints, lab scenes only | 0.620; lab 67 against 64 and 66 | no gain; kept as the base |
+| 12-10 | v37c: no step cap in lab scenes, clip kept, debounce over the whole plan | 0.642 | adopted |
+| 12-10 | v37c again, on the same container | RoboLab parts failed 40 minutes in; board 0.314 for about two hours; the organisers' re-run gave about 0.603 | led to the leak |
+| 12-10 | v37c a third time | 0.652 | final entry for five hours |
+| 12-10 | v37d: shorter pi0.5 prompt in simulated sessions | 0.595; RoboLab standard 0.517 against 0.658 and 0.660 | rejected, but it stayed the final entry until v37e scored |
+| 12-10 | Automated review: 34 ideas, two skeptic agents each | 27 refuted; found the pi0.5 connection leak | led to v37e |
+| 12-10 | v37e gate: 380 sessions on a fresh server | 0 errors; every connection closed except the 20 real-arm ones | pushed |
+| 12-11 | v37e on the board | 0.649; MolmoSpaces lab 43 of 55, the best of the season | final entry until 12-13 |
+| 12-11 | Second automated review: what could still raise the score before the close | nothing checkable in time; a new draw of the same image would more likely score lower | stopped submitting |
+| 12-11 | 4.5-hour local soak of v37e | 5,829 sessions, 0 failures, 2,914 connections opened and closed, memory flat at about 6,680 MiB | passed |
+| 12-11 | pi0.5 chunks without stopping, next plan fetched ahead, 6 RoboLab tasks locally | 3 against 17 of 36 | rejected |
+:::
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### 8. The last day (13 December)
+
+| Date | What was tried | Result | Outcome |
+|---|---|---|---|
+| 12-13 | The organisers' answers about the final run | a crash or no answer ends that part with no score and no re-run; unpublished tasks may start from other poses | lab tasks off the pose would keep their connection under v37e |
+| 12-13 | v37g: real-arm sessions also close their pi0.5 connection | same answers as v37e over 4,819 session starts; 1,000 of 1,000 off-pose lab sessions closed, where v37e failed after about 257 under a 1,024 limit | built and gated |
+| 12-13 | v37g gate | 420 of 420 sessions, 421 connections opened and 421 closed, peak 22,468 MiB | pushed |
+| 12-13 | v37g on the board, the same image three times | 0.642, 0.615, 0.650 | the third is the final entry, fourth of 69 at the close |
+| 12-13 | Spread of six complete runs of the same behaviour | mean 0.642, SD 0.014; each part spreads as independent per-task flips predict; v37e's 43 MolmoSpaces lab successes a high draw | stopped submitting |
+:::
+
+## Takeaways and limits
+
+::: {.paper-summary-grid}
+::: {.paper-summary-card}
+### Takeaways
+
+- Most of the score came from how the two models are served. Stage 1 went from 0.169 with stock pi0.5 to 0.719 with MolmoBot and our serving changes, with no training.
+- A weighted average of two public checkpoints was the cheapest gain: no training, a few CPU minutes.
+- Test a learned change on tasks it was not fitted to before you trust it.
+- Pair every comparison episode by episode. A net change that is small beside the number of flips is noise.
+- Stop when the remaining ideas are smaller than the spread between repeats.
+- Run the image for as long as the final run will last. A leak of one connection per session passed every test shorter than about 250 sessions.
+- Read the raw logs again late in the project. The fixed start pose of the lab scenes had been in every log for two weeks.
+- Ask early what happens when something fails in the final run. The answer came on the last day and decided the final image.
+:::
+
+::: {.paper-summary-card}
+### Limits
+
+- Closing drawers, taking objects out of containers and flipping objects stayed rare in every scored run, and the stacking task failed on the real arm too. The top teams solve more of these; serving changes did not help there.
+- Why the mix works is not explained. Ratios 0.125, 0.25 and 0.35 were measured in full; the run at 0.5 was stopped after 22 of 40 tasks. Four runs at 0.25 gave 74 to 87, two of them with a small serving change, so a single run of the mix can swing by about 13; the gain over PolaRiS held in every run.
+- The real-arm rehearsal is one episode per task. Seven of ten leaves the true rate anywhere from about 40% to 90%, and one of the seven was a lenient call. Stock pi0.5 has not run the same ten tasks, so how much the mix adds on the real arm is not measured.
+- The rehearsal ran v36e. The final image keeps v36e's real-arm path, the same bit for bit on the recorded real starts, and for real sessions adds one thing: it closes the pi0.5 connection when a real session ends. Before the finale, the final image itself had not run on the real arm.
+- The lab-scene changes rely on the fixed start pose of the published lab scenes. If the unpublished tasks start elsewhere, those sessions get the real-arm path, as in v36e; since v37g their connections are closed as well.
+- The single-Dockerfile rebuilds of v36e (2 December), v37e (12 December) and the final v37g (14 December) match the submitted images file by file, but they were not scored.
+:::
+
+::: {.paper-summary-card}
+### Provenance
+
+Scores are the platform's results as of 14 December 2026, after entries closed on 13 December at 23:59 UTC; local numbers come from recorded runs on one RTX A5000. Code and an English write-up are published under Apache-2.0. The repository holds no model weights, and the mixed checkpoint can be rebuilt from the two public ones; the submitted image on Docker Hub contains the weights, each under its own terms. Claude Code (Anthropic) wrote most of the code, the experiment scripts and the first drafts of this page under my direction, and Gemini 4 Carbon (Google) proposed the weight mix. I decided what to try, what to submit, what to spend and when to stop, and I checked the numbers against the run records.
+:::
+:::
+
+## Acknowledgements
+
+MolmoBot and MolmoSpaces are by the Allen Institute for AI. openpi and pi0.5 are by Physical Intelligence. The PolaRiS checkpoint is by the PolaRiS authors. The Positronic team built the platform, ran the real robot and answered questions about individual runs in detail. Positronic Robotics is the source of the robot data and of the scored evaluations on this page.
+
+The robot evaluations in this work ran on the Positronic Robotics platform (https://positronic.ro).
+
+:::

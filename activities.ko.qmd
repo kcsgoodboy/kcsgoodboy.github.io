@@ -27,10 +27,11 @@ library(distilltools)
 ## 2026
 
 ::: {.activity-card .activity-highlight data-cat="milestone"}
-**(2026. 12)** Nebius와 Positronic이 주최한 **Physical AI Competition**에 팀 Chans로 참가해 시뮬레이션 리더보드 69팀 중 4위(0.650)로 마감했습니다. 로봇 정책 두 개(MolmoBot, pi0.5)를 Docker 이미지 하나로 서빙하고 환경에 따라 골라 쓰는 방식으로, 새 모델을 학습하지 않고 서빙 방식과 공개 체크포인트 혼합만으로 점수를 올렸습니다.
-`r icon_link(text = "Leaderboard", url = "https://competition.phail.ai/#leaderboard")` 
-`r icon_link(text = "Project", url = "projects/phail-two-policies/")` 
-`r icon_link(text = "Code", url = "https://github.com/goodboychan/phail-two-policies")`
+**(2026. 12)** Nebius와 Positronic이 주최한 **Physical AI Competition**에 팀 Chans로 참가해 시뮬레이션 리더보드 69팀 중 4위(0.650)로 마감했습니다. 공개 로봇 정책 두 개(MolmoBot, pi0.5)를 Docker 이미지 하나로 서빙하고, 에피소드마다 둘 중 하나를 골라 씁니다. 새 모델은 학습하지 않았습니다. 점수는 두 정책을 서빙하는 방식과, 공개된 pi0.5 체크포인트 두 개를 섞은 가중치(PolaRiS 75%, 기본 25%)에서 나왔습니다. 코드, 그리고 실패한 시도와 클라우드 비용까지 담은 write-up을 Apache-2.0으로 공개했습니다.
+
+`r icon_link(icon = "fas fa-trophy", text = "Leaderboard", url = "https://competition.phail.ai/#leaderboard")`
+`r icon_link(icon = "fas fa-link", text = "Project", url = "projects/phail-two-policies/", target = "_self")`
+`r icon_link(icon = "fab fa-github", text = "GitHub", url = "https://github.com/goodboychan/phail-two-policies")`
 :::
 
 ::: {.activity-card .activity-highlight data-cat="milestone"}

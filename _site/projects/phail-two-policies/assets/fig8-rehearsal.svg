@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif" role="img" aria-label="Real-arm rehearsal: 7 of 10 tasks">
+<rect width="760" height="430" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="700">Real-arm rehearsal: 7 of 10 tasks</text>
+<text x="20.0" y="52.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">v36e (same real-arm path as the final image), one episode per task, 90 s limit. A bar is the length of the episode</text>
+<rect x="190.0" y="71.0" width="10.0" height="10.0" fill="#f47230" rx="2" stroke="none" stroke-width="1"/>
+<text x="205.0" y="80.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Success</text>
+<rect x="282.8" y="71.0" width="10.0" height="10.0" fill="#c2c2c2" rx="2" stroke="none" stroke-width="1"/>
+<text x="297.8" y="80.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Ran out of time</text>
+<line x1="190.0" y1="96.0" x2="190.0" y2="360.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="190.0" y="376.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">0 s</text>
+<line x1="273.3" y1="96.0" x2="273.3" y2="360.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="273.3" y="376.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">30 s</text>
+<line x1="356.7" y1="96.0" x2="356.7" y2="360.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="356.7" y="376.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">60 s</text>
+<line x1="440.0" y1="96.0" x2="440.0" y2="360.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="440.0" y="376.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">90 s</text>
+<path d="M190,103 H258.2 Q262.2,103 262.2,107 V119 Q262.2,123 258.2,123 H190 Z" fill="#f47230"/>
+<text x="180.0" y="117.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Bag to the right</text>
+<text x="268.2" y="117.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">26 s</text>
+<path d="M190,129 H305.4 Q309.4,129 309.4,133 V145 Q309.4,149 305.4,149 H190 Z" fill="#f47230"/>
+<text x="180.0" y="143.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Marker in the bag</text>
+<text x="315.4" y="143.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">43 s</text>
+<path d="M190,155 H436.0 Q440.0,155 440.0,159 V171 Q440.0,175 436.0,175 H190 Z" fill="#c2c2c2"/>
+<text x="180.0" y="169.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Orange block on green</text>
+<text x="446.0" y="169.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">90 s, time limit</text>
+<path d="M190,181 H219.3 Q223.3,181 223.3,185 V197 Q223.3,201 219.3,201 H190 Z" fill="#f47230"/>
+<text x="180.0" y="195.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Marker in the glass</text>
+<text x="229.3" y="195.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">12 s</text>
+<path d="M190,207 H280.4 Q284.4,207 284.4,211 V223 Q284.4,227 280.4,227 H190 Z" fill="#f47230"/>
+<text x="180.0" y="221.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Toy to the right</text>
+<text x="290.4" y="221.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">34 s</text>
+<path d="M190,233 H324.9 Q328.9,233 328.9,237 V249 Q328.9,253 324.9,253 H190 Z" fill="#f47230"/>
+<text x="180.0" y="247.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Pen from cup to book</text>
+<text x="334.9" y="247.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">50 s</text>
+<path d="M190,259 H238.8 Q242.8,259 242.8,263 V275 Q242.8,279 238.8,279 H190 Z" fill="#f47230"/>
+<text x="180.0" y="273.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Yellow block out of bowl</text>
+<text x="248.8" y="273.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">19 s</text>
+<path d="M190,285 H436.0 Q440.0,285 440.0,289 V301 Q440.0,305 436.0,305 H190 Z" fill="#c2c2c2"/>
+<text x="180.0" y="299.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Wipe the plate</text>
+<text x="446.0" y="299.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">90 s, time limit</text>
+<path d="M190,311 H436.0 Q440.0,311 440.0,315 V327 Q440.0,331 436.0,331 H190 Z" fill="#c2c2c2"/>
+<text x="180.0" y="325.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Marker from cup onto box</text>
+<text x="446.0" y="325.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">90 s, time limit</text>
+<path d="M190,337 H263.8 Q267.8,337 267.8,341 V353 Q267.8,357 263.8,357 H190 Z" fill="#f47230"/>
+<text x="180.0" y="351.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Toy to the left</text>
+<text x="273.8" y="351.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400">28 s</text>
+<text x="560.0" y="104.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Success rate on the same tasks</text>
+<line x1="590.0" y1="360.0" x2="740.0" y2="360.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="582.0" y="364.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">0%</text>
+<line x1="590.0" y1="302.5" x2="740.0" y2="302.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="582.0" y="306.5" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">25%</text>
+<line x1="590.0" y1="245.0" x2="740.0" y2="245.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="582.0" y="249.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">50%</text>
+<line x1="590.0" y1="187.5" x2="740.0" y2="187.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="582.0" y="191.5" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">75%</text>
+<line x1="590.0" y1="130.0" x2="740.0" y2="130.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="582.0" y="134.0" font-size="11.5" fill="#666666" text-anchor="end" font-weight="400">100%</text>
+<rect x="590.0" y="222.0" width="150.0" height="69.0" fill="#f1f1f1" rx="0" stroke="none" stroke-width="1"/>
+<text x="596.0" y="238.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">public models</text>
+<text x="596.0" y="252.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">3 to 6 of 10</text>
+<path d="M605.5,360.0 V341.0 Q605.5,337.0 609.5,337.0 H645.5 Q649.5,337.0 649.5,341.0 V360.0 Z" fill="#257de0"/>
+<text x="627.5" y="329.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">3/30</text>
+<text x="627.5" y="378.0" font-size="11.5" fill="#191919" text-anchor="middle" font-weight="400">Nov entry</text>
+<text x="627.5" y="393.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">MolmoBot</text>
+<path d="M680.5,360.0 V203.0 Q680.5,199.0 684.5,199.0 H720.5 Q724.5,199.0 724.5,203.0 V360.0 Z" fill="#f47230"/>
+<text x="702.5" y="191.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">7/10</text>
+<text x="702.5" y="378.0" font-size="11.5" fill="#191919" text-anchor="middle" font-weight="400">Rehearsal</text>
+<text x="702.5" y="393.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">pi0.5 mix</text>
+<text x="20.0" y="418.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">The November check allowed 4 minutes and ran each task three times. The public models ran on other days, on 9 of the 10 tasks.</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif" role="img" aria-label="Two policies behind one port">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="700">Two policies behind one port</text>
+<text x="20.0" y="52.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">The first observation of a session tells the environment; one policy is picked per episode</text>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<rect x="20.0" y="90.0" width="190.0" height="44.0" fill="#ffffff" rx="8" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="20.0" y="90.0" width="6.0" height="44.0" fill="#257de0" rx="3" stroke="none" stroke-width="1"/>
+<text x="36.0" y="117.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">MolmoSpaces standard tasks</text>
+<path d="M210,112 L288,112" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="20.0" y="160.0" width="190.0" height="44.0" fill="#ffffff" rx="8" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="20.0" y="160.0" width="6.0" height="44.0" fill="#f47230" rx="3" stroke="none" stroke-width="1"/>
+<text x="36.0" y="187.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">RoboLab standard tasks</text>
+<path d="M210,182 L288,182" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="20.0" y="230.0" width="190.0" height="44.0" fill="#ffffff" rx="8" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="20.0" y="230.0" width="6.0" height="44.0" fill="#f47230" rx="3" stroke="none" stroke-width="1"/>
+<text x="36.0" y="257.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Lab scenes, both simulators</text>
+<path d="M210,252 L288,252" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="20.0" y="300.0" width="190.0" height="44.0" fill="#ffffff" rx="8" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="20.0" y="300.0" width="6.0" height="44.0" fill="#f47230" rx="3" stroke="none" stroke-width="1"/>
+<text x="36.0" y="327.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Real Franka arm</text>
+<path d="M210,322 L288,322" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="290.0" y="80.0" width="170.0" height="274.0" fill="#f4f6f8" rx="10" stroke="#c2c2c2" stroke-width="1"/>
+<text x="375.0" y="110.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="700">Policy server</text>
+<text x="375.0" y="130.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">port 8000</text>
+<text x="375.0" y="180.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">Routes by the first</text>
+<text x="375.0" y="200.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">gripper reading and pose</text>
+<text x="375.0" y="220.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400"></text>
+<text x="375.0" y="240.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">up to 12 sessions at once</text>
+<text x="375.0" y="260.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">15 s limit per call</text>
+<rect x="540.0" y="80.0" width="200.0" height="70.0" fill="#ffffff" rx="8" stroke="#257de0" stroke-width="2"/>
+<text x="640.0" y="108.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="700">MolmoBot-DROID</text>
+<text x="640.0" y="130.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">13.4 GiB, pick checkpoint as a diff</text>
+<rect x="540.0" y="180.0" width="200.0" height="70.0" fill="#ffffff" rx="8" stroke="#f47230" stroke-width="2"/>
+<text x="640.0" y="208.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="700">pi0.5, mixed checkpoint</text>
+<text x="640.0" y="230.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">8.4 GiB, subprocess, batched</text>
+<rect x="540.0" y="290.0" width="200.0" height="64.0" fill="#fff6f0" rx="8" stroke="#f47230" stroke-width="1"/>
+<text x="640.0" y="315.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">Safety by start pose</text>
+<text x="640.0" y="336.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">real: step cap + clip; lab: clip</text>
+<path d="M460,115 L538,115" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="499.0" y="107.0" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">MolmoSpaces</text>
+<path d="M460,215 L538,215" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="499.0" y="207.0" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">RoboLab</text>
+<path d="M460,322 L538,322" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="499.0" y="314.0" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">lab, real</text>
+<path d="M640,290 L640,252" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="20.0" y="384.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Both models share one 24 GB GPU slice. The peak under a mixed load is 22.5 GB.</text>
+</svg>

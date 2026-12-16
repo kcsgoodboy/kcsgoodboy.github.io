@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif" role="img" aria-label="한 포트 뒤의 두 정책">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="700">한 포트 뒤의 두 정책</text>
+<text x="20.0" y="52.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400">세션의 첫 관측값으로 환경을 알아내고, 에피소드마다 정책을 고른다</text>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<rect x="20.0" y="90.0" width="190.0" height="44.0" fill="#ffffff" rx="8" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="20.0" y="90.0" width="6.0" height="44.0" fill="#257de0" rx="3" stroke="none" stroke-width="1"/>
+<text x="36.0" y="117.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">MolmoSpaces 표준 과제</text>
+<path d="M210,112 L288,112" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="20.0" y="160.0" width="190.0" height="44.0" fill="#ffffff" rx="8" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="20.0" y="160.0" width="6.0" height="44.0" fill="#f47230" rx="3" stroke="none" stroke-width="1"/>
+<text x="36.0" y="187.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">RoboLab 표준 과제</text>
+<path d="M210,182 L288,182" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="20.0" y="230.0" width="190.0" height="44.0" fill="#ffffff" rx="8" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="20.0" y="230.0" width="6.0" height="44.0" fill="#f47230" rx="3" stroke="none" stroke-width="1"/>
+<text x="36.0" y="257.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">두 시뮬레이터의 랩 장면</text>
+<path d="M210,252 L288,252" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="20.0" y="300.0" width="190.0" height="44.0" fill="#ffffff" rx="8" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="20.0" y="300.0" width="6.0" height="44.0" fill="#f47230" rx="3" stroke="none" stroke-width="1"/>
+<text x="36.0" y="327.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">실물 Franka 로봇</text>
+<path d="M210,322 L288,322" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="290.0" y="80.0" width="170.0" height="274.0" fill="#f4f6f8" rx="10" stroke="#c2c2c2" stroke-width="1"/>
+<text x="375.0" y="110.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="700">정책 서버</text>
+<text x="375.0" y="130.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">포트 8000</text>
+<text x="375.0" y="180.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">첫 그리퍼 값과</text>
+<text x="375.0" y="200.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">시작 자세로 분기</text>
+<text x="375.0" y="220.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400"></text>
+<text x="375.0" y="240.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">동시에 최대 12세션</text>
+<text x="375.0" y="260.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">호출당 15초 제한</text>
+<rect x="540.0" y="80.0" width="200.0" height="70.0" fill="#ffffff" rx="8" stroke="#257de0" stroke-width="2"/>
+<text x="640.0" y="108.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="700">MolmoBot-DROID</text>
+<text x="640.0" y="130.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">13.4 GiB, 집기 전용은 차이값 저장</text>
+<rect x="540.0" y="180.0" width="200.0" height="70.0" fill="#ffffff" rx="8" stroke="#f47230" stroke-width="2"/>
+<text x="640.0" y="208.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="700">pi0.5 혼합 체크포인트</text>
+<text x="640.0" y="230.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">8.4 GiB, 하위 프로세스, 묶음 처리</text>
+<rect x="540.0" y="290.0" width="200.0" height="64.0" fill="#fff6f0" rx="8" stroke="#f47230" stroke-width="1"/>
+<text x="640.0" y="315.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">시작 자세별 안전 장치</text>
+<text x="640.0" y="336.0" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">실물: 제한+클립, 랩: 클립</text>
+<path d="M460,115 L538,115" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="499.0" y="107.0" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">MolmoSpaces</text>
+<path d="M460,215 L538,215" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="499.0" y="207.0" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">RoboLab</text>
+<path d="M460,322 L538,322" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="499.0" y="314.0" font-size="10.5" fill="#666666" text-anchor="middle" font-weight="400">랩, 실물</text>
+<path d="M640,290 L640,252" stroke="#666666" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="20.0" y="384.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">24 GB GPU 조각 하나에 두 모델을 함께 올린다. 혼합 부하에서 최대 22.5 GB를 쓴다.</text>
+</svg>
