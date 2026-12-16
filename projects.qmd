@@ -11,6 +11,30 @@ comments: false
 <div class="home-container">
   <div class="projects-hub-grid">
 
+    <a class="project-hub-card" href="projects/phail-two-policies/">
+      <img class="project-hub-thumb" src="projects/phail-two-policies/assets/preview.gif" alt="MolmoBot and pi0.5 served from one container">
+      <div class="project-hub-body">
+        <span class="venue-badge badge-teal">Nebius &times; Positronic Physical AI Competition</span>
+        <h3>Two Policies Behind One Port: MolmoBot and pi0.5</h3>
+        <p>One Docker image serves two public robot policies and picks one per episode. No model was trained; the score came from serving and a weighted mix of two public pi0.5 checkpoints, finishing 4th of 69 (0.650 vs 0.392 baseline).</p>
+        <div class="card-metric-row">
+          <span>4th of 69 Teams</span> &middot; <span>7/10 Real-Arm Tasks</span> &middot; <span>One 24 GB GPU</span>
+        </div>
+      </div>
+    </a>
+
+    <a class="project-hub-card" href="projects/neurips-2026-rl-reproductions/">
+      <img class="project-hub-thumb" src="projects/neurips-2026-rl-reproductions/assets/preview.png" alt="Overview of five re-run NeurIPS 2026 RL claims and their verdicts">
+      <div class="project-hub-body">
+        <span class="venue-badge badge-teal">NeurIPS 2026 ML Intern Reproduction Hackathon</span>
+        <h3>Five NeurIPS 2026 RL Claims, Re-run by AI Agents</h3>
+        <p>Re-runs one central claim from each of five reinforcement-learning papers with AI coding agents (ML Intern and Claude Code) and puts the paper's numbers next to ours, with every agent trace public.</p>
+        <div class="card-metric-row">
+          <span>5 RL Papers</span> &middot; <span>3 Verified &middot; 1 Falsified &middot; 1 Inconclusive</span> &middot; <span>Public Traces</span>
+        </div>
+      </div>
+    </a>
+
     <a class="project-hub-card" href="projects/paired-task-audits-on-device/">
       <img class="project-hub-thumb" src="projects/paired-task-audits-on-device/assets/reach_fp32_vs_artifact.gif" alt="Paired Task Audits FP32 vs Hailo-8 replay">
       <div class="project-hub-body">

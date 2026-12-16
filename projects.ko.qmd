@@ -11,6 +11,30 @@ comments: false
 <div class="home-container">
   <div class="projects-hub-grid">
 
+    <a class="project-hub-card" href="projects/phail-two-policies/">
+      <img class="project-hub-thumb" src="projects/phail-two-policies/assets/preview.gif" alt="한 컨테이너에서 서빙하는 MolmoBot과 pi0.5">
+      <div class="project-hub-body">
+        <span class="venue-badge badge-teal">Nebius &times; Positronic Physical AI Competition</span>
+        <h3>Two Policies Behind One Port: MolmoBot and pi0.5</h3>
+        <p>Docker 이미지 하나가 공개 로봇 정책 두 개를 서빙하고 에피소드마다 하나를 고릅니다. 새 모델은 학습하지 않았고, 서빙 방식과 공개 pi0.5 체크포인트 두 개의 가중 평균으로 69팀 중 4위(0.650, 기본 모델 0.392)를 기록했습니다.</p>
+        <div class="card-metric-row">
+          <span>4th of 69 Teams</span> &middot; <span>7/10 Real-Arm Tasks</span> &middot; <span>One 24 GB GPU</span>
+        </div>
+      </div>
+    </a>
+
+    <a class="project-hub-card" href="projects/neurips-2026-rl-reproductions/">
+      <img class="project-hub-thumb" src="projects/neurips-2026-rl-reproductions/assets/preview.png" alt="NeurIPS 2026 강화학습 논문 5편 재실행 결과 개요">
+      <div class="project-hub-body">
+        <span class="venue-badge badge-teal">NeurIPS 2026 ML Intern Reproduction Hackathon</span>
+        <h3>Five NeurIPS 2026 RL Claims, Re-run by AI Agents</h3>
+        <p>강화학습 논문 다섯 편의 핵심 주장을 AI 코딩 에이전트(ML Intern, Claude Code)로 다시 실행하고, 논문 수치 옆에 우리 수치를 두어 판정했습니다. 에이전트 세션 기록도 모두 공개했습니다.</p>
+        <div class="card-metric-row">
+          <span>5 RL Papers</span> &middot; <span>3 Verified &middot; 1 Falsified &middot; 1 Inconclusive</span> &middot; <span>Public Traces</span>
+        </div>
+      </div>
+    </a>
+
     <a class="project-hub-card" href="projects/paired-task-audits-on-device/">
       <img class="project-hub-thumb" src="projects/paired-task-audits-on-device/assets/reach_fp32_vs_artifact.gif" alt="Paired Task Audits FP32 vs Hailo-8 비교">
       <div class="project-hub-body">

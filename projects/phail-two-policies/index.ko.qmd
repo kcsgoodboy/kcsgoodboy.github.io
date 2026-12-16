@@ -90,7 +90,22 @@ Nebius &times; Positronic Physical AI Competition &middot; 2026년 10월부터 1
 
 ## 동작 방식
 
-::: {.paper-pipeline}
+```{=html}
+<style>
+.paper-pipeline.pipeline-four {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.paper-pipeline.pipeline-four .pipeline-stage { padding: 0.85rem; }
+.paper-pipeline.pipeline-four .pipeline-stage strong { font-size: 1.02rem; }
+@media (max-width: 900px) {
+  .paper-pipeline.pipeline-four { grid-template-columns: 1fr; }
+  .paper-pipeline.pipeline-four .pipeline-arrow { justify-content: center; transform: rotate(90deg); }
+}
+</style>
+```
+
+::: {.paper-pipeline .pipeline-four}
 ::: {.pipeline-stage}
 <span>인식</span>
 <strong>어느 환경인가</strong>

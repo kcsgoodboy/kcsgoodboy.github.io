@@ -42,6 +42,8 @@ format:
     css:  
       - assets/css/styles.css            
     toc: true
+    grid:
+      body-width: 880px
     lightbox:
       match: auto
       effect: fade

@@ -66,5 +66,5 @@
 <text x="700.0" y="203.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="700">45</text>
 <text x="700.0" y="330.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">혼합비 0.5</text>
 <text x="20.0" y="378.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">막대는 평균, 점은 실행 한 번. 주황색이 출품한 혼합비(4회, 74~87).</text>
-<text x="20.0" y="394.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">0.125와 0.35는 한 번씩만 돌렸고, 0.25와의 차이는 실행 간 흔들림 안이다.</text>
+<text x="20.0" y="394.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">0.125와 0.35는 한 번씩만 돌렸고, 둘 다 0.25의 네 실행보다 낮았다.</text>
 </svg>
