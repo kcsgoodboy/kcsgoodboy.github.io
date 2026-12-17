@@ -22,6 +22,7 @@ library(distilltools)
 `r icon_link(icon = "fas fa-trophy", text = "Leaderboard", url = "https://competition.phail.ai/#leaderboard")`
 `r icon_link(icon = "fas fa-link", text = "Project", url = "projects/phail-two-policies/", target = "_self")`
 `r icon_link(icon = "fab fa-github", text = "GitHub", url = "https://github.com/goodboychan/phail-two-policies")`
+`r icon_link(icon = "fab fa-youtube", text = "Video", url = "https://youtu.be/eXL1K3-mbcQ")`
 :::
 
 ::: {.activity-card .activity-highlight}
