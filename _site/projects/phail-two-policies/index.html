@@ -21,6 +21,40 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
 <script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
@@ -134,13 +168,13 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <!-- margin-sidebar -->
     
 <!-- main -->
-<main class="content column-page" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header><div class="paper-project">
+<main class="content column-page" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header><div class="paper-project phail-two-policies">
 <div class="paper-hero">
 <div class="paper-title">
 Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container
 </div>
 <div class="paper-venue">
-<p>Nebius × Positronic Physical AI Competition · October to December 2026 · Status of 16 December: entries closed; the finale on the real arm runs 15 to 17 December, results on 18 December</p>
+<p>Nebius × Positronic Physical AI Competition · October to December 2026 · Status of 20 December: one of 14 finalists; 29 of 53 episodes solved in the finale on the real arm</p>
 </div>
 <div class="paper-authors">
 <p><a class="paper-author" href="../../about.html">Chanseok Kang</a></p>
@@ -154,7 +188,7 @@ Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container
 </div>
 <section id="tldr" class="level2"><h2 class="anchored" data-anchor-id="tldr">TL;DR</h2>
 <div class="paper-tldr">
-<p>The competition scores one Docker image in two simulators and, for the finalists, on a real Franka arm. No public model was good everywhere, so this entry runs <strong>two policies in one container</strong> and picks one per episode: MolmoBot for MolmoSpaces, pi0.5 for RoboLab, the lab scenes and the real arm. The final image contains no model that I trained. The score came from serving: when the arm stops to look, how action chunks are played, and how fast the server answers. The largest late gain was a <strong>weighted average of two public pi0.5 checkpoints</strong>, made on a CPU in minutes. The final entry scored <strong>0.650</strong> on the board, fourth of 69 when entries closed, against 0.392 for the pi0.5 baseline; the same simulated behaviour scored 0.603 to 0.652 over seven runs. Its real-arm path is the one judged a success on <strong>7 of 10 tasks</strong> in a rehearsal on the real arm. On the same tasks our November entry had solved 3 of 30. The last week went to trial and error on the lab scenes. The server now tells them from the real arm by their start pose, and a leak that would have stopped the server during the long final run is fixed; the fix reached real-arm sessions on the last day.</p>
+<p>The competition scores one Docker image in two simulators and, for the finalists, on a real Franka arm. No public model was good everywhere, so this entry runs <strong>two policies in one container</strong> and picks one per episode: MolmoBot for MolmoSpaces, pi0.5 for RoboLab, the lab scenes and the real arm. The final image contains no model that I trained. The score came from serving: when the arm stops to look, how action chunks are played, and how fast the server answers. The largest late gain was a <strong>weighted average of two public pi0.5 checkpoints</strong>, made on a CPU in minutes. The final entry scored <strong>0.650</strong> on the board, fourth of 69 when entries closed, against 0.392 for the pi0.5 baseline; the same simulated behaviour scored 0.603 to 0.652 over seven runs. Its real-arm path is the one judged a success on <strong>7 of 10 tasks</strong> in a rehearsal on the real arm. On the same tasks our November entry had solved 3 of 30. The last week went to trial and error on the lab scenes. The server now tells them from the real arm by their start pose, and a leak that would have stopped the server during the long final run is fixed; the fix reached real-arm sessions on the last day. In the finale on the real Franka the final image solved <strong>29 of 53</strong> episodes and was eliminated in an earlier round. Its final simulation Total, 0.570, was the third-highest of the 14 finalists; across the finalists, simulation scores did not predict results on the robot.</p>
 </div>
 <div class="paper-teaser">
 <div class="paper-figure paper-figure-main">
@@ -175,7 +209,7 @@ Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container
 <p><strong>0.169 to 0.719</strong> <span>MolmoSpaces in stage 1, from the stock baseline to MolmoBot with our serving layer, with no training</span></p>
 </div>
 <div class="paper-metric">
-<p><strong>7 of 10</strong> <span>real-arm tasks solved in a ten-task rehearsal of the real-arm path that the final image keeps, with no safety stop; the November entry solved 3 of 30 on the same tasks</span></p>
+<p><strong>29 of 53</strong> <span>real-arm episodes solved in the finale, as one of 14 finalists; the other finalists’ success rates on the same tasks predict 32.6. A rehearsal of the same real-arm path had solved 7 of 10</span></p>
 </div>
 </div>
 </section><section id="video" class="level2"><h2 class="anchored" data-anchor-id="video">Video</h2>
@@ -190,23 +224,57 @@ Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container
 </section><section id="approach" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="approach">Approach</h3>
 <p>Both models run in one container behind one port. The server recognises the environment from the first gripper reading, plays MolmoBot’s action chunks in a way that suits a running clock, batches pi0.5 requests, and clips every target to the joint limits on the real arm and in the lab scenes, with a step cap on the real arm only.</p>
 </section><section id="outcome" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="outcome">Outcome</h3>
-<p>The final entry scored 0.650 Combined, fourth of 69 when entries closed, and the same simulated behaviour scored 0.603 to 0.652 over seven runs. On the real arm, four short checks of earlier images each went 4 of 4, and a ten-task rehearsal of v36e went 7 of 10. Fine-tuning on our own rollouts looked like the largest gain and was dropped after a test on unseen tasks. The finale result on the real robot is not out yet.</p>
+<p>The final entry scored 0.650 Combined, fourth of 69 when entries closed, and the same simulated behaviour scored 0.603 to 0.652 over seven runs. On the real arm, four short checks of earlier images each went 4 of 4, and a ten-task rehearsal of v36e went 7 of 10. Fine-tuning on our own rollouts looked like the largest gain and was dropped after a test on unseen tasks. In the finale the final image solved 29 of 53 real-arm episodes and was eliminated in an earlier round; its final simulation Total, 0.570, was the third-highest of the 14 finalists.</p>
 </section>
 </div>
 </section><section id="how-it-works" class="level2"><h2 class="anchored" data-anchor-id="how-it-works">How it works</h2>
 <style>
-.paper-pipeline.pipeline-four {
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 0.6rem;
-}
-.paper-pipeline.pipeline-four .pipeline-stage { padding: 0.85rem; }
-.paper-pipeline.pipeline-four .pipeline-stage strong { font-size: 1.02rem; }
+/* Page-scoped rules for this project page only. */
+.phail-two-policies .paper-pipeline.pipeline-four { gap: 0.6rem; }
+.phail-two-policies .paper-pipeline.pipeline-four .pipeline-stage { padding: 0.85rem; }
+.phail-two-policies .paper-pipeline.pipeline-four .pipeline-stage strong { font-size: 1.02rem; }
 @media (max-width: 900px) {
-  .paper-pipeline.pipeline-four { grid-template-columns: 1fr; }
-  .paper-pipeline.pipeline-four .pipeline-arrow { justify-content: center; transform: rotate(90deg); }
+  .phail-two-policies .paper-pipeline.pipeline-four { flex-direction: column; }
+  .phail-two-policies .paper-pipeline.pipeline-four > .pipeline-stage { flex: none; min-height: 0; }
+  .phail-two-policies .paper-pipeline.pipeline-four .pipeline-arrow { justify-content: center; transform: rotate(90deg); }
+}
+@media (max-width: 760px) {
+  .phail-two-policies .paper-summary-grid,
+  .phail-two-policies .paper-result-grid,
+  .phail-two-policies .paper-metric-strip { grid-template-columns: minmax(0, 1fr); }
+  .phail-two-policies table { display: block; overflow-x: auto; }
+}
+.phail-two-policies .paper-result-card > p:not(:last-child),
+.phail-two-policies .paper-summary-card > p:not(:last-child),
+.phail-two-policies .paper-result-card > .paper-media-caption { margin-bottom: 0.85rem; }
+.phail-two-policies video.paper-image { max-height: none; height: auto; background: transparent; }
+.phail-two-policies td,
+.phail-two-policies th { font-variant-numeric: tabular-nums; }
+.phail-two-policies td[style*="text-align: right"] { white-space: nowrap; }
+.phail-two-policies .callout-header[role="button"] { cursor: pointer; }
+.phail-two-policies .callout-header[role="button"]:focus-visible {
+  outline: 2px solid var(--site-accent, #1967d2);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 </style>
-<div class="paper-pipeline pipeline-four">
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const page = document.querySelector('.phail-two-policies');
+  if (!page) return;
+  page.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach((h) => {
+    h.setAttribute('role', 'button');
+    h.tabIndex = 0;
+    h.removeAttribute('aria-label');
+    h.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); }
+    });
+  });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    page.querySelectorAll('video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+  }
+});
+</script><div class="paper-pipeline pipeline-four">
 <div class="pipeline-stage">
 <span>Recognise</span> <strong>Which environment is this?</strong>
 <p>
@@ -343,7 +411,8 @@ A call that is late gets a hold of the current pose. Real sessions get a 0.15 ra
 </div>
 <p>Each candidate image ran the same two tasks on the organisers’ Franka, two episodes each. All four went 4 of 4. Four episodes are enough to see that the arm moves sensibly and safely, and too few for a success rate. PolaRiS alone needed up to 49 seconds for an episode. With the grip rules and the mixed checkpoint every episode ended within 25.</p>
 </section><section id="ten-tasks-on-the-real-arm" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="ten-tasks-on-the-real-arm">Ten tasks on the real arm</h3>
-<video class="paper-image" controls="" autoplay="" muted="" loop="" playsinline="" preload="metadata" poster="assets/rehearsal-poster.png"><source src="assets/rehearsal.mp4" type="video/mp4"></source></video><div class="paper-media-caption">
+<video class="paper-image" controls="" autoplay="" muted="" loop="" playsinline="" preload="metadata" poster="assets/rehearsal-poster.webp" style="aspect-ratio: 1636 / 456;" aria-label="All ten rehearsal episodes on the real Franka arm, 6× speed, no sound" aria-describedby="rehearsal-caption"><source src="assets/rehearsal.mp4" type="video/mp4"><a href="assets/rehearsal.mp4">Download the rehearsal montage (MP4, 1.2 MB)</a>
+</source></video><div id="rehearsal-caption" class="paper-media-caption">
 <p>All ten episodes at 6× speed, failures included. Each tile shows the left shoulder camera, the view the policy used, and stops when its episode ends.</p>
 </div>
 <div class="quarto-figure quarto-figure-center">
@@ -353,6 +422,60 @@ A call that is late gets a hold of the current pose. Real sessions get a 0.15 ra
 <p>Six days before entries closed I spent the competition credits on a rehearsal: v36e, whose real-arm path the final image keeps, on the ten tasks of the organisers’ November robot check, one episode each, 90 seconds per episode. It was judged a success on 7 of 10, with no safety stop, and the seven took 12 to 50 seconds. Our November entry sent the real arm to MolmoBot; it solved 3 of 30 on these tasks with four safety stops, and no team solved more.</p>
 <p>All three failures ran to the time limit, and more time would not have helped: each time the policy acted, took the task for done and waited. In one episode it put the orange block beside the green block. In another it spent 40 seconds near a wine glass and a skillet, then carried the towel to the edge of the plate and did not wipe. In the third it took the marker out of the cup and put it down at a wooden block, one of the other objects on the table, and the box stayed empty. One of the seven successes carries a judge’s note: the marker ended on the bag, not in it. The organisers left that task out of their November count. On the other nine tasks the rehearsal stands at 6 of 9, the November entry at 2 of 27, and the public models together at 21 of 50 on other days.</p>
 <p>Nothing went wrong in serving. The camera classifier picked the left camera in all ten episodes, five with the cameras in each order. The step cap touched 1 to 4% of the steps, no target reached a joint limit, and 1 of 6,108 scheduled commands was dropped.</p>
+</section><section id="the-finale-on-the-real-arm" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="the-finale-on-the-real-arm">The finale on the real arm</h3>
+<video class="paper-image" controls="" muted="" loop="" playsinline="" preload="metadata" poster="assets/finale-poster.webp" style="aspect-ratio: 1974 / 1188;" aria-label="All 53 finale episodes on the real Franka arm, 6× speed, no sound" aria-describedby="finale-caption"><source src="assets/finale.mp4" type="video/mp4"><a href="assets/finale.mp4">Download the finale montage (MP4, 2.5 MB)</a>
+</source></video><div id="finale-caption" class="paper-media-caption">
+<p>All 53 finale episodes at 6× speed, failures included, one shoulder camera each. A printed face on a magazine cover is blurred in tiles 3 and 31. The tile labels are easiest to read in full screen. The organisers publish every episode with all three cameras: <a href="https://app.positronic.ro/v/I8JQ_WVdVaUOMwkCXchWiA/">my 53 episodes</a>.</p>
+</div>
+<p>From 15 to 17 December the organisers ran each finalist’s final image on their Franka in rounds, with 2 minutes per episode. Mine solved 29 of 53 (55%, 95% interval 41 to 67%) and was eliminated in an earlier round. The other 24 were labelled 14 failures, 7 out of time and 3 safety stops. The successes took 9 to 84 seconds, with a median of 21.</p>
+<p>The other finalists’ images ran all of my tasks too, in the same early rounds. Applied task by task to my 53 episodes, their success rates predict 32.6 successes, so my image solved 3.6 fewer than an average finalist would, about one standard deviation.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 60%">
+<col style="width: 16%">
+<col style="width: 24%">
+</colgroup>
+<thead><tr class="header">
+<th>Tasks</th>
+<th style="text-align: right;">Mine</th>
+<th style="text-align: right;">Expected from the other finalists</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Pen out of the storage box, pen out of the cup, spoon out of the drawer</td>
+<td style="text-align: right;">4 of 12</td>
+<td style="text-align: right;">8.5</td>
+</tr>
+<tr class="even">
+<td>Fork in the cup</td>
+<td style="text-align: right;">1 of 4</td>
+<td style="text-align: right;">2.1</td>
+</tr>
+<tr class="odd">
+<td>Four spoon tasks: from the basket to the table, onto the table, into the bowl, into the basket</td>
+<td style="text-align: right;">15 of 16</td>
+<td style="text-align: right;">12.1</td>
+</tr>
+<tr class="even">
+<td>Marker in the bowl</td>
+<td style="text-align: right;">3 of 3</td>
+<td style="text-align: right;">2.5</td>
+</tr>
+<tr class="odd">
+<td>The eight other tasks</td>
+<td style="text-align: right;">6 of 18</td>
+<td style="text-align: right;">7.3</td>
+</tr>
+<tr class="even">
+<td><strong>All 17 tasks</strong></td>
+<td style="text-align: right;"><strong>29 of 53</strong></td>
+<td style="text-align: right;"><strong>32.6</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The first two rows account for more than the whole gap. Taking objects out of containers was the weak spot in the simulated lab scenes too.</p>
+<p>Simulation scores did not predict results on the robot. Across the 14 finalists, the Spearman correlation of the real success rate with the organisers’ final simulation run is -0.36 (permutation p 0.20), and with the board at the close -0.16 (p 0.58). My image had the third-highest final simulation Total, 0.570, and the tenth-highest success rate on the robot. Part of this is by design: on the real arm the image runs pi0.5 alone, so MolmoBot and the lab-scene switches, which earn part of the simulated score, never run there.</p>
+<p>The rehearsal’s 7 of 10 and the finale’s 29 of 53 do not differ significantly (Fisher’s exact test, p 0.49). The finale ran one configuration, so it cannot say whether the weight mix helped on the real arm. A comparison of stock pi0.5, PolaRiS and the mix on the same robot, 30 episodes each, is planned and will be pre-registered before its first episode.</p>
 </section><section id="one-image-different-scores" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="one-image-different-scores">One image, different scores</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure"><p><a href="assets/fig6-variance.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="The four parts of the final set over five scored runs."><img src="assets/fig6-variance.svg" class="paper-image img-fluid figure-img" alt="The four parts of the final set over five scored runs."></a></p>
@@ -1335,6 +1458,49 @@ A call that is late gets a hold of the current pose. Real sessions get a 0.15 ra
 </div>
 </div>
 </div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+9. The finale (15 to 20 December)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th>Date</th>
+<th>What was tried</th>
+<th>Result</th>
+<th>Outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>12-15..17</td>
+<td>The organisers ran the 14 finalists’ final images on their Franka, in rounds, 2 minutes per episode</td>
+<td>29 of 53 for v37g; final simulation run on unpublished tasks 0.570, third of 14</td>
+<td>left in an earlier round</td>
+</tr>
+<tr class="even">
+<td>12-20</td>
+<td>The organisers’ published episodes, compared task by task with the other finalists’ first 53</td>
+<td>32.6 expected, 29 solved; taking objects out of containers lost the most</td>
+<td>written up here</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
 </section><section id="takeaways-and-limits" class="level2"><h2 class="anchored" data-anchor-id="takeaways-and-limits">Takeaways and limits</h2>
 <div class="paper-summary-grid">
 <section id="takeaways" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="takeaways">Takeaways</h3>
@@ -1347,18 +1513,37 @@ A call that is late gets a hold of the current pose. Real sessions get a 0.15 ra
 <li>Run the image for as long as the final run will last. A leak of one connection per session passed every test shorter than about 250 sessions.</li>
 <li>Read the raw logs again late in the project. The fixed start pose of the lab scenes had been in every log for two weeks.</li>
 <li>Ask early what happens when something fails in the final run. The answer came on the last day and decided the final image.</li>
+<li>When a change for the real arm is chosen in simulation, plan how to test it on the robot. The weight mix was never compared on the real arm, and the finale cannot tell whether it helped.</li>
 </ul></section><section id="limits" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="limits">Limits</h3>
 <ul>
-<li>Closing drawers, taking objects out of containers and flipping objects stayed rare in every scored run, and the stacking task failed on the real arm too. The top teams solve more of these; serving changes did not help there.</li>
+<li>Closing drawers, taking objects out of containers and flipping objects stayed rare in every scored run, and the stacking task failed on the real arm too. The top teams solve more of these; serving changes did not help there. In the finale, taking objects out of containers cost the most.</li>
 <li>Why the mix works is not explained. Ratios 0.125, 0.25 and 0.35 were measured in full; the run at 0.5 was stopped after 22 of 40 tasks. Four runs at 0.25 gave 74 to 87, two of them with a small serving change, so a single run of the mix can swing by about 13; the gain over PolaRiS held in every run.</li>
 <li>The real-arm rehearsal is one episode per task. Seven of ten leaves the true rate anywhere from about 40% to 90%, and one of the seven was a lenient call. Stock pi0.5 has not run the same ten tasks, so how much the mix adds on the real arm is not measured.</li>
-<li>The rehearsal ran v36e. The final image keeps v36e’s real-arm path, the same bit for bit on the recorded real starts, and for real sessions adds one thing: it closes the pi0.5 connection when a real session ends. Before the finale, the final image itself had not run on the real arm.</li>
+<li>The rehearsal ran v36e. The final image keeps v36e’s real-arm path, the same bit for bit on the recorded real starts, and for real sessions adds one thing: it closes the pi0.5 connection when a real session ends. Before the finale, the final image itself had not run on the real arm. In the finale it ran with no comparison checkpoint.</li>
 <li>The lab-scene changes rely on the fixed start pose of the published lab scenes. If the unpublished tasks start elsewhere, those sessions get the real-arm path, as in v36e; since v37g their connections are closed as well.</li>
 <li>The single-Dockerfile rebuilds of v36e (2 December), v37e (12 December) and the final v37g (14 December) match the submitted images file by file, but they were not scored.</li>
 </ul></section><section id="provenance" class="level3 paper-summary-card"><h3 class="anchored" data-anchor-id="provenance">Provenance</h3>
-<p>Scores are the platform’s results as of 14 December 2026, after entries closed on 13 December at 23:59 UTC; local numbers come from recorded runs on one RTX A5000. Code and an English write-up are published under Apache-2.0. The repository holds no model weights, and the mixed checkpoint can be rebuilt from the two public ones; the submitted image on Docker Hub contains the weights, each under its own terms. Claude Code (Anthropic) wrote most of the code, the experiment scripts and the first drafts of this page under my direction, and Gemini 4 Carbon (Google) proposed the weight mix. I decided what to try, what to submit, what to spend and when to stop, and I checked the numbers against the run records.</p>
+<p>Scores are the platform’s results as of 14 December 2026, after entries closed on 13 December at 23:59 UTC. Finale results are as the organisers published them on 18 December, and local numbers come from recorded runs on one RTX A5000. Code and an English write-up are published under Apache-2.0. The repository holds no model weights, and the mixed checkpoint can be rebuilt from the two public ones; the submitted image on Docker Hub contains the weights, each under its own terms. I used no code or model weights from other teams; the finale comparison uses only the results the organisers published for them. Claude Code (Anthropic) wrote most of the code, the experiment scripts and the first drafts of this page under my direction, and Gemini 4 Carbon (Google) proposed the weight mix. I decided what to try, what to submit, what to spend and when to stop, and I checked the numbers against the run records.</p>
 </section>
 </div>
+</section><section id="references" class="level2"><h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Physical Intelligence et al. π0.5: a Vision-Language-Action Model with Open-World Generalization. <a href="https://arxiv.org/abs/2504.16054">arXiv:2504.16054</a>, 2025.</li>
+<li>A. Khazatsky et al. DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset. <a href="https://arxiv.org/abs/2403.12945">arXiv:2403.12945</a>, 2024.</li>
+<li>A. Jain et al. PolaRiS: Scalable Real-to-Sim Evaluations for Generalist Robot Policies. <a href="https://arxiv.org/abs/2512.16881">arXiv:2512.16881</a>, 2025.</li>
+<li>Y. Yadav et al. Robust Finetuning of Vision-Language-Action Robot Policies via Parameter Merging. <a href="https://arxiv.org/abs/2512.08333">arXiv:2512.08333</a>, 2025. It interpolates a policy’s weights before and after fine-tuning and is the closest prior work to the mix that I know of.</li>
+<li>Y. Kim et al. MolmoSpaces: A Large-Scale Open Ecosystem for Robot Navigation and Manipulation. <a href="https://arxiv.org/abs/2602.11337">arXiv:2602.11337</a>, 2026.</li>
+<li>A. Deshpande et al. MolmoB0T: Large-Scale Simulation Enables Zero-Shot Manipulation. <a href="https://arxiv.org/abs/2603.16861">arXiv:2603.16861</a>, 2026.</li>
+<li>J. X. Yang et al. RoboLab: A High-Fidelity Simulation Benchmark for Analysis of Task Generalist Policies. <a href="https://arxiv.org/abs/2604.09860">arXiv:2604.09860</a>, 2026.</li>
+<li>S. Arkhangelskiy et al. PhAIL: Real-Robot Policy Benchmarking from First Principles. <a href="https://arxiv.org/abs/2612.16633">arXiv:2612.16633</a>, 2026.</li>
+</ul></section><section id="citation" class="level2"><h2 class="anchored" data-anchor-id="citation">Citation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">chans2026twopolicies</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>        = {Two policies behind one port: team {Chans} in the {Nebius x Positronic} Physical {AI} Competition},</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">author</span>       = {Kang, Chanseok},</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>         = {2026},</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">howpublished</span> = {<span class="ch">\url</span>{https://github.com/goodboychan/phail-two-policies}},</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">note</span>         = {Competition write-up, updated 20 December 2026}</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section><section id="acknowledgements" class="level2"><h2 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
 <p>MolmoBot and MolmoSpaces are by the Allen Institute for AI. openpi and pi0.5 are by Physical Intelligence. The PolaRiS checkpoint is by the PolaRiS authors. The Positronic team built the platform, ran the real robot and answered questions about individual runs in detail. Positronic Robotics is the source of the robot data and of the scored evaluations on this page.</p>
 <p>The robot evaluations in this work ran on the Positronic Robotics platform (https://positronic.ro).</p>
