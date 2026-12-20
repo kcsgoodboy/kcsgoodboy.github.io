@@ -9,13 +9,13 @@ resources:
   - assets/*
 ---
 
-::: {.paper-project}
+::: {.paper-project .phail-two-policies}
 
 ::: {.paper-hero}
 <div class="paper-title">Two Policies Behind One Port: Serving MolmoBot and pi0.5 in One Container</div>
 
 ::: {.paper-venue}
-Nebius &times; Positronic Physical AI Competition &middot; October to December 2026 &middot; Status of 20 December: one of 14 finalists; 29 of 53 episodes in the finale on the real arm
+Nebius &times; Positronic Physical AI Competition &middot; October to December 2026 &middot; Status of 20 December: one of 14 finalists; 29 of 53 episodes solved in the finale on the real arm
 :::
 
 <div class="paper-authors">
@@ -37,7 +37,7 @@ Personal project &middot; team Chans
 ## TL;DR
 
 ::: {.paper-tldr}
-The competition scores one Docker image in two simulators and, for the finalists, on a real Franka arm. No public model was good everywhere, so this entry runs **two policies in one container** and picks one per episode: MolmoBot for MolmoSpaces, pi0.5 for RoboLab, the lab scenes and the real arm. The final image contains no model that I trained. The score came from serving: when the arm stops to look, how action chunks are played, and how fast the server answers. The largest late gain was a **weighted average of two public pi0.5 checkpoints**, made on a CPU in minutes. The final entry scored **0.650** on the board, fourth of 69 when entries closed, against 0.392 for the pi0.5 baseline; the same simulated behaviour scored 0.603 to 0.652 over seven runs. Its real-arm path is the one judged a success on **7 of 10 tasks** in a rehearsal on the real arm. On the same tasks our November entry had solved 3 of 30. The last week went to trial and error on the lab scenes. The server now tells them from the real arm by their start pose, and a leak that would have stopped the server during the long final run is fixed; the fix reached real-arm sessions on the last day. In the finale on the real Franka the final image solved **29 of 53** episodes and left in an earlier robot round. Its final simulation Total, 0.570, was the third-highest of the 14 finalists; across the finalists, simulated scores did not predict the robot.
+The competition scores one Docker image in two simulators and, for the finalists, on a real Franka arm. No public model was good everywhere, so this entry runs **two policies in one container** and picks one per episode: MolmoBot for MolmoSpaces, pi0.5 for RoboLab, the lab scenes and the real arm. The final image contains no model that I trained. The score came from serving: when the arm stops to look, how action chunks are played, and how fast the server answers. The largest late gain was a **weighted average of two public pi0.5 checkpoints**, made on a CPU in minutes. The final entry scored **0.650** on the board, fourth of 69 when entries closed, against 0.392 for the pi0.5 baseline; the same simulated behaviour scored 0.603 to 0.652 over seven runs. Its real-arm path is the one judged a success on **7 of 10 tasks** in a rehearsal on the real arm. On the same tasks our November entry had solved 3 of 30. The last week went to trial and error on the lab scenes. The server now tells them from the real arm by their start pose, and a leak that would have stopped the server during the long final run is fixed; the fix reached real-arm sessions on the last day. In the finale on the real Franka the final image solved **29 of 53** episodes and was eliminated in an earlier round. Its final simulation Total, 0.570, was the third-highest of the 14 finalists; across the finalists, simulation scores did not predict results on the robot.
 :::
 
 ::: {.paper-teaser}
@@ -63,7 +63,7 @@ Nine successful episodes at 6&times; speed. The real-arm row is a check of v36e 
 
 ::: {.paper-metric}
 <strong>29 of 53</strong>
-<span>real-arm episodes solved in the finale, one of 14 finalists; on the same tasks the other finalists' rates predict 32.6. A rehearsal of the same real-arm path had solved 7 of 10</span>
+<span>real-arm episodes solved in the finale, as one of 14 finalists; the other finalists' success rates on the same tasks predict 32.6. A rehearsal of the same real-arm path had solved 7 of 10</span>
 :::
 :::
 
@@ -95,7 +95,7 @@ Both models run in one container behind one port. The server recognises the envi
 ::: {.paper-summary-card}
 ### Outcome
 
-The final entry scored 0.650 Combined, fourth of 69 when entries closed, and the same simulated behaviour scored 0.603 to 0.652 over seven runs. On the real arm, four short checks of earlier images each went 4 of 4, and a ten-task rehearsal of v36e went 7 of 10. Fine-tuning on our own rollouts looked like the largest gain and was dropped after a test on unseen tasks. In the finale the final image solved 29 of 53 real-arm episodes and left in an earlier round; its final simulation Total, 0.570, was the third-highest of the 14 finalists.
+The final entry scored 0.650 Combined, fourth of 69 when entries closed, and the same simulated behaviour scored 0.603 to 0.652 over seven runs. On the real arm, four short checks of earlier images each went 4 of 4, and a ten-task rehearsal of v36e went 7 of 10. Fine-tuning on our own rollouts looked like the largest gain and was dropped after a test on unseen tasks. In the finale the final image solved 29 of 53 real-arm episodes and was eliminated in an earlier round; its final simulation Total, 0.570, was the third-highest of the 14 finalists.
 :::
 :::
 
@@ -103,17 +103,52 @@ The final entry scored 0.650 Combined, fourth of 69 when entries closed, and the
 
 ```{=html}
 <style>
-.paper-pipeline.pipeline-four {
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 0.6rem;
-}
-.paper-pipeline.pipeline-four .pipeline-stage { padding: 0.85rem; }
-.paper-pipeline.pipeline-four .pipeline-stage strong { font-size: 1.02rem; }
+/* Page-scoped rules for this project page only. */
+.phail-two-policies .paper-pipeline.pipeline-four { gap: 0.6rem; }
+.phail-two-policies .paper-pipeline.pipeline-four .pipeline-stage { padding: 0.85rem; }
+.phail-two-policies .paper-pipeline.pipeline-four .pipeline-stage strong { font-size: 1.02rem; }
 @media (max-width: 900px) {
-  .paper-pipeline.pipeline-four { grid-template-columns: 1fr; }
-  .paper-pipeline.pipeline-four .pipeline-arrow { justify-content: center; transform: rotate(90deg); }
+  .phail-two-policies .paper-pipeline.pipeline-four { flex-direction: column; }
+  .phail-two-policies .paper-pipeline.pipeline-four > .pipeline-stage { flex: none; min-height: 0; }
+  .phail-two-policies .paper-pipeline.pipeline-four .pipeline-arrow { justify-content: center; transform: rotate(90deg); }
+}
+@media (max-width: 760px) {
+  .phail-two-policies .paper-summary-grid,
+  .phail-two-policies .paper-result-grid,
+  .phail-two-policies .paper-metric-strip { grid-template-columns: minmax(0, 1fr); }
+  .phail-two-policies table { display: block; overflow-x: auto; }
+}
+.phail-two-policies .paper-result-card > p:not(:last-child),
+.phail-two-policies .paper-summary-card > p:not(:last-child),
+.phail-two-policies .paper-result-card > .paper-media-caption { margin-bottom: 0.85rem; }
+.phail-two-policies video.paper-image { max-height: none; height: auto; background: transparent; }
+.phail-two-policies td,
+.phail-two-policies th { font-variant-numeric: tabular-nums; }
+.phail-two-policies td[style*="text-align: right"] { white-space: nowrap; }
+.phail-two-policies .callout-header[role="button"] { cursor: pointer; }
+.phail-two-policies .callout-header[role="button"]:focus-visible {
+  outline: 2px solid var(--site-accent, #1967d2);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 </style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const page = document.querySelector('.phail-two-policies');
+  if (!page) return;
+  page.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach((h) => {
+    h.setAttribute('role', 'button');
+    h.tabIndex = 0;
+    h.removeAttribute('aria-label');
+    h.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); }
+    });
+  });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    page.querySelectorAll('video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+  }
+});
+</script>
 ```
 
 ::: {.paper-pipeline .pipeline-four}
@@ -249,12 +284,13 @@ Each candidate image ran the same two tasks on the organisers' Franka, two episo
 ### Ten tasks on the real arm
 
 ```{=html}
-<video class="paper-image" controls autoplay muted loop playsinline preload="metadata" poster="assets/rehearsal-poster.png">
+<video class="paper-image" controls autoplay muted loop playsinline preload="metadata" poster="assets/rehearsal-poster.webp" style="aspect-ratio: 1636 / 456;" aria-label="All ten rehearsal episodes on the real Franka arm, 6&times; speed, no sound" aria-describedby="rehearsal-caption">
   <source src="assets/rehearsal.mp4" type="video/mp4">
+  <a href="assets/rehearsal.mp4">Download the rehearsal montage (MP4, 1.2 MB)</a>
 </video>
 ```
 
-::: {.paper-media-caption}
+::: {#rehearsal-caption .paper-media-caption}
 All ten episodes at 6&times; speed, failures included. Each tile shows the left shoulder camera, the view the policy used, and stops when its episode ends.
 :::
 
@@ -271,33 +307,34 @@ Nothing went wrong in serving. The camera classifier picked the left camera in a
 ### The finale on the real arm
 
 ```{=html}
-<video class="paper-image" controls muted loop playsinline preload="metadata" poster="assets/finale-poster.png">
+<video class="paper-image" controls muted loop playsinline preload="metadata" poster="assets/finale-poster.webp" style="aspect-ratio: 1974 / 1188;" aria-label="All 53 finale episodes on the real Franka arm, 6&times; speed, no sound" aria-describedby="finale-caption">
   <source src="assets/finale.mp4" type="video/mp4">
+  <a href="assets/finale.mp4">Download the finale montage (MP4, 2.5 MB)</a>
 </video>
 ```
 
-::: {.paper-media-caption}
-All 53 finale episodes at 6&times; speed, failures included, one shoulder camera each. A printed face on a magazine cover is blurred in tiles 3 and 31. The organisers publish every episode with all three cameras: [our 53 episodes](https://app.positronic.ro/v/I8JQ_WVdVaUOMwkCXchWiA/).
+::: {#finale-caption .paper-media-caption}
+All 53 finale episodes at 6&times; speed, failures included, one shoulder camera each. A printed face on a magazine cover is blurred in tiles 3 and 31. The tile labels are easiest to read in full screen. The organisers publish every episode with all three cameras: [my 53 episodes](https://app.positronic.ro/v/I8JQ_WVdVaUOMwkCXchWiA/).
 :::
 
-From 15 to 17 December the organisers ran each finalist's final image on their Franka in rounds, with 2 minutes per episode. Mine solved 29 of 53 (55%, 95% interval 41 to 67%) and left in an earlier round. The other 24 were labelled 14 failures, 7 out of time and 3 safety stops. The successes took 9 to 84 seconds, a median of 21.
+From 15 to 17 December the organisers ran each finalist's final image on their Franka in rounds, with 2 minutes per episode. Mine solved 29 of 53 (55%, 95% interval 41 to 67%) and was eliminated in an earlier round. The other 24 were labelled 14 failures, 7 out of time and 3 safety stops. The successes took 9 to 84 seconds, with a median of 21.
 
-Every task of mine also ran for the other finalists in the same early rounds. Their success rate on each task predicts 32.6 successes for my 53 episodes, so the image was 3.6 below an average finalist, about one standard deviation.
+The other finalists' images ran all of my tasks too, in the same early rounds. Applied task by task to my 53 episodes, their success rates predict 32.6 successes, so my image solved 3.6 fewer than an average finalist would, about one standard deviation.
 
 | Tasks | Mine | Expected from the other finalists |
-|---|---|---|
+|------------------------------|-------:|-----------:|
 | Pen out of the storage box, pen out of the cup, spoon out of the drawer | 4 of 12 | 8.5 |
 | Fork in the cup | 1 of 4 | 2.1 |
 | Four spoon tasks: from the basket to the table, onto the table, into the bowl, into the basket | 15 of 16 | 12.1 |
 | Marker in the bowl | 3 of 3 | 2.5 |
 | The eight other tasks | 6 of 18 | 7.3 |
-| All 17 tasks | 29 of 53 | 32.6 |
+| **All 17 tasks** | **29 of 53** | **32.6** |
 
-The first two rows hold more than the whole gap. Taking objects out of containers was the weak spot in the simulated lab scenes too.
+The first two rows account for more than the whole gap. Taking objects out of containers was the weak spot in the simulated lab scenes too.
 
-Simulation did not predict the robot. Across the 14 finalists, the Spearman correlation of the real success rate with the organisers' final simulation run is -0.36 (permutation p 0.20), and with the board at the close -0.16 (p 0.58). My image had the third-highest final simulation Total, 0.570, and the tenth success rate on the robot. Part of the reason is by design: on the real arm the image runs pi0.5 alone, so MolmoBot and the lab-scene switches, which earn part of the simulated score, never run there.
+Simulation scores did not predict results on the robot. Across the 14 finalists, the Spearman correlation of the real success rate with the organisers' final simulation run is -0.36 (permutation p 0.20), and with the board at the close -0.16 (p 0.58). My image had the third-highest final simulation Total, 0.570, and the tenth-highest success rate on the robot. Part of this is by design: on the real arm the image runs pi0.5 alone, so MolmoBot and the lab-scene switches, which earn part of the simulated score, never run there.
 
-The rehearsal's 7 of 10 and the finale's 29 of 53 are compatible (Fisher's exact test, p 0.49). The finale ran one configuration, so it cannot say whether the weight mix helped on the real arm. A comparison of stock pi0.5, PolaRiS and the mix on the same robot, 30 episodes each, is planned and will be pre-registered before its first episode.
+The rehearsal's 7 of 10 and the finale's 29 of 53 do not differ significantly (Fisher's exact test, p 0.49). The finale ran one configuration, so it cannot say whether the weight mix helped on the real arm. A comparison of stock pi0.5, PolaRiS and the mix on the same robot, 30 episodes each, is planned and will be pre-registered before its first episode.
 :::
 
 ::: {.paper-result-card .paper-result-wide}
@@ -541,7 +578,7 @@ The sections above are the parts that moved the score. This is everything else, 
 
 | Date | What was tried | Result | Outcome |
 |---|---|---|---|
-| 12-15 to 12-17 | The organisers run the 14 finalists' final images on their Franka, in rounds, 2 minutes per episode | 29 of 53 for v37g; final simulation run on unpublished tasks 0.570, third of 14 | left in an earlier round |
+| 12-15..17 | The organisers ran the 14 finalists' final images on their Franka, in rounds, 2 minutes per episode | 29 of 53 for v37g; final simulation run on unpublished tasks 0.570, third of 14 | left in an earlier round |
 | 12-20 | The organisers' published episodes, compared task by task with the other finalists' first 53 | 32.6 expected, 29 solved; taking objects out of containers lost the most | written up here |
 :::
 
@@ -559,7 +596,7 @@ The sections above are the parts that moved the score. This is everything else, 
 - Run the image for as long as the final run will last. A leak of one connection per session passed every test shorter than about 250 sessions.
 - Read the raw logs again late in the project. The fixed start pose of the lab scenes had been in every log for two weeks.
 - Ask early what happens when something fails in the final run. The answer came on the last day and decided the final image.
-- When simulation chooses something for the real arm, plan how to check it on the real arm. The weight mix was never compared there, and the finale cannot tell whether it helped.
+- When a change for the real arm is chosen in simulation, plan how to test it on the robot. The weight mix was never compared on the real arm, and the finale cannot tell whether it helped.
 :::
 
 ::: {.paper-summary-card}
@@ -568,7 +605,7 @@ The sections above are the parts that moved the score. This is everything else, 
 - Closing drawers, taking objects out of containers and flipping objects stayed rare in every scored run, and the stacking task failed on the real arm too. The top teams solve more of these; serving changes did not help there. In the finale, taking objects out of containers cost the most.
 - Why the mix works is not explained. Ratios 0.125, 0.25 and 0.35 were measured in full; the run at 0.5 was stopped after 22 of 40 tasks. Four runs at 0.25 gave 74 to 87, two of them with a small serving change, so a single run of the mix can swing by about 13; the gain over PolaRiS held in every run.
 - The real-arm rehearsal is one episode per task. Seven of ten leaves the true rate anywhere from about 40% to 90%, and one of the seven was a lenient call. Stock pi0.5 has not run the same ten tasks, so how much the mix adds on the real arm is not measured.
-- The rehearsal ran v36e. The final image keeps v36e's real-arm path, the same bit for bit on the recorded real starts, and for real sessions adds one thing: it closes the pi0.5 connection when a real session ends. Before the finale, the final image itself had not run on the real arm. In the finale it ran alone, with no comparison checkpoint.
+- The rehearsal ran v36e. The final image keeps v36e's real-arm path, the same bit for bit on the recorded real starts, and for real sessions adds one thing: it closes the pi0.5 connection when a real session ends. Before the finale, the final image itself had not run on the real arm. In the finale it ran with no comparison checkpoint.
 - The lab-scene changes rely on the fixed start pose of the published lab scenes. If the unpublished tasks start elsewhere, those sessions get the real-arm path, as in v36e; since v37g their connections are closed as well.
 - The single-Dockerfile rebuilds of v36e (2 December), v37e (12 December) and the final v37g (14 December) match the submitted images file by file, but they were not scored.
 :::
@@ -576,7 +613,7 @@ The sections above are the parts that moved the score. This is everything else, 
 ::: {.paper-summary-card}
 ### Provenance
 
-Scores are the platform's results as of 14 December 2026, after entries closed on 13 December at 23:59 UTC, and the finale results as the organisers published them on 18 December; local numbers come from recorded runs on one RTX A5000. Code and an English write-up are published under Apache-2.0. The repository holds no model weights, and the mixed checkpoint can be rebuilt from the two public ones; the submitted image on Docker Hub contains the weights, each under its own terms. I used no code or model weights from other teams; the finale comparison uses only their published results. Claude Code (Anthropic) wrote most of the code, the experiment scripts and the first drafts of this page under my direction, and Gemini 4 Carbon (Google) proposed the weight mix. I decided what to try, what to submit, what to spend and when to stop, and I checked the numbers against the run records.
+Scores are the platform's results as of 14 December 2026, after entries closed on 13 December at 23:59 UTC. Finale results are as the organisers published them on 18 December, and local numbers come from recorded runs on one RTX A5000. Code and an English write-up are published under Apache-2.0. The repository holds no model weights, and the mixed checkpoint can be rebuilt from the two public ones; the submitted image on Docker Hub contains the weights, each under its own terms. I used no code or model weights from other teams; the finale comparison uses only the results the organisers published for them. Claude Code (Anthropic) wrote most of the code, the experiment scripts and the first drafts of this page under my direction, and Gemini 4 Carbon (Google) proposed the weight mix. I decided what to try, what to submit, what to spend and when to stop, and I checked the numbers against the run records.
 :::
 :::
 
@@ -585,7 +622,7 @@ Scores are the platform's results as of 14 December 2026, after entries closed o
 - Physical Intelligence et al. π0.5: a Vision-Language-Action Model with Open-World Generalization. [arXiv:2504.16054](https://arxiv.org/abs/2504.16054), 2025.
 - A. Khazatsky et al. DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset. [arXiv:2403.12945](https://arxiv.org/abs/2403.12945), 2024.
 - A. Jain et al. PolaRiS: Scalable Real-to-Sim Evaluations for Generalist Robot Policies. [arXiv:2512.16881](https://arxiv.org/abs/2512.16881), 2025.
-- Y. Yadav et al. Robust Finetuning of Vision-Language-Action Robot Policies via Parameter Merging. [arXiv:2512.08333](https://arxiv.org/abs/2512.08333), 2025. It interpolates the weights of a policy before and after fine-tuning, the closest prior work to the mix that I know of.
+- Y. Yadav et al. Robust Finetuning of Vision-Language-Action Robot Policies via Parameter Merging. [arXiv:2512.08333](https://arxiv.org/abs/2512.08333), 2025. It interpolates a policy's weights before and after fine-tuning and is the closest prior work to the mix that I know of.
 - Y. Kim et al. MolmoSpaces: A Large-Scale Open Ecosystem for Robot Navigation and Manipulation. [arXiv:2602.11337](https://arxiv.org/abs/2602.11337), 2026.
 - A. Deshpande et al. MolmoB0T: Large-Scale Simulation Enables Zero-Shot Manipulation. [arXiv:2603.16861](https://arxiv.org/abs/2603.16861), 2026.
 - J. X. Yang et al. RoboLab: A High-Fidelity Simulation Benchmark for Analysis of Task Generalist Policies. [arXiv:2604.09860](https://arxiv.org/abs/2604.09860), 2026.
