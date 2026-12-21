@@ -1,7 +1,8 @@
 project:
   type: website
   resources:
-    - "contents/files/*.pdf"
+    - "contents/files/*"
+    - "contents/images/activities/*"
 
 execute:
   freeze: auto
