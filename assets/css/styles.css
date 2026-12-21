@@ -755,6 +755,38 @@ body.quarto-dark .hero-btn-primary {
   padding: 0.25rem;
 }
 
+/* Activity card with a small linked thumbnail on the left */
+.activity-card.activity-thumb {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.activity-thumb > .activity-thumb-link {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.activity-thumb .activity-image {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.activity-thumb-link:hover .activity-image,
+.activity-thumb-link:focus-visible .activity-image {
+  transform: scale(1.04);
+}
+
+@media (max-width: 760px) {
+  .activity-card.activity-thumb {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+}
+
 /* ==========================================================================
    About Page: Trestles & Timeline Polish
    ========================================================================== */
