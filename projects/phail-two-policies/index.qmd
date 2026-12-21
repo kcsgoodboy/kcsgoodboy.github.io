@@ -334,7 +334,7 @@ The first two rows account for more than the whole gap. Taking objects out of co
 
 Simulation scores did not predict results on the robot. Across the 14 finalists, the Spearman correlation of the real success rate with the organisers' final simulation run is -0.36 (permutation p 0.20), and with the board at the close -0.16 (p 0.58). My image had the third-highest final simulation Total, 0.570, and the tenth-highest success rate on the robot. Part of this is by design: on the real arm the image runs pi0.5 alone, so MolmoBot and the lab-scene switches, which earn part of the simulated score, never run there.
 
-The rehearsal's 7 of 10 and the finale's 29 of 53 do not differ significantly (Fisher's exact test, p 0.49). The finale ran one configuration, so it cannot say whether the weight mix helped on the real arm. A comparison of stock pi0.5, PolaRiS and the mix on the same robot, 30 episodes each, is planned and will be pre-registered before its first episode.
+The rehearsal's 7 of 10 and the finale's 29 of 53 do not differ significantly (Fisher's exact test, p 0.49). The finale ran one configuration, so it cannot say whether the weight mix helped on the real arm. A comparison of stock pi0.5, PolaRiS and the mix on the same robot, 30 episodes each, was [pre-registered](https://github.com/goodboychan/phail-two-policies/blob/main/study/PREREGISTRATION.md) on 21 December 2026, before its first episode.
 :::
 
 ::: {.paper-result-card .paper-result-wide}
