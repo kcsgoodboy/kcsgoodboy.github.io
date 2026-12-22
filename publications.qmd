@@ -43,6 +43,8 @@ library(distilltools)
 `r icon_link(icon = "fas fa-link", text = "Project", url = "projects/paired-task-audits-on-device/", target = "_self")`
 `r icon_link(text = "NeurIPS", url = "https://neurips.cc/virtual/2026/loc/sydney/170031")`
 `r icon_link(text = "OpenReview", url = "https://openreview.net/forum?id=gvQyNdXzRc")`
+`r icon_link(icon = "fab fa-github", text = "GitHub", url = "https://github.com/goodboychan/odi-paired-task-audits")`
+`r suppressMessages(icon_link(icon = "hf-icon", text = "HuggingFace Hub", url = "https://huggingface.co/chans/odi-paired-task-audits"))`
 :::
 :::
 

@@ -31,12 +31,12 @@ LG전자
 
 <div class="paper-links">
   <a class="paper-button" href="https://github.com/goodboychan/LabLens"><i class="fas fa-code"></i> 코드</a>
-  <a class="paper-button" href="https://www.youtube.com/watch?v=9px8uzak--s"><i class="fas fa-play-circle"></i> 영상 (3분)</a>
+  <a class="paper-button" href="https://youtu.be/x4xvIj6pHfU?si=0iWH0s-9qrryENXi"><i class="fas fa-play-circle"></i> 영상 (3분)</a>
 </div>
 
 :::
 
-{{< video https://www.youtube.com/watch?v=9px8uzak--s >}}
+{{< video https://www.youtube.com/watch?v=x4xvIj6pHfU >}}
 
 ## TL;DR
 
