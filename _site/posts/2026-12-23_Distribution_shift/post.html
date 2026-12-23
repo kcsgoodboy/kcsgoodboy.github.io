@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Distribution_shift/post.ko.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="dcterms.date" content="2026-12-23">
+<meta name="description" content="Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?">
+<title>Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places? – Chan’s Research Note</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script><link href="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style type="text/css">
+    .ps-root .ps-algorithm {
+      border-top: 2px solid;
+      border-bottom: 2px solid;
+    }
+    .pseudocode-container {
+      text-align: left;
+    }
+    </style>
+<style type="text/css">
+      .ps-algorithm > .ps-line {
+        text-align: left;
+      }
+      </style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places? – Chan’s Research Note">
+<meta property="og:description" content="Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?">
+<meta property="og:site_name" content="Chan's Research Note">
+<meta name="twitter:title" content="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places? – Chan’s Research Note">
+<meta name="twitter:description" content="Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?">
+<meta name="twitter:card" content="summary">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chan’s Research Note</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> English</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Distribution_shift/post.html" id="language-link-ko">한국어</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">Activities</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?</h1>
+            <p class="subtitle lead">From Tokens to Torque</p>
+                  <div>
+        <div class="description">
+          Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">From Tokens to Torque</div>
+                <div class="quarto-category">Imitation Learning</div>
+                <div class="quarto-category">Robotics</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliation</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 23, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#resources" id="toc-resources" class="nav-link active" data-scroll-target="#resources">Resources</a></li>
+  <li><a href="#one-frame-before-a-grasp" id="toc-one-frame-before-a-grasp" class="nav-link" data-scroll-target="#one-frame-before-a-grasp">One frame before a grasp</a></li>
+  <li><a href="#two-policies-with-the-same-score" id="toc-two-policies-with-the-same-score" class="nav-link" data-scroll-target="#two-policies-with-the-same-score">Two policies with the same score</a></li>
+  <li><a href="#why-does-the-second-action-differ" id="toc-why-does-the-second-action-differ" class="nav-link" data-scroll-target="#why-does-the-second-action-differ">Why does the second action differ?</a></li>
+  <li><a href="#sec-demo" id="toc-sec-demo" class="nav-link" data-scroll-target="#sec-demo">Try it yourself</a></li>
+  <li><a href="#where-did-the-distribution-shift-come-from" id="toc-where-did-the-distribution-shift-come-from" class="nav-link" data-scroll-target="#where-did-the-distribution-shift-come-from">Where did the distribution shift come from?</a></li>
+  <li><a href="#if-we-could-ask-for-just-one-more-demonstration" id="toc-if-we-could-ask-for-just-one-more-demonstration" class="nav-link" data-scroll-target="#if-we-could-ask-for-just-one-more-demonstration">If we could ask for just one more demonstration</a></li>
+  <li><a href="#advanced-reading" id="toc-advanced-reading" class="nav-link" data-scroll-target="#advanced-reading">Advanced Reading</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="resources" class="level3"><h3 class="anchored" data-anchor-id="resources">Resources</h3>
+<ul>
+<li><a href="https://proceedings.mlr.press/v15/ross11a.html">DAgger paper · Ross, Gordon &amp; Bagnell (2011)</a></li>
+<li><a href="#sec-demo">Interactive demo</a></li>
+</ul></section><section id="one-frame-before-a-grasp" class="level2"><h2 class="anchored" data-anchor-id="one-frame-before-a-grasp">One frame before a grasp</h2>
+<p>Suppose we’re demonstrating how to pick up a cup with a robot arm. The overhead camera gives us a top view of the gripper, and we can see that it’s right over the center of the cup. All that’s left to do is lower it. How far should we move it sideways?</p>
+<p>That probably sounds like an awfully obvious question. We don’t need to move it sideways at all.</p>
+<p>Now suppose we’ve collected a few thousand frames like this one. Can we tell from those frames how far to move the gripper to the left if it ends up <strong>slightly to the right of the cup</strong>?</p>
+<p>This question matters when we compare two policies trained with <strong>Behavior Cloning (BC)</strong>. In every frame of a recorded demonstration, the person operating the robot has already positioned the gripper for us. When we let a policy control the robot, its very first action helps determine what the camera sees in the second frame.</p>
+</section><section id="two-policies-with-the-same-score" class="level2"><h2 class="anchored" data-anchor-id="two-policies-with-the-same-score">Two policies with the same score</h2>
+<p>Let’s look at horizontal motion alone. Place the origin at the center of the cup. Let <span class="math inline">\(x_t\)</span> denote the gripper’s position along the horizontal axis and <span class="math inline">\(a_t\)</span> its commanded displacement over one step. We’ll take motion to the right as positive and assume the gripper moves exactly as commanded. The distances in this example are in normalized units.</p>
+<p><span id="eq-dynamics"><span class="math display">\[
+x_{t+1}=x_t+a_t, \qquad x_0=0.
+\tag{1}\]</span></span></p>
+<p>At each step, the expert moves the gripper halfway back toward the center of the cup. In other words, <span class="math inline">\(\pi_E(x)=-0.5x\)</span>. If the gripper is to the right, the expert moves left, and vice versa. Our recordings, however, only cover the part of the demonstration after the gripper is already aligned. Every recorded pair <span class="math inline">\((x,a)\)</span> is therefore <span class="math inline">\((0,0)\)</span>.</p>
+<p>Let’s compare the two policies below. As you read the equations, try plugging in the only position in our recordings, <span class="math inline">\(x=0\)</span>. What difference does the coefficient of <span class="math inline">\(x\)</span> make?</p>
+<p><span id="eq-policies"><span class="math display">\[
+\begin{aligned}
+\pi_A(x)&amp;=-0.5x+0.01,\\
+\pi_B(x)&amp;=\phantom{-}0.2x+0.01.
+\end{aligned}
+\tag{2}\]</span></span></p>
+<p>On every recorded frame, A and B both predict a move of <span class="math inline">\(0.01\)</span> to the right. We can calculate the mean squared error (MSE) of their action predictions directly.</p>
+<p><span class="math display">\[
+\mathcal L_{\mathrm{demo}}(\pi)
+=\frac{1}{N}\sum_{i=1}^{N}\bigl(\pi(x_i)-a_i\bigr)^2
+=(0.01-0)^2=0.0001.
+\]</span></p>
+<p>I deliberately gave both policies the same bias of <span class="math inline">\(0.01\)</span>. There’s no reason to expect BC to produce this particular bias. But if we set it to zero, both grippers would stay at the center, and we’d need a perturbation to see any difference between the policies.</p>
+</section><section id="why-does-the-second-action-differ" class="level2"><h2 class="anchored" data-anchor-id="why-does-the-second-action-differ">Why does the second action differ?</h2>
+<p>After the first action, both grippers are at <span class="math inline">\(x_1=0.01\)</span>. <strong>We’ve already reached a state that never appeared in the demonstrations.</strong> What happens if we substitute <span class="math inline">\(0.01\)</span> into <a href="#eq-policies" class="quarto-xref">Equation 2</a>?</p>
+<ul>
+<li>A moves <span class="math inline">\(-0.005+0.01=0.005\)</span> to the right, so <span class="math inline">\(x_2=0.015\)</span>.</li>
+<li>B moves <span class="math inline">\(0.002+0.01=0.012\)</span> to the right, so <span class="math inline">\(x_2=0.022\)</span>.</li>
+</ul>
+<p>What I find interesting here is that A still moves to the right. The correction toward the center is smaller than the bias at this point. Repeating the calculation in <a href="#eq-dynamics" class="quarto-xref">Equation 1</a> gives us the positions in <a href="#tbl-rollout" class="quarto-xref">Table 1</a>.</p>
+<div id="tbl-rollout" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rollout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 1: Gripper positions as each policy acts on the observations produced by its own previous actions.
+</figcaption><div aria-describedby="tbl-rollout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">Steps completed <span class="math inline">\(t\)</span>
+</th>
+<th style="text-align: right;">Position under A, <span class="math inline">\(x_t\)</span>
+</th>
+<th style="text-align: right;">Position under B, <span class="math inline">\(x_t\)</span>
+</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.000000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.010000</td>
+<td style="text-align: right;">0.010000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.015000</td>
+<td style="text-align: right;">0.022000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.019375</td>
+<td style="text-align: right;">0.074416</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.019980</td>
+<td style="text-align: right;">0.259587</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.020000</td>
+<td style="text-align: right;">1.866880</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">Try it yourself</h2>
+<p>Set <strong>Steps</strong> to 20 and <strong>Action bias</strong> <span class="math inline">\(\varepsilon\)</span> to 0.01. Change only B’s feedback gain from <span class="math inline">\(0.2\)</span> to <span class="math inline">\(0\)</span> and then to <span class="math inline">\(-0.5\)</span>. The vertical axis rescales automatically, so keep an eye on <strong>B’s final position</strong> below the plot.</p>
+<div data-demo="/contents/files/distribution-shift.html">
+  <iframe title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?" loading="lazy" height="925" style="display:block;width:100%;border:0;border-radius:12px"></iframe>
+  <a target="_blank" rel="noopener noreferrer"></a>
+</div>
+<p>At zero gain, B moves <span class="math inline">\(0.01\)</span> on every step and reaches <span class="math inline">\(0.2\)</span> after 20 steps. At <span class="math inline">\(-0.5\)</span>, the two curves overlap completely. The MSE on the demonstrations stays the same in all three cases.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Why does A approach 0.02 instead of zero?">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Why does A approach 0.02 instead of zero?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Substituting <span class="math inline">\(\pi(x)=gx+\varepsilon\)</span> into <a href="#eq-dynamics" class="quarto-xref">Equation 1</a> gives <span class="math inline">\(x_{t+1}=(1+g)x_t+\varepsilon\)</span>. Let <span class="math inline">\(x^\star\)</span> denote a position where the gripper stops moving. For <span class="math inline">\(g\ne 0\)</span>, that position is <span class="math inline">\(x^\star=-\varepsilon/g\)</span>.</p>
+<p>For A, <span class="math inline">\(x^\star=0.02\)</span>. If we move the gripper a small distance away from this point, the distance halves on the next step.</p>
+<p><span class="math display">\[
+x_{t+1}-x^\star=(1+g)(x_t-x^\star).
+\]</span></p>
+<p>In this example, the gripper converges to the same equilibrium from any starting position when <span class="math inline">\(\lvert 1+g\rvert&lt;1\)</span>. With B’s default gain, <span class="math inline">\(1+g=1.2\)</span>, so a gripper starting at the origin moves away from its equilibrium. Now suppose the grasp requires the gripper to stay within <span class="math inline">\(0.01\)</span> of the cup’s center. Even A eventually falls outside that tolerance despite its stable trajectory.</p>
+</div>
+</div>
+</div>
+</section><section id="where-did-the-distribution-shift-come-from" class="level2"><h2 class="anchored" data-anchor-id="where-did-the-distribution-shift-come-from">Where did the distribution shift come from?</h2>
+<p>We kept the cup, the camera, and the robot dynamics exactly the same. We changed who moved the gripper. Let <span class="math inline">\(d_{\pi_E}\)</span> denote the distribution of states we observe when the expert <span class="math inline">\(\pi_E\)</span> controls the robot, and <span class="math inline">\(d_\pi\)</span> the distribution we observe when the learned policy <span class="math inline">\(\pi\)</span> takes over. To picture either distribution, take a rollout of a fixed length, pick a time step uniformly at random, and look at the state at that step.</p>
+<p>Let’s write down the loss we minimize in BC alongside the loss we’d measure if we asked the expert what to do in the states the learned policy visits.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\mathcal L_{\mathrm{BC}}(\pi)
+&amp;=\mathbb E_{x\sim d_{\pi_E}}\bigl[(\pi(x)-\pi_E(x))^2\bigr],\\
+\mathcal L_{\mathrm{visited}}(\pi)
+&amp;=\mathbb E_{x\sim d_\pi}\bigl[(\pi(x)-\pi_E(x))^2\bigr].
+\end{aligned}
+\]</span></p>
+<p>We calculate the squared error the same way in both expressions. The difference lies in <strong>where we measure it</strong>. Subtract the expert’s action from A’s and we get <span class="math inline">\(0.01\)</span> everywhere. For B, the difference is <span class="math inline">\(\pi_B(x)-\pi_E(x)=0.7x+0.01\)</span>. The farther the gripper moves to the right, the larger the discrepancy becomes. That discrepancy in turn affects the next position. This is one way <strong>distribution shift</strong> arises in imitation learning. The actions we take change the distribution of inputs we see later.</p>
+<p>But A also visits states that never appeared in the demonstrations. In fact, its first three positions are <span class="math inline">\(0.01\)</span>, <span class="math inline">\(0.015\)</span>, and <span class="math inline">\(0.0175\)</span>. At each of these steps, the gripper moves a little farther from the cup’s center. The distance that halves is <strong>the distance to the equilibrium at <span class="math inline">\(0.02\)</span></strong>. Both policies experience distribution shift. How they respond in those new states determines where they end up. Distribution shift alone doesn’t imply that the controller is unstable.</p>
+</section><section id="if-we-could-ask-for-just-one-more-demonstration" class="level2"><h2 class="anchored" data-anchor-id="if-we-could-ask-for-just-one-more-demonstration">If we could ask for just one more demonstration</h2>
+<p>Which frame would we ask for? We could record the gripper perfectly aligned one more time. Or we could ask the expert what to do when the gripper is at <span class="math inline">\(x=0.1\)</span>. What would we learn from the second option?</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">At <span class="math inline">\(x=0.1\)</span>
+</th>
+<th style="text-align: right;">Expert</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Commanded displacement</td>
+<td style="text-align: right;"><span class="math inline">\(-0.05\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-0.04\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(+0.03\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Absolute error relative to the expert</td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0.01\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0.08\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>On this one frame, the two policies disagree even about which way to move. We could sample the original recordings as many times as we liked and never see that difference.</p>
+<p><strong>Dataset Aggregation (DAgger)</strong> <span class="citation" data-cites="ross2011reduction">(<a href="#ref-ross2011reduction" role="doc-biblioref">Ross, Gordon, and Bagnell 2011</a>)</span> repeats this idea. We collect states the learner encounters, ask the expert which action to take in each of those states, and add the labeled examples to the training set.</p>
+<div id="algo-dagger" class="pseudocode-container quarto-float" data-indent-size="1.2em" data-line-number="true" data-line-number-punc=":" data-caption-prefix="Algorithm" data-no-end="false" data-pseudocode-number="1" data-comment-delimiter="//">
+<div class="pseudocode">
+\begin{algorithm} \caption{Dataset Aggregation (simplified)} \begin{algorithmic} \State Initialize $\mathcal{D}$ with expert demonstrations \State Fit $\pi$ on $\mathcal{D}$ \For{$i=1,\ldots,K$} \State Collect states $S_i$ by rolling out $\pi$ \State Query the expert for $\pi_E(x)$ at each $x \in S_i$ \State $\mathcal{D} \gets \mathcal{D} \cup \{(x,\pi_E(x)) \mid x\in S_i\}$ \State Refit $\pi$ on $\mathcal{D}$ \EndFor \end{algorithmic} \end{algorithm}
+</div>
+</div>
+<p>For simplicity, the pseudocode leaves out the option of mixing expert and learner actions during early rollouts. One detail is worth keeping in mind. If we save the robot’s own command at the moment it fails and use that command as the training target, we may teach it to repeat the mistake. What we want to know is <strong>what the expert would have done at that moment</strong>.</p>
+</section><section id="advanced-reading" class="level2"><h2 class="anchored" data-anchor-id="advanced-reading">Advanced Reading</h2>
+<p>At <span class="math inline">\(x=0.1\)</span>, we only had to ask the expert one question. Now imagine asking someone operating a robot arm, frame after frame, “Which way would you move the gripper now, and by how much?” It might feel more natural to take over just as the gripper starts to drift past the cup.</p>
+<p>The HG in <strong><a href="https://arxiv.org/abs/1810.02890">HG-DAgger</a></strong> (Kelly et al., ICRA 2019) stands for Human-Gated. A person watches the learned policy in action and decides <strong>when to take control and when to hand it back</strong>. The observations and actions from those human-controlled recovery segments go into the training set alongside the original demonstrations. The authors tested this idea in autonomous driving. In our example, the useful segment would start when the operator takes over and end when the gripper is realigned and the operator hands control back.</p>
+<p>What if the robot already lowers the gripper smoothly and only needs a small sideways adjustment? In <strong><a href="https://arxiv.org/abs/2506.16685">Compliant Residual DAgger (CR-DAgger)</a></strong> (Xu et al., NeurIPS 2025), the operator physically guides the robot while the base policy keeps running. The researchers use these corrections to train a separate residual policy that adjusts position commands and predicts how much force to apply during contact. In the <a href="https://compliant-residual-dagger.github.io/">authors’ videos</a>, watch how the robot adjusts the height of a belt to line it up with a groove in a pulley.</p>
+<p>Let’s go back to the table and consider <strong>horizontal motion alone</strong>. At <span class="math inline">\(x=0.1\)</span>, B commands <span class="math inline">\(+0.03\)</span> and the expert wants <span class="math inline">\(-0.05\)</span>. How much should we add to B’s command? The correction is <span class="math inline">\(-0.05-(+0.03)=-0.08\)</span>. For the very same movement, the answer to <strong>“How far should the gripper move?”</strong> is <span class="math inline">\(-0.05\)</span>, while the answer to <strong>“How much should we change B’s command?”</strong> is <span class="math inline">\(-0.08\)</span>.</p>
+</section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>If I were setting up the cup-grasping experiment, I’d start by comparing the action errors of the two policies on the same demonstration logs. If we have a simulator, why not also try starting the gripper to the left of the cup, directly over its center, and to the right?</p>
+<p>For each starting position, I’d record how often the gripper gets within tolerance by a deadline and stays there, as well as how often it successfully picks up the cup. Keeping both results for each trial would let us distinguish a failure to align from a failed grasp after the gripper had already recovered its alignment.</p>
+<p>That leaves me with one more question. <strong>Had the model really never seen those demonstration logs during training?</strong> I’ll come back to that in another post.</p>
+<script>
+  document.querySelectorAll('[data-demo]').forEach(box => {
+    if (box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const frame = box.querySelector('iframe'), link = box.querySelector('a');
+    const root = document.documentElement, body = document.body;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const url = new URL(box.dataset.demo, document.baseURI);
+    let resize;
+
+    function language() {
+      const ko = /^ko(?:-|$)/i.test(root.lang || (location.pathname.startsWith('/ko/') ? 'ko' : 'en'));
+      url.searchParams.set('lang', ko ? 'ko' : 'en');
+      link.href = url.href;
+      link.textContent = ko ? '데모를 새 탭에서 열기 ↗' : 'Open demo in a new tab ↗';
+      if (frame.src !== url.href) frame.src = url.href;
+    }
+
+    function theme() {
+      const dark = body.classList.contains('quarto-dark') ? true :
+        body.classList.contains('quarto-light') ? false : system.matches;
+      frame.style.colorScheme = dark ? 'dark' : 'light';
+      const doc = frame.contentDocument;
+      if (!doc?.querySelector('main')) return;
+      const page = getComputedStyle(body), css = doc.documentElement.style;
+      css.colorScheme = frame.style.colorScheme;
+      css.setProperty('--ink', page.color);
+      const bg = page.getPropertyValue('--bs-body-bg').trim() || page.backgroundColor;
+      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+        for (const key of ['--paper', '--bg']) css.setProperty(key, bg);
+      }
+      doc.body.style.fontFamily = page.fontFamily;
+    }
+
+    frame.addEventListener('load', () => {
+      resize?.disconnect();
+      const main = frame.contentDocument?.querySelector('main');
+      if (!main) return;
+      theme();
+      const fit = () => { frame.height = Math.ceil(main.getBoundingClientRect().height) + 2; };
+      fit();
+      if ('ResizeObserver' in window) {
+        resize = new ResizeObserver(fit);
+        resize.observe(main);
+      }
+    });
+    new MutationObserver(language).observe(root, {attributes:true, attributeFilter:['lang']});
+    new MutationObserver(theme).observe(body, {attributes:true, attributeFilter:['class']});
+    system.addEventListener?.('change', theme);
+    window.addEventListener('load', theme);
+    theme();
+    language();
+  });
+</script></section><div id="quarto-appendix" class="default">
+<section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-ross2011reduction" class="csl-entry" role="listitem">
+Ross, Stéphane, Geoffrey Gordon, and Drew Bagnell. 2011. <span>“A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning.”</span> In <em>Proceedings of the Fourteenth International Conference on Artificial Intelligence and Statistics</em>, 627–35. JMLR Workshop; Conference Proceedings.
+</div>
+</div></section><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section>
+</div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script type="text/javascript">
+    (function(d) {
+      d.querySelectorAll(".pseudocode-container").forEach(function(el) {
+        let pseudocodeOptions = {
+          indentSize: el.dataset.indentSize,
+          commentDelimiter: el.dataset.commentDelimiter,
+          lineNumber: el.dataset.lineNumber.toLowerCase() === "true",
+          lineNumberPunc: el.dataset.lineNumberPunc,
+          noEnd: el.dataset.noEnd.toLowerCase() === "true",
+          titlePrefix: el.dataset.captionPrefix
+        };
+        pseudocode.renderElement(el.querySelector(".pseudocode"), pseudocodeOptions);
+      });
+    })(document);
+    (function(d) {
+      d.querySelectorAll(".pseudocode-container").forEach(function(el) {
+        let captionSpan = el.querySelector(".ps-root > .ps-algorithm > .ps-line > .ps-keyword")
+        if (captionSpan !== null) {
+          let captionPrefix = el.dataset.captionPrefix + " ";
+          let captionNumber = "";
+          if (el.dataset.pseudocodeNumber) {
+            captionNumber = el.dataset.pseudocodeNumber + " ";
+            if (el.dataset.chapterLevel) {
+              captionNumber = el.dataset.chapterLevel + "." + captionNumber;
+            }
+          }
+          captionSpan.innerHTML = captionPrefix + captionNumber;
+        }
+      });
+    })(document);
+    </script>
+</body>
+</html>

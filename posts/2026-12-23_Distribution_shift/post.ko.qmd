@@ -1,0 +1,232 @@
+---
+title: "Distribution Shift — 같은 오차를 보인 두 로봇은 왜 다른 곳에 도착할까?"
+subtitle: "From Tokens to Torque"
+description: "시연 데이터에서 행동 예측 오차가 같은 두 policy를 직접 실행해 보자. 작은 bias가 어떻게 다음 관측을 바꾸는지 살펴보고, 어떤 시연을 더 모아야 할지 생각해 보자."
+date: '2026-12-23'
+bibliography: ../../contents/references.bib
+filters:
+  - pseudocode
+lang: ko
+categories:
+  - From Tokens to Torque
+  - Imitation Learning
+  - Robotics
+---
+
+### 참고 자료
+
+- [DAgger 논문 · Ross, Gordon & Bagnell (2011)](https://proceedings.mlr.press/v15/ross11a.html)
+- [인터랙티브 데모](#sec-demo)
+
+## 컵을 집기 직전의 한 프레임
+
+로봇 팔로 컵을 집는 동작을 시연한다고 하자. 위에서 내려다본 카메라 영상(top view)을 보니 gripper가 컵의 정중앙에 와 있다. 이제 gripper를 아래로 내리면 되는데, 이때 좌우 방향으로는 얼마나 움직여야 할까? 너무 뻔한 답을 요구한 것 같지만, 당연히 좌우로는 전혀 움직이지 않아도 된다.
+
+이런 프레임을 수천 장 모아 두었다고 해 보자. 그러면 gripper가 컵 중심에서 **오른쪽으로 조금 벗어났을 때** 왼쪽으로 얼마나 움직여야 하는지도 알 수 있을까?
+
+**Behavior Cloning(BC)**으로 학습한 두 policy를 비교할 때 이 질문이 꽤 중요하다. 시연 영상으로 평가할 때는 매번 사람이 맞춰 놓은 gripper의 위치가 입력으로 들어온다. 하지만 실제 환경에서 로봇을 직접 움직이면 두 번째 프레임부터는 조금 전 policy가 gripper를 어디로 옮겼는지가 다음 영상에 반영된다.
+
+## 같은 데이터에서 같은 점수를 받는 두 정책
+
+좌우 방향만 떼어 놓고 생각해 보자. 컵 중심을 원점으로 두고 gripper의 x축 위치를 $x_t$, 한 스텝 동안 gripper를 이동시킬 양을 $a_t$라고 하자. 오른쪽을 양의 방향으로 정하고, 명령한 만큼 정확하게 이동한다고 가정한다. 아래는 단위를 정규화한 예제다.
+
+$$
+x_{t+1}=x_t+a_t, \qquad x_0=0.
+$$ {#eq-dynamics}
+
+expert는 gripper가 컵 중심에서 벗어난 거리의 절반만큼 **컵 중심 쪽으로** 움직인다. 즉 $\pi_E(x)=-0.5x$이다. 오른쪽으로 벗어나면 왼쪽으로, 왼쪽으로 벗어나면 오른쪽으로 움직이는 셈이다. 그런데 수집한 시연에는 이미 정렬을 마친 구간만 남아 있다. 따라서 데이터에 등장하는 $(x,a)$는 모두 $(0,0)$이다.
+
+이제 다음 두 policy를 비교해 보자. 시연에 등장하는 $x=0$을 대입하면 두 식에서 $x$에 곱해진 계수는 어떤 값이든 결과에 영향을 주지 않는다.
+
+$$
+\begin{aligned}
+\pi_A(x)&=-0.5x+0.01,\\
+\pi_B(x)&=\phantom{-}0.2x+0.01.
+\end{aligned}
+$$ {#eq-policies}
+
+시연의 모든 프레임에서 A와 B는 똑같이 오른쪽으로 $0.01$만큼 이동하라고 예측한다. 따라서 두 policy의 행동 예측 오차를 평균제곱오차(Mean Squared Error, MSE)로 계산하면 다음과 같다.
+
+$$
+\mathcal L_{\mathrm{demo}}(\pi)
+=\frac{1}{N}\sum_{i=1}^{N}\bigl(\pi(x_i)-a_i\bigr)^2
+=(0.01-0)^2=0.0001.
+$$
+
+여기서 $0.01$은 두 policy에 의도적으로 넣은 공통 bias이다. BC로 학습하면 반드시 이런 bias가 생긴다는 뜻은 아니다. 만약 bias를 0으로 두면 두 policy 모두 처음부터 중심에 머물러, 외란(perturbation)이 없는 한 차이를 관찰할 수 없다.
+
+## 두 번째 행동이 달라지는 이유
+
+첫 번째 행동을 실행하면 두 경우 모두 gripper는 $x_1=0.01$에 도착한다. **처음으로 시연에 없던 상태가 등장한 것이다.** 이 상태에서 @eq-policies 에 $0.01$을 대입해 보면 어떻게 될까?
+
+- A는 $-0.005+0.01=0.005$만큼 오른쪽으로 이동한다. 따라서 $x_2=0.015$이다.
+- B는 $0.002+0.01=0.012$만큼 오른쪽으로 이동한다. 따라서 $x_2=0.022$이다.
+
+A도 여전히 오른쪽으로 움직인다는 점이 흥미로운데, 이는 중심으로 되돌리는 항이 아직 bias보다 작기 때문이다. 이 계산을 @eq-dynamics 에 따라 반복하면 @tbl-rollout 과 같은 결과를 얻는다.
+
+| 실행한 스텝 수 $t$ | A의 위치 $x_t$ | B의 위치 $x_t$ |
+|---:|---:|---:|
+| 0 | 0.000000 | 0.000000 |
+| 1 | 0.010000 | 0.010000 |
+| 2 | 0.015000 | 0.022000 |
+| 5 | 0.019375 | 0.074416 |
+| 10 | 0.019980 | 0.259587 |
+| 20 | 0.020000 | 1.866880 |
+
+: 각 policy가 선택한 행동을 다시 환경에 적용한 결과. {#tbl-rollout}
+
+## 직접 실행해 보기 {#sec-demo}
+
+먼저 실행 스텝을 20, 행동 편향(action bias) $\varepsilon$을 0.01로 설정해 보자. 그리고 B의 피드백 계수만 $0.2$에서 $0$으로, 다시 $-0.5$로 바꾸어 보자. 그래프의 세로축 범위가 자동으로 바뀌므로 아래에 표시된 **B의 마지막 위치**도 같이 확인하면 좋다.
+
+```{=html}
+<div data-demo="/contents/files/distribution-shift.html">
+  <iframe title="Distribution Shift — 같은 오차를 보인 두 로봇은 왜 다른 곳에 도착할까?" loading="lazy" height="925"
+    style="display:block;width:100%;border:0;border-radius:12px"></iframe>
+  <a target="_blank" rel="noopener noreferrer"></a>
+</div>
+```
+
+여기에서 계수를 0으로 바꾸면 매번 $0.01$씩 이동하므로 20스텝 후에는 $0.2$가 된다. $-0.5$로 바꾸면 두 그래프가 완전히 겹친다. 세 경우 모두 시연 데이터에서 계산한 MSE는 그대로다.
+
+::: {.callout-note collapse="true" title="A는 왜 0이 아니라 0.02에 가까워질까?"}
+
+$\pi(x)=gx+\varepsilon$을 @eq-dynamics 에 대입하면 $x_{t+1}=(1+g)x_t+\varepsilon$이다. 위치가 더 이상 변하지 않는 점을 $x^\star$라고 하면 $g\ne 0$일 때 $x^\star=-\varepsilon/g$이다.
+
+A의 경우 $x^\star=0.02$다. 이 점에서 조금 벗어나면 다음 스텝에는 그 차이가 절반으로 줄어든다.
+
+$$
+x_{t+1}-x^\star=(1+g)(x_t-x^\star).
+$$
+
+따라서 이 예제에서 어느 위치에서 시작하더라도 같은 평형점으로 수렴하는 조건은 $\lvert 1+g\rvert<1$이다. B의 기본 설정에서는 $1+g=1.2$이므로 원점에서 출발한 gripper는 평형점에서 점점 멀어진다. 한편 컵 중심으로부터의 허용 오차가 $0.01$이라면 A도 결국 그 범위를 벗어난다. 궤적이 안정적이어도 파지에 필요한 정렬 조건을 만족하지 못할 수 있다.
+
+:::
+
+## Distribution Shift는 어디에서 생겼을까?
+
+이번 예제에서는 컵도, 카메라도, 로봇의 동역학도 바꾸지 않았다. 바뀐 것은 gripper를 움직이는 주체다. expert $\pi_E$가 움직일 때 관측하는 state의 분포를 $d_{\pi_E}$, 학습한 policy $\pi$를 실행할 때 관측하는 state의 분포를 $d_\pi$라고 하자. 여기서는 같은 길이의 trajectory에서 한 시점을 균일하게 샘플링했을 때의 상태 분포를 뜻한다.
+
+BC로 최소화하는 손실과, 학습한 policy가 방문한 상태에서 expert에게 다시 물어봤을 때의 손실을 나란히 적어 보면 다음과 같다.
+
+$$
+\begin{aligned}
+\mathcal L_{\mathrm{BC}}(\pi)
+ &=\mathbb E_{x\sim d_{\pi_E}}\bigl[(\pi(x)-\pi_E(x))^2\bigr],\\
+\mathcal L_{\mathrm{visited}}(\pi)
+ &=\mathbb E_{x\sim d_\pi}\bigl[(\pi(x)-\pi_E(x))^2\bigr].
+\end{aligned}
+$$
+
+제곱 오차를 구하는 식은 앞에서 소개한 식과 같다. 다만 차이가 있다면 **어디에서 오차를 재느냐**는 것이다. A의 행동에서 expert의 행동을 빼면 어느 위치에서나 $0.01$이다. B의 경우에는 $\pi_B(x)-\pi_E(x)=0.7x+0.01$이라서 오른쪽으로 멀어질수록 차이가 커진다. 그 차이가 다시 다음 위치를 바꾼다. 이렇게 이전 state에서 취한 행동에 따라 이후에 관측할 입력의 분포가 달라지는 현상이 Imitation Learning에서 나타나는 **distribution shift**의 한 예다.
+
+그런데 A도 시연에 없던 상태를 방문한다. 처음 세 스텝을 계산해 보면 A의 위치는 $0.01$, $0.015$, $0.0175$로 오히려 컵 중심에서 조금씩 멀어진다. 매 스텝 절반으로 줄어드는 것은 **평형점 $0.02$까지 남은 거리**다. A와 B 모두 distribution shift를 겪지만, 두 policy가 그 상태에서 어떻게 반응하는지에 따라 궤적은 달라진다. 따라서 분포가 달라졌다는 사실만으로 제어가 불안정해진다고 결론을 내릴 수는 없다.
+
+## 시연을 한 번만 더 받을 수 있다면
+
+시연을 한 번만 더 받을 수 있다면 어떤 장면을 요청하는 게 좋을까? 정렬된 프레임을 하나 더 받을 수도 있고, gripper가 $x=0.1$에 있을 때 expert가 어떤 명령을 내리는지 물어볼 수도 있다. 후자를 선택하면 어떻게 될까?
+
+| $x=0.1$에서 | expert | A | B |
+|:---|---:|---:|---:|
+| 이동 명령 | $-0.05$ | $-0.04$ | $+0.03$ |
+| expert와의 절대 오차 | $0$ | $0.01$ | $0.08$ |
+
+이 한 프레임에서는 두 policy가 움직이려는 방향부터 다르다. 원래 데이터에서 아무리 많은 프레임을 다시 뽑아도 확인하기 어려웠던 차이다.
+
+**Dataset Aggregation(DAgger)** [@ross2011reduction]은 이 아이디어를 반복한다. 학습 중인 policy가 실제로 마주치는 상태를 수집하고, 그 상태에서 expert가 선택할 행동을 기존 데이터에 추가한다.
+
+```pseudocode
+#| label: algo-dagger
+#| html-line-number: true
+#| html-no-end: false
+\begin{algorithm}
+\caption{Dataset Aggregation (simplified)}
+\begin{algorithmic}
+\State Initialize $\mathcal{D}$ with expert demonstrations
+\State Fit $\pi$ on $\mathcal{D}$
+\For{$i=1,\ldots,K$}
+  \State Collect states $S_i$ by rolling out $\pi$
+  \State Query the expert for $\pi_E(x)$ at each $x \in S_i$
+  \State $\mathcal{D} \gets \mathcal{D} \cup \{(x,\pi_E(x)) \mid x\in S_i\}$
+  \State Refit $\pi$ on $\mathcal{D}$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+```
+
+위의 pseudocode에서는 초기에 expert와 학습한 policy를 섞어 실행할 수 있는 부분을 생략했다. 한 가지 유념할 점은 로봇이 실패한 순간의 명령을 그대로 정답으로 저장하면 그 실수까지 모방할 수 있다는 것이다. 우리에게 필요한 정보는 **그 순간에 expert라면 어떻게 행동했을지**다.
+
+## Advanced Reading
+
+앞에서는 $x=0.1$일 때 expert에게 한 번만 물어보면 됐다. 그런데 실제 로봇 팔을 조작하는 사람이 매 프레임마다 “지금이라면 어느 방향으로 얼마나 움직이시겠어요?”라는 질문에 답할 수 있을까? 아마 gripper가 컵을 지나치려는 순간에 직접 조작하는 편이 더 자연스러울 것이다.
+
+**[HG-DAgger](https://arxiv.org/abs/1810.02890)** (Kelly et al., ICRA 2019)의 HG는 Human-Gated를 의미한다. 학습한 policy가 움직이는 모습을 지켜보다가 **언제 제어권을 넘겨받고 언제 돌려줄지** 사람이 결정한다. 이때 사람이 직접 제어해서 상황을 복구한 구간의 관측과 행동을 기존 시연 데이터에 추가한다. 원 논문에서는 자율주행으로 실험했는데, 앞의 예제에 적용해 보면 gripper가 컵에서 멀어지는 걸 보고 사람이 개입해 다시 정렬하고 제어권을 돌려줄 때까지의 동작이 좋은 학습 데이터가 된다.
+
+그런데 컵을 향해 내려가는 동작을 이미 잘하고 있다면 어떨까? 좌우 위치만 조금 보정해 주면 될 수도 있다. **[Compliant Residual DAgger(CR-DAgger)](https://arxiv.org/abs/2506.16685)** (Xu et al., NeurIPS 2025)에서는 기존 policy가 계속 동작하는 동안 사람이 로봇에 힘을 가해 움직임을 보정한다. 이렇게 수집한 데이터로 위치 명령을 보정하고 접촉할 때 가할 힘도 예측하는 별도의 residual policy를 학습한다. [저자들의 실험 영상](https://compliant-residual-dagger.github.io/)에서 로봇이 벨트를 풀리의 홈에 맞추기 위해 높이를 조절하는 장면을 보면 어떤 보정이 필요한지 이해하기 쉽다.
+
+앞의 표로 돌아가서 **좌우 이동만** 생각해 보자. $x=0.1$에서 B의 명령은 $+0.03$이고 expert의 명령은 $-0.05$였다. 이때 기존 명령에 얼마를 더해야 할까? 보정량은 $-0.05-(+0.03)=-0.08$이다. 같은 동작을 가르치더라도 **어디로 얼마나 움직일지**를 기록하면 $-0.05$이고, **B가 내린 명령을 얼마나 바꿀지**를 기록하면 $-0.08$이 된다.
+
+## Takeaways
+
+컵을 집는 실험을 직접 설계한다면 우선 동일한 시연 로그에서 두 policy의 행동 오차를 비교해 볼 수 있다. 시뮬레이터가 있다면 gripper의 시작 위치를 왼쪽, 중앙, 오른쪽으로 바꿔 가며 각 policy를 실행해 보면 어떨까?
+
+이때 시작 위치별로 정해진 시간 내에 허용 범위에 들어와 머문 비율과 최종 파지 성공률을 따로 기록해 보자. 각 시도에서 두 결과를 함께 남기면, 정렬에 실패한 경우와 정렬을 복구하고도 컵을 집지 못한 경우를 구분할 수 있지 않을까 싶다.
+
+그런데 한 가지 궁금한 점이 남는다. **처음에 비교한 시연 로그는 정말 학습할 때 보지 못한 데이터였을까?** 이 부분은 다른 글에서 다뤄 보고자 한다.
+
+```{=html}
+<script>
+  document.querySelectorAll('[data-demo]').forEach(box => {
+    if (box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const frame = box.querySelector('iframe'), link = box.querySelector('a');
+    const root = document.documentElement, body = document.body;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const url = new URL(box.dataset.demo, document.baseURI);
+    let resize;
+
+    function language() {
+      const ko = /^ko(?:-|$)/i.test(root.lang || (location.pathname.startsWith('/ko/') ? 'ko' : 'en'));
+      url.searchParams.set('lang', ko ? 'ko' : 'en');
+      link.href = url.href;
+      link.textContent = ko ? '데모를 새 탭에서 열기 ↗' : 'Open demo in a new tab ↗';
+      if (frame.src !== url.href) frame.src = url.href;
+    }
+
+    function theme() {
+      const dark = body.classList.contains('quarto-dark') ? true :
+        body.classList.contains('quarto-light') ? false : system.matches;
+      frame.style.colorScheme = dark ? 'dark' : 'light';
+      const doc = frame.contentDocument;
+      if (!doc?.querySelector('main')) return;
+      const page = getComputedStyle(body), css = doc.documentElement.style;
+      css.colorScheme = frame.style.colorScheme;
+      css.setProperty('--ink', page.color);
+      const bg = page.getPropertyValue('--bs-body-bg').trim() || page.backgroundColor;
+      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+        for (const key of ['--paper', '--bg']) css.setProperty(key, bg);
+      }
+      doc.body.style.fontFamily = page.fontFamily;
+    }
+
+    frame.addEventListener('load', () => {
+      resize?.disconnect();
+      const main = frame.contentDocument?.querySelector('main');
+      if (!main) return;
+      theme();
+      const fit = () => { frame.height = Math.ceil(main.getBoundingClientRect().height) + 2; };
+      fit();
+      if ('ResizeObserver' in window) {
+        resize = new ResizeObserver(fit);
+        resize.observe(main);
+      }
+    });
+    new MutationObserver(language).observe(root, {attributes:true, attributeFilter:['lang']});
+    new MutationObserver(theme).observe(body, {attributes:true, attributeFilter:['class']});
+    system.addEventListener?.('change', theme);
+    window.addEventListener('load', theme);
+    theme();
+    language();
+  });
+</script>
+```

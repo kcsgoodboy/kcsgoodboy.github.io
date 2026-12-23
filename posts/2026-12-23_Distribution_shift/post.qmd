@@ -1,0 +1,234 @@
+---
+title: "Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?"
+subtitle: "From Tokens to Torque"
+description: "Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?"
+date: '2026-12-23'
+bibliography: ../../contents/references.bib
+filters:
+  - pseudocode
+lang: en
+categories:
+  - From Tokens to Torque
+  - Imitation Learning
+  - Robotics
+---
+
+### Resources
+
+- [DAgger paper · Ross, Gordon & Bagnell (2011)](https://proceedings.mlr.press/v15/ross11a.html)
+- [Interactive demo](#sec-demo)
+
+## One frame before a grasp
+
+Suppose we’re demonstrating how to pick up a cup with a robot arm. The overhead camera gives us a top view of the gripper, and we can see that it’s right over the center of the cup. All that’s left to do is lower it. How far should we move it sideways?
+
+That probably sounds like an awfully obvious question. We don’t need to move it sideways at all.
+
+Now suppose we’ve collected a few thousand frames like this one. Can we tell from those frames how far to move the gripper to the left if it ends up **slightly to the right of the cup**?
+
+This question matters when we compare two policies trained with **Behavior Cloning (BC)**. In every frame of a recorded demonstration, the person operating the robot has already positioned the gripper for us. When we let a policy control the robot, its very first action helps determine what the camera sees in the second frame.
+
+## Two policies with the same score
+
+Let’s look at horizontal motion alone. Place the origin at the center of the cup. Let $x_t$ denote the gripper’s position along the horizontal axis and $a_t$ its commanded displacement over one step. We’ll take motion to the right as positive and assume the gripper moves exactly as commanded. The distances in this example are in normalized units.
+
+$$
+x_{t+1}=x_t+a_t, \qquad x_0=0.
+$$ {#eq-dynamics}
+
+At each step, the expert moves the gripper halfway back toward the center of the cup. In other words, $\pi_E(x)=-0.5x$. If the gripper is to the right, the expert moves left, and vice versa. Our recordings, however, only cover the part of the demonstration after the gripper is already aligned. Every recorded pair $(x,a)$ is therefore $(0,0)$.
+
+Let’s compare the two policies below. As you read the equations, try plugging in the only position in our recordings, $x=0$. What difference does the coefficient of $x$ make?
+
+$$
+\begin{aligned}
+\pi_A(x)&=-0.5x+0.01,\\
+\pi_B(x)&=\phantom{-}0.2x+0.01.
+\end{aligned}
+$$ {#eq-policies}
+
+On every recorded frame, A and B both predict a move of $0.01$ to the right. We can calculate the mean squared error (MSE) of their action predictions directly.
+
+$$
+\mathcal L_{\mathrm{demo}}(\pi)
+=\frac{1}{N}\sum_{i=1}^{N}\bigl(\pi(x_i)-a_i\bigr)^2
+=(0.01-0)^2=0.0001.
+$$
+
+I deliberately gave both policies the same bias of $0.01$. There’s no reason to expect BC to produce this particular bias. But if we set it to zero, both grippers would stay at the center, and we’d need a perturbation to see any difference between the policies.
+
+## Why does the second action differ?
+
+After the first action, both grippers are at $x_1=0.01$. **We’ve already reached a state that never appeared in the demonstrations.** What happens if we substitute $0.01$ into @eq-policies?
+
+- A moves $-0.005+0.01=0.005$ to the right, so $x_2=0.015$.
+- B moves $0.002+0.01=0.012$ to the right, so $x_2=0.022$.
+
+What I find interesting here is that A still moves to the right. The correction toward the center is smaller than the bias at this point. Repeating the calculation in @eq-dynamics gives us the positions in @tbl-rollout.
+
+| Steps completed $t$ | Position under A, $x_t$ | Position under B, $x_t$ |
+|---:|---:|---:|
+| 0 | 0.000000 | 0.000000 |
+| 1 | 0.010000 | 0.010000 |
+| 2 | 0.015000 | 0.022000 |
+| 5 | 0.019375 | 0.074416 |
+| 10 | 0.019980 | 0.259587 |
+| 20 | 0.020000 | 1.866880 |
+
+: Gripper positions as each policy acts on the observations produced by its own previous actions. {#tbl-rollout}
+
+## Try it yourself {#sec-demo}
+
+Set **Steps** to 20 and **Action bias** $\varepsilon$ to 0.01. Change only B’s feedback gain from $0.2$ to $0$ and then to $-0.5$. The vertical axis rescales automatically, so keep an eye on **B’s final position** below the plot.
+
+```{=html}
+<div data-demo="/contents/files/distribution-shift.html">
+  <iframe title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?" loading="lazy" height="925"
+    style="display:block;width:100%;border:0;border-radius:12px"></iframe>
+  <a target="_blank" rel="noopener noreferrer"></a>
+</div>
+```
+
+At zero gain, B moves $0.01$ on every step and reaches $0.2$ after 20 steps. At $-0.5$, the two curves overlap completely. The MSE on the demonstrations stays the same in all three cases.
+
+::: {.callout-note collapse="true" title="Why does A approach 0.02 instead of zero?"}
+
+Substituting $\pi(x)=gx+\varepsilon$ into @eq-dynamics gives $x_{t+1}=(1+g)x_t+\varepsilon$. Let $x^\star$ denote a position where the gripper stops moving. For $g\ne 0$, that position is $x^\star=-\varepsilon/g$.
+
+For A, $x^\star=0.02$. If we move the gripper a small distance away from this point, the distance halves on the next step.
+
+$$
+x_{t+1}-x^\star=(1+g)(x_t-x^\star).
+$$
+
+In this example, the gripper converges to the same equilibrium from any starting position when $\lvert 1+g\rvert<1$. With B’s default gain, $1+g=1.2$, so a gripper starting at the origin moves away from its equilibrium. Now suppose the grasp requires the gripper to stay within $0.01$ of the cup’s center. Even A eventually falls outside that tolerance despite its stable trajectory.
+
+:::
+
+## Where did the distribution shift come from?
+
+We kept the cup, the camera, and the robot dynamics exactly the same. We changed who moved the gripper. Let $d_{\pi_E}$ denote the distribution of states we observe when the expert $\pi_E$ controls the robot, and $d_\pi$ the distribution we observe when the learned policy $\pi$ takes over. To picture either distribution, take a rollout of a fixed length, pick a time step uniformly at random, and look at the state at that step.
+
+Let’s write down the loss we minimize in BC alongside the loss we’d measure if we asked the expert what to do in the states the learned policy visits.
+
+$$
+\begin{aligned}
+\mathcal L_{\mathrm{BC}}(\pi)
+ &=\mathbb E_{x\sim d_{\pi_E}}\bigl[(\pi(x)-\pi_E(x))^2\bigr],\\
+\mathcal L_{\mathrm{visited}}(\pi)
+ &=\mathbb E_{x\sim d_\pi}\bigl[(\pi(x)-\pi_E(x))^2\bigr].
+\end{aligned}
+$$
+
+We calculate the squared error the same way in both expressions. The difference lies in **where we measure it**. Subtract the expert’s action from A’s and we get $0.01$ everywhere. For B, the difference is $\pi_B(x)-\pi_E(x)=0.7x+0.01$. The farther the gripper moves to the right, the larger the discrepancy becomes. That discrepancy in turn affects the next position. This is one way **distribution shift** arises in imitation learning. The actions we take change the distribution of inputs we see later.
+
+But A also visits states that never appeared in the demonstrations. In fact, its first three positions are $0.01$, $0.015$, and $0.0175$. At each of these steps, the gripper moves a little farther from the cup’s center. The distance that halves is **the distance to the equilibrium at $0.02$**. Both policies experience distribution shift. How they respond in those new states determines where they end up. Distribution shift alone doesn’t imply that the controller is unstable.
+
+## If we could ask for just one more demonstration
+
+Which frame would we ask for? We could record the gripper perfectly aligned one more time. Or we could ask the expert what to do when the gripper is at $x=0.1$. What would we learn from the second option?
+
+| At $x=0.1$ | Expert | A | B |
+|:---|---:|---:|---:|
+| Commanded displacement | $-0.05$ | $-0.04$ | $+0.03$ |
+| Absolute error relative to the expert | $0$ | $0.01$ | $0.08$ |
+
+On this one frame, the two policies disagree even about which way to move. We could sample the original recordings as many times as we liked and never see that difference.
+
+**Dataset Aggregation (DAgger)** [@ross2011reduction] repeats this idea. We collect states the learner encounters, ask the expert which action to take in each of those states, and add the labeled examples to the training set.
+
+```pseudocode
+#| label: algo-dagger
+#| html-line-number: true
+#| html-no-end: false
+\begin{algorithm}
+\caption{Dataset Aggregation (simplified)}
+\begin{algorithmic}
+\State Initialize $\mathcal{D}$ with expert demonstrations
+\State Fit $\pi$ on $\mathcal{D}$
+\For{$i=1,\ldots,K$}
+  \State Collect states $S_i$ by rolling out $\pi$
+  \State Query the expert for $\pi_E(x)$ at each $x \in S_i$
+  \State $\mathcal{D} \gets \mathcal{D} \cup \{(x,\pi_E(x)) \mid x\in S_i\}$
+  \State Refit $\pi$ on $\mathcal{D}$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+```
+
+For simplicity, the pseudocode leaves out the option of mixing expert and learner actions during early rollouts. One detail is worth keeping in mind. If we save the robot’s own command at the moment it fails and use that command as the training target, we may teach it to repeat the mistake. What we want to know is **what the expert would have done at that moment**.
+
+## Advanced Reading
+
+At $x=0.1$, we only had to ask the expert one question. Now imagine asking someone operating a robot arm, frame after frame, “Which way would you move the gripper now, and by how much?” It might feel more natural to take over just as the gripper starts to drift past the cup.
+
+The HG in **[HG-DAgger](https://arxiv.org/abs/1810.02890)** (Kelly et al., ICRA 2019) stands for Human-Gated. A person watches the learned policy in action and decides **when to take control and when to hand it back**. The observations and actions from those human-controlled recovery segments go into the training set alongside the original demonstrations. The authors tested this idea in autonomous driving. In our example, the useful segment would start when the operator takes over and end when the gripper is realigned and the operator hands control back.
+
+What if the robot already lowers the gripper smoothly and only needs a small sideways adjustment? In **[Compliant Residual DAgger (CR-DAgger)](https://arxiv.org/abs/2506.16685)** (Xu et al., NeurIPS 2025), the operator physically guides the robot while the base policy keeps running. The researchers use these corrections to train a separate residual policy that adjusts position commands and predicts how much force to apply during contact. In the [authors’ videos](https://compliant-residual-dagger.github.io/), watch how the robot adjusts the height of a belt to line it up with a groove in a pulley.
+
+Let’s go back to the table and consider **horizontal motion alone**. At $x=0.1$, B commands $+0.03$ and the expert wants $-0.05$. How much should we add to B’s command? The correction is $-0.05-(+0.03)=-0.08$. For the very same movement, the answer to **“How far should the gripper move?”** is $-0.05$, while the answer to **“How much should we change B’s command?”** is $-0.08$.
+
+## Takeaways
+
+If I were setting up the cup-grasping experiment, I’d start by comparing the action errors of the two policies on the same demonstration logs. If we have a simulator, why not also try starting the gripper to the left of the cup, directly over its center, and to the right?
+
+For each starting position, I’d record how often the gripper gets within tolerance by a deadline and stays there, as well as how often it successfully picks up the cup. Keeping both results for each trial would let us distinguish a failure to align from a failed grasp after the gripper had already recovered its alignment.
+
+That leaves me with one more question. **Had the model really never seen those demonstration logs during training?** I’ll come back to that in another post.
+
+```{=html}
+<script>
+  document.querySelectorAll('[data-demo]').forEach(box => {
+    if (box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const frame = box.querySelector('iframe'), link = box.querySelector('a');
+    const root = document.documentElement, body = document.body;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const url = new URL(box.dataset.demo, document.baseURI);
+    let resize;
+
+    function language() {
+      const ko = /^ko(?:-|$)/i.test(root.lang || (location.pathname.startsWith('/ko/') ? 'ko' : 'en'));
+      url.searchParams.set('lang', ko ? 'ko' : 'en');
+      link.href = url.href;
+      link.textContent = ko ? '데모를 새 탭에서 열기 ↗' : 'Open demo in a new tab ↗';
+      if (frame.src !== url.href) frame.src = url.href;
+    }
+
+    function theme() {
+      const dark = body.classList.contains('quarto-dark') ? true :
+        body.classList.contains('quarto-light') ? false : system.matches;
+      frame.style.colorScheme = dark ? 'dark' : 'light';
+      const doc = frame.contentDocument;
+      if (!doc?.querySelector('main')) return;
+      const page = getComputedStyle(body), css = doc.documentElement.style;
+      css.colorScheme = frame.style.colorScheme;
+      css.setProperty('--ink', page.color);
+      const bg = page.getPropertyValue('--bs-body-bg').trim() || page.backgroundColor;
+      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+        for (const key of ['--paper', '--bg']) css.setProperty(key, bg);
+      }
+      doc.body.style.fontFamily = page.fontFamily;
+    }
+
+    frame.addEventListener('load', () => {
+      resize?.disconnect();
+      const main = frame.contentDocument?.querySelector('main');
+      if (!main) return;
+      theme();
+      const fit = () => { frame.height = Math.ceil(main.getBoundingClientRect().height) + 2; };
+      fit();
+      if ('ResizeObserver' in window) {
+        resize = new ResizeObserver(fit);
+        resize.observe(main);
+      }
+    });
+    new MutationObserver(language).observe(root, {attributes:true, attributeFilter:['lang']});
+    new MutationObserver(theme).observe(body, {attributes:true, attributeFilter:['class']});
+    system.addEventListener?.('change', theme);
+    window.addEventListener('load', theme);
+    theme();
+    language();
+  });
+</script>
+```
