@@ -8,7 +8,7 @@
 <meta name="generator" content="quarto-1.7.6">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta name="author" content="Chanseok Kang">
-<meta name="dcterms.date" content="2026-12-23">
+<meta name="dcterms.date" content="2026-12-24">
 <meta name="description" content="How should we split our demonstrations if we want to predict the next move on a familiar robot? What changes if the robot itself is new?">
 <title>Data Leakage — Has the Model Already Seen 49 of These 50 Readings? – Chan’s Research Note</title>
 <style>
@@ -79,6 +79,7 @@ div.csl-indent {
   margin-left: 2em;
 }</style>
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
 <script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
@@ -152,10 +153,16 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="Data Leakage — Has the Model Already Seen 49 of These 50 Readings? – Chan’s Research Note">
 <meta property="og:description" content="How should we split our demonstrations if we want to predict the next move on a familiar robot? What changes if the robot itself is new?">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-24-Data_Leakage/images/Data_Leakage.png">
 <meta property="og:site_name" content="Chan's Research Note">
+<meta property="og:image:height" content="2304">
+<meta property="og:image:width" content="1728">
 <meta name="twitter:title" content="Data Leakage — Has the Model Already Seen 49 of These 50 Readings? – Chan’s Research Note">
 <meta name="twitter:description" content="How should we split our demonstrations if we want to predict the next move on a familiar robot? What changes if the robot itself is new?">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-24-Data_Leakage/images/Data_Leakage.png">
+<meta name="twitter:image-height" content="2304">
+<meta name="twitter:image-width" content="1728">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="floating nav-fixed">
 
@@ -245,7 +252,7 @@ window.Quarto = {
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 23, 2026</p>
+        <p class="date">December 24, 2026</p>
       </div>
     </div>
     
