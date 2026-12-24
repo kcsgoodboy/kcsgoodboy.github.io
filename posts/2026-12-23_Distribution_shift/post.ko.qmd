@@ -81,11 +81,7 @@ A도 여전히 오른쪽으로 움직인다는 점이 흥미로운데, 이는 �
 먼저 실행 스텝을 20, 행동 편향(action bias) $\varepsilon$을 0.01로 설정해 보자. 그리고 B의 피드백 계수만 $0.2$에서 $0$으로, 다시 $-0.5$로 바꾸어 보자. 그래프의 세로축 범위가 자동으로 바뀌므로 아래에 표시된 **B의 마지막 위치**도 같이 확인하면 좋다.
 
 ```{=html}
-<div data-demo="/contents/files/distribution-shift.html">
-  <iframe title="Distribution Shift — 같은 오차를 보인 두 로봇은 왜 다른 곳에 도착할까?" loading="lazy" height="925"
-    style="display:block;width:100%;border:0;border-radius:12px"></iframe>
-  <a target="_blank" rel="noopener noreferrer"></a>
-</div>
+<div class="torque-demo" data-demo="/contents/files/distribution-shift.html" data-title="Distribution Shift — 같은 오차를 보인 두 로봇은 왜 다른 곳에 도착할까?"></div>
 ```
 
 여기에서 계수를 0으로 바꾸면 매번 $0.01$씩 이동하므로 20스텝 후에는 $0.2$가 된다. $-0.5$로 바꾸면 두 그래프가 완전히 겹친다. 세 경우 모두 시연 데이터에서 계산한 MSE는 그대로다.
@@ -174,60 +170,3 @@ $$
 이때 시작 위치별로 정해진 시간 내에 허용 범위에 들어와 머문 비율과 최종 파지 성공률을 따로 기록해 보자. 각 시도에서 두 결과를 함께 남기면, 정렬에 실패한 경우와 정렬을 복구하고도 컵을 집지 못한 경우를 구분할 수 있지 않을까 싶다.
 
 그런데 한 가지 궁금한 점이 남는다. **처음에 비교한 시연 로그는 정말 학습할 때 보지 못한 데이터였을까?** 이 부분은 다른 글에서 다뤄 보고자 한다.
-
-```{=html}
-<script>
-  document.querySelectorAll('[data-demo]').forEach(box => {
-    if (box.dataset.ready) return;
-    box.dataset.ready = '1';
-    const frame = box.querySelector('iframe'), link = box.querySelector('a');
-    const root = document.documentElement, body = document.body;
-    const system = matchMedia('(prefers-color-scheme: dark)');
-    const url = new URL(box.dataset.demo, document.baseURI);
-    let resize;
-
-    function language() {
-      const ko = /^ko(?:-|$)/i.test(root.lang || (location.pathname.startsWith('/ko/') ? 'ko' : 'en'));
-      url.searchParams.set('lang', ko ? 'ko' : 'en');
-      link.href = url.href;
-      link.textContent = ko ? '데모를 새 탭에서 열기 ↗' : 'Open demo in a new tab ↗';
-      if (frame.src !== url.href) frame.src = url.href;
-    }
-
-    function theme() {
-      const dark = body.classList.contains('quarto-dark') ? true :
-        body.classList.contains('quarto-light') ? false : system.matches;
-      frame.style.colorScheme = dark ? 'dark' : 'light';
-      const doc = frame.contentDocument;
-      if (!doc?.querySelector('main')) return;
-      const page = getComputedStyle(body), css = doc.documentElement.style;
-      css.colorScheme = frame.style.colorScheme;
-      css.setProperty('--ink', page.color);
-      const bg = page.getPropertyValue('--bs-body-bg').trim() || page.backgroundColor;
-      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
-        for (const key of ['--paper', '--bg']) css.setProperty(key, bg);
-      }
-      doc.body.style.fontFamily = page.fontFamily;
-    }
-
-    frame.addEventListener('load', () => {
-      resize?.disconnect();
-      const main = frame.contentDocument?.querySelector('main');
-      if (!main) return;
-      theme();
-      const fit = () => { frame.height = Math.ceil(main.getBoundingClientRect().height) + 2; };
-      fit();
-      if ('ResizeObserver' in window) {
-        resize = new ResizeObserver(fit);
-        resize.observe(main);
-      }
-    });
-    new MutationObserver(language).observe(root, {attributes:true, attributeFilter:['lang']});
-    new MutationObserver(theme).observe(body, {attributes:true, attributeFilter:['class']});
-    system.addEventListener?.('change', theme);
-    window.addEventListener('load', theme);
-    theme();
-    language();
-  });
-</script>
-```

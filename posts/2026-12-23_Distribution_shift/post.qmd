@@ -83,11 +83,7 @@ What I find interesting here is that A still moves to the right. The correction 
 Set **Steps** to 20 and **Action bias** $\varepsilon$ to 0.01. Change only B’s feedback gain from $0.2$ to $0$ and then to $-0.5$. The vertical axis rescales automatically, so keep an eye on **B’s final position** below the plot.
 
 ```{=html}
-<div data-demo="/contents/files/distribution-shift.html">
-  <iframe title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?" loading="lazy" height="925"
-    style="display:block;width:100%;border:0;border-radius:12px"></iframe>
-  <a target="_blank" rel="noopener noreferrer"></a>
-</div>
+<div class="torque-demo" data-demo="/contents/files/distribution-shift.html" data-title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?"></div>
 ```
 
 At zero gain, B moves $0.01$ on every step and reaches $0.2$ after 20 steps. At $-0.5$, the two curves overlap completely. The MSE on the demonstrations stays the same in all three cases.
@@ -176,60 +172,3 @@ If I were setting up the cup-grasping experiment, I’d start by comparing the a
 For each starting position, I’d record how often the gripper gets within tolerance by a deadline and stays there, as well as how often it successfully picks up the cup. Keeping both results for each trial would let us distinguish a failure to align from a failed grasp after the gripper had already recovered its alignment.
 
 That leaves me with one more question. **Had the model really never seen those demonstration logs during training?** I’ll come back to that in another post.
-
-```{=html}
-<script>
-  document.querySelectorAll('[data-demo]').forEach(box => {
-    if (box.dataset.ready) return;
-    box.dataset.ready = '1';
-    const frame = box.querySelector('iframe'), link = box.querySelector('a');
-    const root = document.documentElement, body = document.body;
-    const system = matchMedia('(prefers-color-scheme: dark)');
-    const url = new URL(box.dataset.demo, document.baseURI);
-    let resize;
-
-    function language() {
-      const ko = /^ko(?:-|$)/i.test(root.lang || (location.pathname.startsWith('/ko/') ? 'ko' : 'en'));
-      url.searchParams.set('lang', ko ? 'ko' : 'en');
-      link.href = url.href;
-      link.textContent = ko ? '데모를 새 탭에서 열기 ↗' : 'Open demo in a new tab ↗';
-      if (frame.src !== url.href) frame.src = url.href;
-    }
-
-    function theme() {
-      const dark = body.classList.contains('quarto-dark') ? true :
-        body.classList.contains('quarto-light') ? false : system.matches;
-      frame.style.colorScheme = dark ? 'dark' : 'light';
-      const doc = frame.contentDocument;
-      if (!doc?.querySelector('main')) return;
-      const page = getComputedStyle(body), css = doc.documentElement.style;
-      css.colorScheme = frame.style.colorScheme;
-      css.setProperty('--ink', page.color);
-      const bg = page.getPropertyValue('--bs-body-bg').trim() || page.backgroundColor;
-      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
-        for (const key of ['--paper', '--bg']) css.setProperty(key, bg);
-      }
-      doc.body.style.fontFamily = page.fontFamily;
-    }
-
-    frame.addEventListener('load', () => {
-      resize?.disconnect();
-      const main = frame.contentDocument?.querySelector('main');
-      if (!main) return;
-      theme();
-      const fit = () => { frame.height = Math.ceil(main.getBoundingClientRect().height) + 2; };
-      fit();
-      if ('ResizeObserver' in window) {
-        resize = new ResizeObserver(fit);
-        resize.observe(main);
-      }
-    });
-    new MutationObserver(language).observe(root, {attributes:true, attributeFilter:['lang']});
-    new MutationObserver(theme).observe(body, {attributes:true, attributeFilter:['class']});
-    system.addEventListener?.('change', theme);
-    window.addEventListener('load', theme);
-    theme();
-    language();
-  });
-</script>
-```

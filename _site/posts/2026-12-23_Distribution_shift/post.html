@@ -91,7 +91,7 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<style type="text/css">
+<script defer src="../../assets/js/torque-demo.js"></script><style type="text/css">
     .ps-root .ps-algorithm {
       border-top: 2px solid;
       border-bottom: 2px solid;
@@ -351,10 +351,7 @@ Table 1: Gripper positions as each policy acts on the observations produced by 
 </div>
 </section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">Try it yourself</h2>
 <p>Set <strong>Steps</strong> to 20 and <strong>Action bias</strong> <span class="math inline">\(\varepsilon\)</span> to 0.01. Change only B’s feedback gain from <span class="math inline">\(0.2\)</span> to <span class="math inline">\(0\)</span> and then to <span class="math inline">\(-0.5\)</span>. The vertical axis rescales automatically, so keep an eye on <strong>B’s final position</strong> below the plot.</p>
-<div data-demo="/contents/files/distribution-shift.html">
-  <iframe title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?" loading="lazy" height="925" style="display:block;width:100%;border:0;border-radius:12px"></iframe>
-  <a target="_blank" rel="noopener noreferrer"></a>
-</div>
+<div class="torque-demo" data-demo="/contents/files/distribution-shift.html" data-title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?"></div>
 <p>At zero gain, B moves <span class="math inline">\(0.01\)</span> on every step and reaches <span class="math inline">\(0.2\)</span> after 20 steps. At <span class="math inline">\(-0.5\)</span>, the two curves overlap completely. The MSE on the demonstrations stays the same in all three cases.</p>
 <div class="callout callout-style-default callout-note callout-titled" title="Why does A approach 0.02 instead of zero?">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
@@ -417,7 +414,7 @@ x_{t+1}-x^\star=(1+g)(x_t-x^\star).
 </table>
 <p>On this one frame, the two policies disagree even about which way to move. We could sample the original recordings as many times as we liked and never see that difference.</p>
 <p><strong>Dataset Aggregation (DAgger)</strong> <span class="citation" data-cites="ross2011reduction">(<a href="#ref-ross2011reduction" role="doc-biblioref">Ross, Gordon, and Bagnell 2011</a>)</span> repeats this idea. We collect states the learner encounters, ask the expert which action to take in each of those states, and add the labeled examples to the training set.</p>
-<div id="algo-dagger" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-line-number="true" data-comment-delimiter="//" data-line-number-punc=":" data-no-end="false" data-indent-size="1.2em" data-pseudocode-number="1">
+<div id="algo-dagger" class="pseudocode-container quarto-float" data-line-number="true" data-no-end="false" data-indent-size="1.2em" data-comment-delimiter="//" data-caption-prefix="Algorithm" data-pseudocode-number="1" data-line-number-punc=":">
 <div class="pseudocode">
 \begin{algorithm} \caption{Dataset Aggregation (simplified)} \begin{algorithmic} \State Initialize $\mathcal{D}$ with expert demonstrations \State Fit $\pi$ on $\mathcal{D}$ \For{$i=1,\ldots,K$} \State Collect states $S_i$ by rolling out $\pi$ \State Query the expert for $\pi_E(x)$ at each $x \in S_i$ \State $\mathcal{D} \gets \mathcal{D} \cup \{(x,\pi_E(x)) \mid x\in S_i\}$ \State Refit $\pi$ on $\mathcal{D}$ \EndFor \end{algorithmic} \end{algorithm}
 </div>
@@ -432,60 +429,10 @@ x_{t+1}-x^\star=(1+g)(x_t-x^\star).
 <p>If I were setting up the cup-grasping experiment, I’d start by comparing the action errors of the two policies on the same demonstration logs. If we have a simulator, why not also try starting the gripper to the left of the cup, directly over its center, and to the right?</p>
 <p>For each starting position, I’d record how often the gripper gets within tolerance by a deadline and stays there, as well as how often it successfully picks up the cup. Keeping both results for each trial would let us distinguish a failure to align from a failed grasp after the gripper had already recovered its alignment.</p>
 <p>That leaves me with one more question. <strong>Had the model really never seen those demonstration logs during training?</strong> I’ll come back to that in another post.</p>
-<script>
-  document.querySelectorAll('[data-demo]').forEach(box => {
-    if (box.dataset.ready) return;
-    box.dataset.ready = '1';
-    const frame = box.querySelector('iframe'), link = box.querySelector('a');
-    const root = document.documentElement, body = document.body;
-    const system = matchMedia('(prefers-color-scheme: dark)');
-    const url = new URL(box.dataset.demo, document.baseURI);
-    let resize;
 
-    function language() {
-      const ko = /^ko(?:-|$)/i.test(root.lang || (location.pathname.startsWith('/ko/') ? 'ko' : 'en'));
-      url.searchParams.set('lang', ko ? 'ko' : 'en');
-      link.href = url.href;
-      link.textContent = ko ? '데모를 새 탭에서 열기 ↗' : 'Open demo in a new tab ↗';
-      if (frame.src !== url.href) frame.src = url.href;
-    }
 
-    function theme() {
-      const dark = body.classList.contains('quarto-dark') ? true :
-        body.classList.contains('quarto-light') ? false : system.matches;
-      frame.style.colorScheme = dark ? 'dark' : 'light';
-      const doc = frame.contentDocument;
-      if (!doc?.querySelector('main')) return;
-      const page = getComputedStyle(body), css = doc.documentElement.style;
-      css.colorScheme = frame.style.colorScheme;
-      css.setProperty('--ink', page.color);
-      const bg = page.getPropertyValue('--bs-body-bg').trim() || page.backgroundColor;
-      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
-        for (const key of ['--paper', '--bg']) css.setProperty(key, bg);
-      }
-      doc.body.style.fontFamily = page.fontFamily;
-    }
 
-    frame.addEventListener('load', () => {
-      resize?.disconnect();
-      const main = frame.contentDocument?.querySelector('main');
-      if (!main) return;
-      theme();
-      const fit = () => { frame.height = Math.ceil(main.getBoundingClientRect().height) + 2; };
-      fit();
-      if ('ResizeObserver' in window) {
-        resize = new ResizeObserver(fit);
-        resize.observe(main);
-      }
-    });
-    new MutationObserver(language).observe(root, {attributes:true, attributeFilter:['lang']});
-    new MutationObserver(theme).observe(body, {attributes:true, attributeFilter:['class']});
-    system.addEventListener?.('change', theme);
-    window.addEventListener('load', theme);
-    theme();
-    language();
-  });
-</script></section><div id="quarto-appendix" class="default">
+</section><div id="quarto-appendix" class="default">
 <section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
 <div id="ref-kelly2019hg" class="csl-entry" role="listitem">

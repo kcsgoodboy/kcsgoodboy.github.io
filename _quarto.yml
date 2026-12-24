@@ -4,6 +4,7 @@ project:
   resources:
     - "contents/files/*"
     - "contents/images/activities/*"
+    - "assets/js/torque-demo.js"
 
 execute:
   freeze: auto
@@ -60,7 +61,10 @@ format:
         reactions-enabled: true
         input-position: bottom
         language: en
-    include-in-header: header.html
+    include-in-header:
+      - file: header.html
+      - text: |
+          <script defer src="/assets/js/torque-demo.js"></script>
 
 # babelquarto 설정
 babelquarto:

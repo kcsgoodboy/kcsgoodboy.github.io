@@ -1,0 +1,187 @@
+---
+title: "Data Leakage — Has the Model Already Seen 49 of These 50 Readings?"
+subtitle: "From Tokens to Torque"
+description: "How should we split our demonstrations if we want to predict the next move on a familiar robot? What changes if the robot itself is new?"
+date: '2026-12-23'
+bibliography: ../../contents/references.bib
+lang: en
+categories:
+  - From Tokens to Torque
+  - Machine Learning
+  - Robotics
+---
+
+### Resources
+
+- [Previous post · Distribution Shift](/posts/2026-12-23_Distribution_shift/post.html)
+- [Interactive demo](#sec-demo)
+- [Related papers](#sec-reading)
+
+## Had the model really never seen this data?
+
+I ended the previous post with a question.
+
+> Had the model really never seen those demonstration logs during training?
+
+At first, this seems easy enough to answer. We split the data into training and validation sets. We kept the validation set out of training. Surely we can say the model has never seen it?
+
+Let me ask one more question. **Would we give the same answer if we’d picked up the cup just once and used that single demonstration to build both sets?**
+
+## How many examples can we get from one grasp?
+
+As in the previous post, suppose we’re demonstrating how to pick up a cup with a robot arm. This time, we record the joint positions at regular intervals and use the last 50 readings to predict the command the expert will issue at the next time step.
+
+We record joint positions and commands at steps 0 through 999. The first 50 readings give us the input for predicting the command at step 50. What do we do next? We could shift the starting point by one step and use readings 1 through 50 to predict the command at step 51.
+
+This is a **sliding window**. The last window we can use starts at 949 and ends at 998, with the command at 999 as its target. We’ve picked up the cup **once** and ended up with **950 input–target pairs**.
+
+Suppose we shuffle these 950 examples and split them into training and validation sets. Two neighboring windows happen to land on opposite sides of the split.
+
+| Window | Joint position readings | Command to predict | Split |
+|:---|:---|---:|:---|
+| A | 0–49 | 50 | Train |
+| B | 1–50 | 51 | Validation |
+
+The inputs differ, and so do the time steps of the commands we want to predict. But look at readings 1 through 49 in B. We used all of them in A. **We read the very same values from the very same time steps in the same recording.**
+
+## What happens if we make the window longer?
+
+Let $W$ be the number of time steps in a window and $S$ the stride, or the distance between consecutive starting points. For two consecutive windows of equal length from the same recording, the fraction of one window that also appears in the other is
+
+$$
+r=\frac{\max(0,W-S)}{W}.
+$$ {#eq-overlap}
+
+In our example, $W=50$ and $S=1$, so the overlap is $49/50=98\%$. What if we give the policy a longer history by increasing the window length from 50 to 200? Let’s keep moving the starting point forward by just one step.
+
+| $W$ | First input | Second input | Shared steps | Overlap |
+|---:|:---|:---|:---|---:|
+| 50 | 0–49 | 1–50 | 1–49 | $49/50=98\%$ |
+| 200 | 0–199 | 1–200 | 1–199 | $199/200=99.5\%$ |
+
+We quadrupled the window length, yet the second window still brings in just one new joint position reading. The 99.5% figure describes **the two windows we just compared**. To find out how much of a validation input the model has seen in training, we need to check one more thing.
+
+## Where did the next window go?
+
+Let’s return to $W=50$. So far, we’ve compared B only with the window immediately before it, A. What if C, the window immediately after B, also went into the training set?
+
+| Window | Input steps | Command to predict | Split |
+|:---|:---|---:|:---|
+| A | 0–49 | 50 | Train |
+| **B** | **1–50** | **51** | **Validation** |
+| C | 2–51 | 52 | Train |
+
+The only reading in B that was missing from A was the one at step 50. There it is in C. Every one of B’s 50 readings has now appeared somewhere in the training inputs.
+
+If $A$, $B$, and $C$ denote the sets of time indices in the three inputs, we can write this as
+
+$$
+\frac{|B\cap(A\cup C)|}{|B|}=\frac{50}{50}=100\%.
+$$
+
+We need to be careful with that 100%. The model has never seen **the complete sequence of 50 readings in B** as a single training example. And while C contains the joint positions at step 51, the target for B is the **command** at step 51. Those are two different variables.
+
+So what went wrong? We wanted to know how well the policy would perform on a new demonstration. What we actually tested was how well it could predict a command in the middle of a demonstration after training on both sides of it. And if we want to recreate what we could have predicted with data available through step 50, we can hardly train on C first. Its target is the command at step 52.
+
+What about offline RL? If we’re learning a policy from a collection of completed trajectories, we can use the later parts of those trajectories during training. A separate question is whether holding out a few windows from the same trajectories tells us how well the policy will do on a new demonstration. When the split or preprocessing gives training access to information that would be unavailable in the setting we claim to evaluate, we have **data leakage**.
+
+## Would non-overlapping windows solve the problem?
+
+With $W=50$ and $S=50$, the first input spans steps 0–49 and the second spans 50–99. Plug those values into @eq-overlap and we get 0% overlap. We still drew both windows from **one demonstration**.
+
+Let’s pick up the cup twice this time. We’ll use the entire first demonstration for training and the entire second one for validation. The two recordings share no frames.
+
+Now think about what we did right after the first demonstration. We probably put the cup back and returned the arm to its starting pose. Did we also swap out the robot arm? I doubt it. Keeping the same arm makes perfect sense if we want to know whether it can pick up the cup again. What if we want to know whether the policy works on an arm it’s never seen?
+
+Suppose a joint on robot 1 is physically at $0^\circ$, but its sensor consistently reports $+2^\circ$. The offset is still there in the second demonstration. Robot 2 might report $-1^\circ$ in exactly the same pose. The two arms have similar mechanics, so we might expect similar behavior. But no matter how many times we repeat the demonstration on robot 1, we’ve yet to measure performance on robot 2.
+
+What if the policy also takes camera images as input? Even with the camera fixed in place, a change in the direction of the light could cast a shadow next to the cup in the second recording that wasn’t there in the first. Could the robot still grasp the cup if we moved the light to the opposite side of the table? We’d have to try it. Of course, the policy in our original example only sees joint positions. It couldn’t see a shadow if it tried.
+
+## Try splitting the data {#sec-demo}
+
+Let’s call one demonstration of a task an **episode**. A **session** is a group of episodes recorded with the same equipment and camera setup. In the demo below, each session contains two demonstrations.
+
+| Session | Robot | Task | Demonstrations |
+|:---|:---|:---|---:|
+| S1 | 1 | A | 2 |
+| S2 | 1 | B | 2 |
+| S3 | 2 | A | 2 |
+| S4 | 2 | B | 2 |
+
+We’ll split a familiar **pick-and-place** task into two parts and demonstrate each separately. Task A is picking up the cup. Task B is putting it down. Both robots perform both tasks. The demo labels the training data **Train** and the held-out data **Test**.
+
+In the upper panel, set $W=200$ and $S=200$. The two windows now share zero time steps. Leave the sliders there and switch the split in the lower panel from **Random → Episode → Session → Device**. Watch what happens to S3 and S4, the two sessions recorded on robot 2.
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/day-07-data-leakage.html" data-title="Data Leakage — How many time steps and recording sessions do the splits share?"></div>
+```
+
+Select Random and the lower panel shows **4 / 4**. The upper panel just told us the overlap was zero. How can all four overlap?
+
+The upper panel counts **time steps shared by two inputs**. The lower panel counts **sessions represented in both training and evaluation**. Imagine putting the first demonstration from S1 into training and the second into evaluation. The two files have no frames in common, yet both still have S1 in their names.
+
+Switch to Episode. The count stays at 4 / 4 because we made that same split in all four sessions. The sliders change how we slice two windows out of a recording. The buttons assign portions of four example sessions to the two sets. That’s why moving a slider leaves the lower count alone.
+
+Here’s the part I find more interesting. Try Session and then Device. Both give us 0 / 4.
+
+| Split | Train | Test | Did training include robot 2? |
+|:---|:---|:---|:---|
+| Session | S1, S2, **S3** | S4 | Yes, in S3 |
+| Device | S1, S2 | **S3**, S4 | No |
+
+Focus on the movements recorded in S4. With the session split, the policy has seen robot 2 pick up the cup. S4 is our first chance to see how well it predicts that robot’s commands for putting the cup down. With the device split, this is the first time it sees robot 2 at all. **We can evaluate on exactly the same S4 and answer different questions depending on whether we trained on S3.**
+
+::: {.callout-note title="Does sharing a session always mean data leakage?"}
+
+If we want to know how well the policy can reproduce the next demonstration under the same setup, training on the first attempt and evaluating on the second is a reasonable test. The result tells us little about a robot we’ve never used. A similar point applies to reusing sensor readings in a real-time controller. If a reading is already available when we make a prediction, using it again in the next input is perfectly natural.
+
+:::
+
+## When should we split the data?
+
+If I wanted to test the policy on an unfamiliar robot, I’d set aside every log from robot 2 before creating any windows. I’d then build windows within each episode. That also prevents us from accidentally stitching the end of one demonstration to the beginning of the next.
+
+The example below keeps track of the robot, session, episode, and time indices. Both robots start counting from step 0 in each demonstration. What else do we need to tell one step 0 from another?
+
+```python
+# (robot_id, session_id, episode_id, number_of_samples)
+episodes = [
+    (robot, session, episode, 1000)
+    for robot, session in [(1, "S1"), (1, "S2"), (2, "S3"), (2, "S4")]
+    for episode in [1, 2]
+]
+
+def make_windows(records, width=50, stride=1):
+    for robot, session, episode, n in records:
+        for start in range(0, n - width, stride):
+            # Input steps are [start, stop). Predict the command at step stop.
+            stop = start + width
+            yield (robot, session, episode, start, stop)
+
+train_logs = [r for r in episodes if r[0] != 2]
+test_logs = [r for r in episodes if r[0] == 2]
+
+train = list(make_windows(train_logs))
+test = list(make_windows(test_logs))
+
+assert len(train) == len(test) == 4 * 950
+assert {w[0] for w in train}.isdisjoint(w[0] for w in test)
+```
+
+We’ve reserved all of robot 2’s recordings for the final test. For model selection, we still need to carve out a validation set from robot 1’s recordings. We should also compute the mean and standard deviation for sensor normalization using only the portion we actually train on. If we keep changing the policy after checking its performance on robot 2, we’ve effectively started using robot 2 for model selection as well.
+
+## Advanced Reading {#sec-reading}
+
+How much do we gain by creating more training examples with heavily overlapping windows? [A Quantitative Comparison of Overlapping and Non-Overlapping Sliding Windows for Human Activity Recognition Using Inertial Sensors](https://doi.org/10.3390/s19225026) [@Dehghani2019windows] asks this question for human activity recognition. The apparent benefit of overlapping windows largely disappeared when the researchers held out entire participants for evaluation. As you read Experiments 1 and 2, try substituting one robot in our example for each participant.
+
+[Leakage and the reproducibility crisis in machine-learning-based science](https://doi.org/10.1016/j.patter.2023.100804) [@kapoor2022leakage] describes eight types of leakage across several research fields. I’d start with **L3.2**, on dependence between training and test samples. One example involves training and evaluating on different observations from the same patients, then drawing conclusions about new patients. Put that way, the problem seems obvious. How different was our experiment when we picked up the cup twice with the same robot?
+
+For a concrete example of what we might vary in a robotics evaluation, take a look at [LIBERO-Plus](https://openaccess.thecvf.com/content/CVPR2026/papers/Fei_LIBERO-Plus_A_Progressive_Robustness_Benchmark_for_Visual-Language-Action_Models_CVPR_2026_paper.pdf) [@fei2025libero]. The authors extend the LIBERO benchmark to evaluate vision-language-action models across seven dimensions, including camera viewpoint, initial robot pose, and lighting. The question here is one of **robustness**. A drop in grasp success under new lighting, on its own, tells us little about whether the original evaluation suffered from leakage.
+
+## Takeaways
+
+Let’s go back to the first question. “Did you use the validation data for training?” I can still say, “We never put B in the training set.” But ask me, “Was that the first time the model saw this robot pick up the cup?” and my answer changes.
+
+Here’s an experiment I’d like to try. Pick one demonstration for evaluation and train two versions of the policy, one with another episode from that session and one without it. Simply dropping the episode would leave us with less training data. What if we replaced it with a demonstration of the same task from another session? We could keep the amount of training data and the mix of tasks as similar as possible, then repeat the experiment with different sessions held out. That might give us a better idea of which demonstrations actually helped.
+
+Now suppose our policy predicts the next command quite accurately, even on a robot it has never seen. What if the arm has already moved between the instant the camera captures the cup and the instant the command reaches the gripper? Would we still want to send the same command?
