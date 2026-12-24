@@ -787,6 +787,16 @@ body.quarto-dark .hero-btn-primary {
   }
 }
 
+@media (max-width: 600px) {
+  .home-container .activity-card.activity-thumb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-container .activity-card.activity-thumb .activity-image {
+    aspect-ratio: 16 / 9;
+  }
+}
+
 /* ==========================================================================
    About Page: Trestles & Timeline Polish
    ========================================================================== */

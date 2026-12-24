@@ -24,7 +24,7 @@ ul.task-list li input[type="checkbox"] {
 }
 </style>
 <script src="site_libs/quarto-nav/quarto-nav.js"></script><script src="site_libs/quarto-nav/headroom.min.js"></script><script src="site_libs/clipboard/clipboard.min.js"></script><script src="site_libs/quarto-search/autocomplete.umd.js"></script><script src="site_libs/quarto-search/fuse.min.js"></script><script src="site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="./">
-<script src="site_libs/quarto-html/quarto.js"></script><script src="site_libs/quarto-html/popper.min.js"></script><script src="site_libs/quarto-html/tippy.umd.min.js"></script><script src="site_libs/quarto-html/anchor.min.js"></script><link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<script src="site_libs/quarto-listing/list.min.js"></script><script src="site_libs/quarto-listing/quarto-listing.js"></script><script src="site_libs/quarto-html/quarto.js"></script><script src="site_libs/quarto-html/popper.min.js"></script><script src="site_libs/quarto-html/tippy.umd.min.js"></script><script src="site_libs/quarto-html/anchor.min.js"></script><link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script><link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
@@ -55,7 +55,35 @@ ul.task-list li input[type="checkbox"] {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+}</script><script>
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-recent-posts .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-image','listing-date','listing-title','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      
+      searchColumns: ["listing-title","listing-author","listing-date","listing-image","listing-description"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-recent-posts'] = new List('listing-recent-posts', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  </script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
 
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -69,7 +97,32 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<link rel="stylesheet" href="assets/css/styles.css">
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="assets/css/styles.css">
 <meta property="og:title" content="Ascent of Applied Wisdom – Chan’s Research Note">
 <meta property="og:description" content="A practitioner-scholar’s research note exploring the fusion of AI theory and real-world engineering through Reinforcement Learning and On-Device AI.">
 <meta property="og:image" content="https://kcsgoodboy.github.io/contents/images/persona.png">
@@ -284,6 +337,142 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
     </a>
   </div>
 </div>
+<div class="home-container">
+<div class="section-header">
+<h2 class="anchored">
+Latest Research Notes
+</h2>
+<p><a class="section-more" href="blog.html">View all notes →</a></p>
+</div>
+<div id="listing-recent-posts" class="quarto-listing quarto-listing-container-grid">
+<div class="list grid quarto-listing-cols-3">
+
+<div class="g-col-1" data-index="0" data-categories="RnJvbSUyMFRva2VucyUyMHRvJTIwVG9ycXVlJTJDSW1pdGF0aW9uJTIwTGVhcm5pbmclMkNSb2JvdGljcw==" data-listing-date-sort="1797951600000" data-listing-file-modified-sort="1798075645923" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2122">
+<a href="./posts/2026-12-23_Distribution_shift/post.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+
+<p class="card-img-top">
+<img loading="lazy" src="./posts/2026-12-23_Distribution_shift/images/Distribution_Shift_overview.png" class="thumbnail-image card-img" style="height: 150px;"></p>
+
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?</h5>
+
+<div class="listing-categories">
+  
+<div class="listing-category" onclick="window.quartoListingCategory('RnJvbSUyMFRva2VucyUyMHRvJTIwVG9ycXVl'); return false;">From Tokens to Torque</div>
+  
+<div class="listing-category" onclick="window.quartoListingCategory('SW1pdGF0aW9uJTIwTGVhcm5pbmc='); return false;">Imitation Learning</div>
+  
+<div class="listing-category" onclick="window.quartoListingCategory('Um9ib3RpY3M='); return false;">Robotics</div>
+  
+</div>
+
+<div class="card-text listing-description delink">Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?</div>
+
+<div class="card-attribution card-text-small end">
+
+<div class="listing-date">Dec 23, 2026</div>
+</div>
+
+</div>
+
+</div></a>
+</div>
+
+<div class="g-col-1" data-index="1" data-categories="TGVjdHVyZSUyQ0NTMjI0Ug==" data-listing-date-sort="1774796400000" data-listing-file-modified-sort="1798075645921" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="14" data-listing-word-count-sort="2672">
+<a href="./posts/2026-03-24-Model_Based_RL/post.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+
+<p class="card-img-top">
+<img loading="lazy" src="./posts/2026-03-24-Model_Based_RL/images/Model_Based_RL_overview.en.png" class="thumbnail-image card-img" style="height: 150px;"></p>
+
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">Model-Based RL</h5>
+
+<div class="listing-categories">
+  
+<div class="listing-category" onclick="window.quartoListingCategory('TGVjdHVyZQ=='); return false;">Lecture</div>
+  
+<div class="listing-category" onclick="window.quartoListingCategory('Q1MyMjRS'); return false;">CS224R</div>
+  
+</div>
+
+<div class="card-text listing-description delink">Summary of lecture CS224R (2025) Lecture 11. Model-Based RL</div>
+
+<div class="card-attribution card-text-small end">
+
+<div class="listing-date">Mar 30, 2026</div>
+</div>
+
+</div>
+
+</div></a>
+</div>
+
+<div class="g-col-1" data-index="2" data-categories="TGVjdHVyZSUyQ0NTMjI0Ug==" data-listing-date-sort="1773932400000" data-listing-file-modified-sort="1798075645909" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="19" data-listing-word-count-sort="3701">
+<a href="./posts/2026-03-19-RL_for_LLMs_Preference_Optimization/post.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+
+<p class="card-img-top">
+<img loading="lazy" src="./posts/2026-03-19-RL_for_LLMs_Preference_Optimization/images/Preference_Optimization_overview.en.png" class="thumbnail-image card-img" style="height: 150px;"></p>
+
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">RL for LLMs - Preference Optimization</h5>
+
+<div class="listing-categories">
+  
+<div class="listing-category" onclick="window.quartoListingCategory('TGVjdHVyZQ=='); return false;">Lecture</div>
+  
+<div class="listing-category" onclick="window.quartoListingCategory('Q1MyMjRS'); return false;">CS224R</div>
+  
+</div>
+
+<div class="card-text listing-description delink">Summary of lecture CS224R (2025) Lecture 9. RL for LLMs:Preference Optimization</div>
+
+<div class="card-attribution card-text-small end">
+
+<div class="listing-date">Mar 20, 2026</div>
+</div>
+
+</div>
+
+</div></a>
+</div>
+
+</div>
+<div class="listing-no-matching d-none">
+No matching items
+</div>
+</div>
+<div class="section-header">
+<h2 class="anchored">
+Recent Activities
+</h2>
+<p><a class="section-more" href="activities.html">View all activities →</a></p>
+</div>
+<div class="activity-card activity-highlight activity-thumb">
+<a class="activity-thumb-link" href="projects/phail-two-policies/"><img class="activity-image" src="contents/images/activities/phail-two-policies.webp" alt="Franka arm rehearsal episodes" loading="lazy"></a>
+<div class="activity-body">
+<p><strong>(2026. 12)</strong> As team Chans, I took part in the <strong>Nebius × Positronic Physical AI Competition</strong> and finished 4th of 69 teams on the simulation leaderboard (0.650). One Docker image serves two open robot policies, MolmoBot and pi0.5, and picks one for each episode. I trained no new model. The score came from how the two policies are served and from a weight mix of two public pi0.5 checkpoints (75% PolaRiS, 25% the original). The code and a write-up that also covers the failed attempts and the cloud cost are open source under Apache-2.0.</p>
+<p><a href="https://competition.phail.ai/#leaderboard" class="icon-link" target="_blank" rel="noopener"><i class="fas fa-trophy"></i> Leaderboard</a> <a href="projects/phail-two-policies/" class="icon-link" target="_self" rel="noopener"><i class="fas fa-folder-open"></i> Project</a> <a href="https://github.com/goodboychan/phail-two-policies" class="icon-link" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a> <a href="https://youtu.be/eXL1K3-mbcQ" class="icon-link" target="_blank" rel="noopener"><i class="fab fa-youtube"></i> Video</a></p>
+</div>
+</div>
+<div class="activity-card activity-highlight activity-thumb">
+<a class="activity-thumb-link" href="projects/neurips-2026-rl-reproductions/"><img class="activity-image" src="contents/images/activities/neurips-2026-rl-reproductions.webp" alt="NeurIPS 2026 Repro Hackathon certificate" loading="lazy"></a>
+<div class="activity-body">
+<p><strong>(2026. 12)</strong> I participated in NeurIPS 2026 ML Intern Reproduction Hackathon as a solo entry, and submitted <strong>Five NeurIPS 2026 Reinforcement-Learning Claims, Re-run by AI Agents</strong>, re-running one central claim from each of five RL papers using AI coding agents (ML Intern and Claude Code) and computation resources (Modal GPU and Mirendil’s Lor Cloud) with results of 3 verified, 1 falsified, and 1 inconclusive.</p>
+<p><a href="projects/neurips-2026-rl-reproductions/" class="icon-link" target="_self" rel="noopener"><i class="fas fa-folder-open"></i> Project</a> <a href="https://huggingface.co/collections/Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026" class="icon-link" target="_blank" rel="noopener"><i class="hf-icon"></i> HuggingFace Hub</a> <a href="https://github.com/goodboychan/hf-neurips-repro" class="icon-link" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a> <a href="contents/files/certificate_NR26-4UWA-PZX9.png" class="icon-link" target="_blank" rel="noopener"><i class="fas fa-award"></i> Certificate</a></p>
+</div>
+</div>
+<div class="activity-card activity-highlight activity-thumb">
+<a class="activity-thumb-link" href="projects/paired-task-audits-on-device/"><img class="activity-image" src="contents/images/activities/paired-task-audits-on-device.webp" alt="Hailo-8 artifact replay" loading="lazy"></a>
+<div class="activity-body">
+<p><strong>(2026. 12)</strong> I presented a poster entitled <strong>“Same Policy, Different Artifacts: Paired Task Audits for On-Device Neural Control”</strong> at the <strong>NeurIPS 2026 Workshop on On-Device Intelligence: Foundation Models under Real-World Constraints (ODI)</strong> in Sydney, Australia.</p>
+<p><a href="projects/paired-task-audits-on-device/" class="icon-link" target="_self" rel="noopener"><i class="fas fa-folder-open"></i> Project</a> <a href="https://openreview.net/forum?id=gvQyNdXzRc" class="icon-link" target="_blank" rel="noopener"><i class="fas fa-file-alt"></i> OpenReview</a> <a href="projects/paired-task-audits-on-device/assets/odi2026_poster.pdf" class="icon-link" target="_blank" rel="noopener"><i class="fas fa-image"></i> Poster</a> <a href="https://github.com/goodboychan/odi-paired-task-audits" class="icon-link" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a> <a href="https://huggingface.co/chans/odi-paired-task-audits" class="icon-link" target="_blank" rel="noopener"><i class="hf-icon"></i> HuggingFace Hub</a></p>
+</div>
+</div>
+</div>
+
 
 
 
