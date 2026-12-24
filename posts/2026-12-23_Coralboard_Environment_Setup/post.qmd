@@ -1,0 +1,437 @@
+---
+title: "Coralboard Hands-on Lab — Environment Setup, from a Blank microSD Card to the First PASS"
+description: "Flash an image for the Coralboard SL, connect over adb and USB networking, and check that the example repository's test runs properly on the NPU."
+date: '2026-12-23'
+image: ./images/coralboard_box.jpg
+lang: en
+categories:
+  - Hands-on Lab
+  - EdgeAI
+  - Coralboard
+---
+
+### Resources
+
+- [Getting started guide for the Coralboard SL](https://developer.synaptics.com/docs/developer-kits/coralboard/sl/get-started)
+- [User guide](https://developer.synaptics.com/docs/developer-kits/coralboard/sl/user-guide)
+- [Astra SDK v2.7.0 release](https://github.com/synaptics-astra/sdk/releases/tag/scarthgap_6.12_v2.7.0)
+- [sl2610-examples repository](https://github.com/synaptics-astra-demos/sl2610-examples)
+- [Coralboard SL: Getting Started](https://github.com/amahpour/coralboard-sl-getting-started), another user's setup notes from a Linux host
+
+## When is the setup actually done?
+
+When you get a new single-board computer, you usually flash the vendor's image, connect through some interface, and install the vendor's packages. If the board has a feature of its own, you then run an example to check that it works. This process is generally called bring-up. But how much do we have to check before we can say the board works? Is logging in enough? Or (if the board comes with Python) does `pip install` have to finish without errors?
+
+In this post, I set two criteria for bring-up. First, the test in the example repository has to print **PASS on the board's NPU**. Second, the version information has to end up in **a single file**, so that I can build the same environment again.
+
+The board I'll use is the [Synaptics Coralboard SL](https://developer.synaptics.com/docs/developer-kits/coralboard/sl/datasheet). Three Coralboards have been announced so far. One is the Coralboard Google I/O Edition, unveiled at Google I/O this May. The one used here is the SL, which went on general sale in October. There is also the Coralboard SR, which I'll come back to later. It's an MCU-based board rather than a Linux one, but it isn't out yet, so I'm going with the SL.
+
+Products with the Edge TPU were already sold under the Coral brand, but Coral has now been rebranded with the slogan "A full stack platform for Edge AI". (The older Coral TPU material has been put on hold, though, so I have no idea what to do with the Dev Board and AI Accelerator I have at home...) The board's [Astra SL2619](https://www.synaptics.com/products/embedded-processors/sl2610-product-line) processor from Synaptics includes a 1 TOPS Torq engine, and it's said to be the first chip to implement Google's Coral NPU.
+
+Here is the plan for this post.
+
+1. Flash the image to a microSD card.
+2. Boot the board and connect with `adb`.
+3. Check the image version and the storage.
+4. (Optional) Share the host's internet connection over the USB cable.
+5. Install the examples and pass the NPU test.
+6. Save the board's environment to a file.
+
+::: {#fig-board layout-ncol=2}
+![The Coralboard and Sense Add-on boxes](./images/coralboard_box.jpg)
+
+![The back of the board](./images/coralboard_back.jpg)
+
+The board used in this lab. The right edge of the back reads `Coralboard SL rev. F`.
+:::
+
+## What you need
+
+- A Coralboard SL
+- A microSD card: 16 GB or larger, speed class C10, U1, or V10 or better, application performance class A1 or better. I didn't pick mine for any particular reason. It's a Samsung EVO Plus 128 GB.
+- A USB-C cable that carries data
+- A host PC and a microSD card reader. I used Windows with WSL2.
+- (Optional) A 3.3 V USB-TTL adapter and the [Grinn Sense Add-on](https://www.digikey.kr/en/products/detail/grinn/GAH0-SCBSL261X-C/30304675), for the serial console in case `adb` doesn't work
+
+::: {.callout-note title="If you have the Google I/O Edition"}
+
+First check whether the back of your board says `Coralboard SL`. The boards handed out at Google I/O boot from built-in eMMC, not from microSD. They're also only supported up to SDK v2.5.0, so don't use the image in this post. Follow the [I/O Edition guide](https://developer.synaptics.com/docs/developer-kits/coralboard/io-edition/get-started) instead.
+
+:::
+
+## Step 1. Flash the image to a microSD card
+
+At the time of writing (December 23, 2026), the latest image is v2.7.0. In the sl2619 section of the [release page](https://github.com/synaptics-astra/sdk/releases/tag/scarthgap_6.12_v2.7.0), find **SD card image for sl2619_coralboard_oobe_scarthgap**. The file you get here is a script that downloads the image. Because of GitHub's file size limit, the image is uploaded in two parts. The script downloads both, joins them, and checks the MD5. The download is about 2.2 GB.
+
+```bash
+# Host (Linux, WSL). On Windows you can run the .bat file with the same name
+bash get_sl2619_coralboard_oobe_scarthgap_6.12_v2.7.0_image.sh
+```
+
+It's done when you see the message below. If the MD5 doesn't match, run the same script again to resume the download.
+
+```text
+SUCCESS: MD5 matched!
+```
+
+::: {.callout-warning title="Watch out for similar image names"}
+
+`sl2619_scarthgap` and `sl2619_oobe_scarthgap` on the same page are for the Astra Machina development kit. If you unzip the file and find an `eMMCimg` folder, it isn't an SD card image. Check that the file name contains both **coralboard** and **wic**.
+
+:::
+
+Now open [balenaEtcher](https://etcher.balena.io/), choose the zip file with **Flash from file**, pick the microSD card under **Select target**, and click **Flash!** balenaEtcher can flash compressed images, so there's no need to unzip the file. It goes without saying, but this erases everything on the card, so double-check the name and size of the target drive.
+
+## Step 2. Boot the board and connect with adb
+
+**With the board unpowered**, insert the card into the microSD slot (②) and connect the USB-C port (①) at the lower right to the host. USB-C is the only port that connects to the host, so this one cable has to carry power, `adb`, and networking. Peripherals go into the USB-A port (③). It supplies only about 0.6 A, so if you need several devices, use a USB hub with its own power supply. (The Grinn Sense Add-on mentioned above talks to the board through its pins, so it has nothing to do with USB.) The board starts booting as soon as you plug in the cable, and it takes about 50 seconds.
+
+![The front of the Coralboard SL. ① USB-C (power, `adb`, networking) ② microSD slot ③ USB-A ④ 20-pin header ⑤ M.2 slot (for a Wi-Fi module) ⑥ RESET button. Serial numbers are covered.](./images/coralboard_front.jpg){#fig-front width=85%}
+
+The LEDs tell you whether the board is booting.
+
+| LED | Normal behavior |
+|:---|:---|
+| Green | Stays on while the board has power |
+| Red | Two short blinks, then a pause, repeatedly |
+| Blue | Blinks irregularly on memory access |
+
+: LED states after boot. {#tbl-led}
+
+I haven't run into this myself, but judging from what the LEDs mean, if only the green one is on and the red one never blinks, the board probably couldn't read the card. In that case, unplug the power and reinsert the card, or start again from Step 1.
+
+Once the red LED starts blinking, look for the board from the host. Unlike the earlier Coral Dev Board, you connect and run commands through `adb`. Download [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and unzip it, and you'll find `adb` inside. (The earlier Coral Dev Board used MDT, the Mendel Development Tool. I've been toying with the idea of modifying it to work here.)
+
+```bash
+# Host (WSL). Change the path to where you unzipped the tools
+alias adb=/mnt/c/Users/<user>/Downloads/platform-tools/adb.exe
+
+adb devices -l
+adb shell
+```
+
+```text
+List of devices attached
+sl2619-coralboard      device transport_id:1
+```
+
+If the state is `device` and `adb shell` gives you a prompt, you're in. The shell runs as root. If the state is `offline`, run `adb kill-server` and check again. If nothing shows up at all, the first thing to suspect is a charge-only cable.
+
+One thing to keep in mind is that unplugging the USB-C cable also cuts the board's power. Data being written to the microSD card could get corrupted, so shut the board down before you unplug it. Once the red LED stops blinking, it's safe to pull the cable.
+
+```bash
+# Host (WSL). Before unplugging the cable
+adb shell poweroff
+```
+
+::: {.callout-note collapse="true" title="If adb never works: the serial console"}
+
+Connect a 3.3 V USB-TTL adapter to the board's 20-pin header (④). Pin 4 is GND, pin 6 is the board's TX, and pin 8 is RX. The signal names are printed on the back of the board.
+
+![The 20-pin header from the back. It's mirrored when you look at it from the front.](./images/header_labels.jpg){width=70%}
+
+There are two TX/RX pairs. The console is the pair right next to GND. If the Sense Add-on covers the header, use the add-on's 3-pin UART header (J4) instead, where pin 1 is TX, pin 2 is RX, and pin 3 is GND. Cross TX and RX between the two sides, and keep powering the board through USB-C.
+
+```bash
+# Host (Linux)
+screen /dev/ttyUSB0 115200
+```
+
+The account is `root` with no password. Early versions of the add-on had a USB-C serial port, but it was [removed](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/9086/6515_GAH0.SCBSL261X.C.pdf) starting with PCB revision B0. The part number is the same, so you have to look at the board itself to tell them apart.
+
+:::
+
+::: {.callout-note collapse="true" title="If the boot log shows Wi-Fi and camera errors"}
+
+After the first boot, you may be surprised to find messages like these in `dmesg`.
+
+```text
+mmc1: Failed to initialize a non-removable card
+_dhd_module_init: Failed to load driver max retry reached**
+ov5647 3-0036: probe with driver ov5647 failed with error -121
+```
+
+The first two lines mean that no Wi-Fi module was found in the M.2 slot, and the last one means that no OV5647 camera was found. The drivers are already in the image, so the board looks for these parts once even when they aren't there. If you haven't attached a module or a camera, you can ignore the messages. (The OV5647 is the camera that comes with the Grinn Sense Add-on. Attach the add-on and connect the camera cable to the board, and the last error should go away.)
+
+:::
+
+## Step 3. Check the version and the storage
+
+```bash
+# Board
+cat /etc/astra_version
+python3 --version
+df -h /home/root
+```
+
+`astra_version` should be `scarthgap_6.12_v2.7.0`, the image we just flashed. It's also the version that the [examples README](https://github.com/synaptics-astra-demos/sl2610-examples/blob/main/README.md) lists as tested on the Coralboard SL. If you're using a card you flashed a while ago, this is where you'll notice the difference.
+
+`/home/root` is on a different partition from the root (`/`). According to the SDK source, a service extends the `/home` partition to the end of the card on the first boot. `Size` should therefore be close to the card's capacity minus the system partitions. On my board, with a 128 GB card, it had grown to 102.3 GB without any action from me. If you put in a 32 GB card and see only a few GB, the resize failed, so run it yourself.
+
+```bash
+# Board. Only if /home didn't grow to fill the card
+resize-helper
+df -h /home/root
+```
+
+From here on, keep every download under `/home/root`. The test we'll run later doesn't even start if there's less than 1.5 GB free here.
+
+## Step 4. (Optional) Share the host's internet connection
+
+Everything so far worked without internet access. To download the examples, packages, and models, though, the board has to be online. The Coralboard SL has no built-in Wi-Fi module and no wired LAN port. The similarly named [Coralboard SR](https://developer.synaptics.com/docs/developer-kits/coralboard/sr/datasheet) has a Wi-Fi chip and an antenna on the board, so this is one place where the two differ.
+
+A USB hub with Ethernet might be another story, but without any extra parts, the SL's only path to the outside world is the USB-C cable connected to the host. `adb` works as soon as you plug in the cable, but the internet doesn't. The host PC has to receive the board's requests and pass them on. That's why we need **the host's internet sharing**.
+
+```text
+Coralboard SL (usb0) ── USB-C ── Host PC (internet sharing) ── Internet
+```
+
+### Turn on sharing on the host
+
+On Windows, open **Network Connections** (`ncpa.cpl`) and go to **Properties → Sharing** for the adapter you use for internet access. Turn on **Allow other network users to connect through this computer's Internet connection**, and for the home networking connection choose **UsbNcm Host Device**, the adapter for the board. When you're done, the address of the board-side adapter changes to a private one like `192.168.x.x`.
+
+On macOS, follow the [user guide](https://developer.synaptics.com/docs/developer-kits/coralboard/sl/user-guide#connect-to-a-network-over-usb). On Linux with NetworkManager, set the connection method of the board-side interface to [`shared`](https://networkmanager.dev/docs/api/latest/nm-settings-nmcli.html).
+
+::: {.callout-note collapse="true" title="If you can't use the host's sharing"}
+
+On a PC managed by your company, a security policy may block internet sharing. In that case, here are some options.
+
+- **M.2 Wi-Fi module**: The official guide shows how to install a module such as the AMPAK AP12611_M2 in the SL's M.2 slot (⑤ in @fig-front). (Not every M.2 module will work, though. Only SDIO and UART are wired to this slot, so the common PCIe Wi-Fi modules most likely won't.) See the [user guide](https://developer.synaptics.com/docs/developer-kits/coralboard/sl/user-guide#attach-wifibluetooth-module-optional) for the setup.
+- **USB Ethernet adapter**: The v2.7.0 kernel configuration enables the RTL8152 and AX8817X driver families. As mentioned above, a USB hub with Ethernet should work in the USB-A port, but I haven't tried it. I did plug in a USB Wi-Fi dongle, but it wasn't recognized, and the image has no USB Wi-Fi drivers, so that probably won't work.
+- **Offline installation**: Download the files on the host and copy them over with `adb`. Step 5 covers this.
+
+:::
+
+### If you have an address but no internet
+
+When I first connected, the board couldn't reach the internet, even though `usb0` had a perfectly good address.
+
+```bash
+# Board
+ip addr show usb0
+ip route
+```
+
+```text
+inet 192.168.137.2/24 brd 192.168.137.255 scope global usb0
+192.168.137.0/24 dev usb0 scope link  src 192.168.137.2
+```
+
+No line in the route list starts with `default`. The board doesn't know where to send requests that leave the local network. How did it end up like this?
+
+The answer is in the `ncm-gadget-dhcp` script in the [SDK source](https://github.com/synaptics-astra/meta-synaptics/tree/scarthgap_6.12_v2.7.0). At boot, the board asks for an address on `usb0` over DHCP, and if nobody answers, it uses the static address `192.168.137.2`. **That static address doesn't come with a default route.** In my setup, the board waited about 32 seconds for an automatic address on every boot, failed, and fell back to this.
+
+Turn on sharing in Windows, add the default route by hand, and the problem is solved.
+
+```bash
+# Board
+ip route add default via 192.168.137.1 dev usb0
+```
+
+After that, `ping` came back with no packet loss, and web requests returned 200.
+
+```text
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 4.032/4.273/4.609/0.244 ms
+```
+
+A route added this way disappears when the board reboots, though.
+
+### Make it survive a reboot
+
+Typing that command after every boot is a hassle. Fortunately, the board already has a configuration file for USB networking, `/etc/ncm-gadget-setup.machine`. All the available settings are there as comments, and we only need to enable two of them.
+
+```bash
+# Board
+sed -i -e 's/^# *IP_MODE=.*/IP_MODE=static/' \
+       -e 's/^# *STATIC_GATEWAY=.*/STATIC_GATEWAY=192.168.137.1/' \
+       /etc/ncm-gadget-setup.machine
+grep -vE '^(#|$)' /etc/ncm-gadget-setup.machine
+```
+
+```text
+IP_MODE=static
+STATIC_GATEWAY=192.168.137.1
+```
+
+- `STATIC_GATEWAY` registers the PC as the default route at boot. It replaces the `ip route add` we typed by hand.
+- `IP_MODE=static` skips the search for an automatic address and uses `192.168.137.2` from the start. The address for SSH stays the same, and there's no more 32-second wait at boot.
+
+Reboot the board and check `ip route` again. You should see a line that starts with `default via 192.168.137.1`. On my board, the address came up correctly after the reboot.
+
+::: {.callout-note title="Only for Windows internet sharing"}
+
+`192.168.137.1` is the address that Windows Internet Connection Sharing assigns to the PC. Linux and macOS use different address ranges for sharing, so don't copy these settings as they are.
+
+The user guide also says that Windows sharing **stops working after the PC restarts**. If the board's settings are right and you still have no internet, turn sharing off and on again.
+
+:::
+
+To connect over SSH from WSL, use the Windows program, just as with `adb`. WSL's own `ssh` couldn't reach the board and timed out, but `ssh.exe` worked.
+
+```bash
+# Host (WSL)
+ssh.exe root@192.168.137.2
+```
+
+### Check the clock, too
+
+I couldn't find an RTC in the Coralboard SL's datasheet or in the kernel's device tree. So on a fresh board that hasn't been online yet, the clock says January 8, 2025. (That's the day [systemd v255.17](https://github.com/systemd/systemd/releases/tag/v255.17) was released. With no other time to refer to, systemd seems to fall back to its own release date.) In this state, HTTPS certificate checks fail, and `git clone` and `pip` can give you confusing errors. The clock corrects itself once the board is online, so just check it with `date` before moving on. The time zone is UTC, which is nine hours behind Korea.
+
+::: {.callout-warning title="Before you connect to any other network"}
+
+This is a development image, so `root` has an empty password, and SSH accepts it. `adb` over the network (port 5555) is open, too. That's fine while the board is connected only to your PC over USB, but if you plan to add a Wi-Fi module or a wired adapter, set a password with `passwd` first. A password doesn't protect port 5555, so it's better not to connect the board to a public network.
+
+:::
+
+## Step 5. Install the examples and get a PASS
+
+If you're used to Ubuntu, you'll want to start with `apt update`, but it doesn't work here. The package repository registered in the image has an address that isn't in public DNS (checked on December 23, 2026). Adding a Debian or Ubuntu repository instead could break the system. Install the Python packages you need in a virtual environment, and update the system by flashing a new image.
+
+```bash
+# Board
+cd /home/root
+git clone --recurse-submodules https://github.com/synaptics-astra-demos/sl2610-examples
+cd sl2610-examples
+./setup_demos.sh
+source .venv/bin/activate
+```
+
+`setup_demos.sh` creates a virtual environment and installs the packages that the examples share. It's finished when you see `Setup complete.` On my board it took about 56 seconds. You can safely run it more than once.
+
+Now it's time to check the first criterion. The repository includes tests that actually run the examples and judge the results. We'll run only the lightest one, image classification.
+
+```bash
+# Board, in the sl2610-examples folder
+python tests/smoke_cli_apps.py --only image_classification
+```
+
+This test downloads a MobileNetV2 model and classifies one photo of a cat on the NPU. To pass, the program has to exit normally and print a name such as `cat` or `tabby`. Including the model download, I had a result in 18.3 seconds.
+
+```text
+1 passed, 0 failed, 0 need setup
+```
+
+That's the first criterion met. Here is how the NPU classified the cat.
+
+```text
+Time: 8.065ms
+
+  1. Persian cat : 0.433594
+  2. Angora, Angora rabbit : 0.171875
+  3. lynx, catamount : 0.046875
+  4. tabby, tabby cat : 0.031250
+  5. Egyptian cat : 0.019531
+```
+
+The log also warns that the output shape is `(1, 1000)` when `(1, 10000)` was expected. This model distinguishes 1,000 classes, and the code only prints the warning and carries on, so you can ignore it. It looks like a typo in the example.
+
+::: {.callout-tip collapse="true" title="If you can't get online at all"}
+
+Clone the repository on the host with the same `git clone` command, then copy the whole folder.
+
+```bash
+# Host
+adb push sl2610-examples /home/root/
+```
+
+On the board, install with `./setup_demos.sh --offline`. The model isn't in the repository, so download `MobileNetv2_int8.vmfb` and `labels.json` from the [v2.3.0 tag](https://huggingface.co/Synaptics/mobilenet_v2-int8-torq/tree/v2.3.0) and put them in `models/Synaptics/mobilenet_v2-int8-torq/`. A compiled model only runs on a runtime from the same release, so don't take the latest file from `main`. Add `--skip-setup` when you run the test.
+
+:::
+
+### Can we trust that PASS?
+
+Once a test passes, it's worth making it fail on purpose. Rename the model file for a moment and run the same test.
+
+```bash
+# Board, in the sl2610-examples folder
+M=models/Synaptics/mobilenet_v2-int8-torq/MobileNetv2_int8.vmfb
+mv $M $M.bak
+python tests/smoke_cli_apps.py --only image_classification --skip-setup
+mv $M.bak $M
+```
+
+This time it should report `SETUP` instead of PASS. On a PC without the model, the output ends like this.
+
+```text
+0 passed, 0 failed, 1 need setup
+```
+
+Now that we've seen the test catch a missing file, we can trust the earlier PASS a little more.
+
+## Step 6. Save the environment to a single file
+
+If I measure latency again in a few weeks and the number is different, the first thing I'll want to know is what the environment looked like back then. Let's write a script that prints everything we've checked so far.
+
+```bash
+# Board, /home/root/env_report.sh
+#!/bin/sh
+# Usage: sh env_report.sh | tee env_report.txt
+REPO=${1:-/home/root/sl2610-examples}
+NPU=/sys/class/devfreq/f7600000.synpu
+
+row() { printf '%-13s %s\n' "$1" "${2:-?}"; }
+
+row date         "$(date '+%Y-%m-%d %H:%M')"
+row sdk          "$(cat /etc/astra_version 2>/dev/null)"
+row kernel       "$(uname -r)"
+row python       "$(python3 --version 2>&1)"
+row home         "$(df -h /home/root | awk 'NR==2 {print $4 " free / " $2}')"
+row examples     "$(git -C "$REPO" log -1 --format='%h %ad' --date=short 2>/dev/null)"
+row torq-runtime "$("$REPO/.venv/bin/pip" show torq-runtime 2>/dev/null | awk '/^Version/ {print $2}')"
+row npu-governor "$(cat $NPU/governor 2>/dev/null)"
+row npu-max-freq "$(cat $NPU/max_freq 2>/dev/null)"
+```
+
+Any value it can't read shows up as `?`. Run it, then copy the result to the host. If you're using `adb.exe` from WSL, move to a folder under `/mnt/c` first.
+
+```bash
+# Board
+sh /home/root/env_report.sh | tee /home/root/env_report.txt
+
+# Host
+adb pull /home/root/env_report.txt .
+```
+
+Here is what my board printed.
+
+```text
+date          2026-12-23 15:52
+sdk           scarthgap_6.12_v2.7.0
+kernel        6.12.113
+python        Python 3.12.9
+home          97.2G free / 102.3G
+examples      c8c7712 2026-12-14
+torq-runtime  2.3.2
+npu-governor  userspace
+npu-max-freq  1000000000
+```
+
+`date` is in UTC, so in Korea it was 0:52 a.m. on the 24th. The last two lines are the NPU's clock settings. The maximum clock is 1 GHz, and `userspace` means that a program sets the clock directly instead of leaving it to the kernel. The example code uses this setting to raise the clock when it starts inference. I included it because we'll need it to compare latencies.
+
+That takes care of the second criterion.
+
+## Log
+
+| Item | Documented | My board |
+|:---|:---|:---|
+| microSD card | 16 GB or larger, A1 or better | Samsung EVO Plus 128 GB |
+| `adb` state | `device` | `device` |
+| `sdk` | `scarthgap_6.12_v2.7.0` | v2.7.0 |
+| `kernel` | 6.12.113 | 6.12.113 |
+| `python` | 3.12.9 | 3.12.9 |
+| `home` | Close to the card's capacity | 97.2 GB free of 102.3 GB |
+| Default route | `default via … dev usb0` | Missing at first → registered in the config file |
+| Clock (before → after going online) | Syncs automatically | 2025-01-08 → synced |
+| `examples` | `c8c7712` (2026-12-14) | `c8c7712` |
+| `torq-runtime` | 2.3.2 | 2.3.2 |
+| `setup_demos.sh` | – | About 56 seconds |
+| Image classification test | PASS | PASS (18.3 seconds including the model download) |
+
+: Documented values and the actual setup results. {#tbl-log}
+
+## Takeaways
+
+The part where I got stuck was the network. The board had an address, so it was easy to assume that it was connected, but what was missing was a single line for the default route. The documentation doesn't mention it, but the scripts on the board showed both why the route was missing and which setting would fill it in. When you're stuck, it's worth opening up what the board runs at boot and reading it yourself.
+
+A PASS only tells us so much, though. The NPU classified a photo of a cat as a cat. We haven't checked whether we can trust the 8.065 ms, or whether the input went in as intended. In the next post, I'll run the same example directly and go through these numbers one by one.

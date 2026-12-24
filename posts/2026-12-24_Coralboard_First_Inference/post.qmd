@@ -1,0 +1,252 @@
+---
+title: "Coralboard Hands-on Lab — First Inference on the NPU and Reading int8 Scores"
+description: "Run MobileNetV2 on the Coralboard's NPU, then turn the printed scores back into int8 and see what they say."
+date: '2026-12-24'
+image: ./images/goldfish_minus127.png
+lang: en
+categories:
+  - Hands-on Lab
+  - EdgeAI
+  - Quantization
+  - Coralboard
+---
+
+### Resources
+
+- [Environment setup post](https://kcsgoodboy.github.io/posts/2026-12-23_Coralboard_Environment_Setup/post.html)
+- [sl2610-examples repository](https://github.com/synaptics-astra-demos/sl2610-examples)
+- [MobileNetV2 int8 model card](https://huggingface.co/Synaptics/mobilenet_v2-int8-torq)
+- [Issue #16, where I reported the preprocessing problem](https://github.com/synaptics-astra-demos/sl2610-examples/issues/16)
+
+## 7.248 ms and 8.065 ms
+
+When I finished setting up the Coralboard SL in the [previous post](https://kcsgoodboy.github.io/posts/2026-12-23_Coralboard_Environment_Setup/post.html), the test printed an inference time of **8.065 ms**. But the example's README shows **7.248 ms** as the output for the same model. A gap of 0.8 ms doesn't look like much at first glance, but it means my board was about 11% slower.
+
+So is something wrong with my board? Or does the time just vary this much from run to run? With only two numbers, each measured once, there's no way to tell. So this time I'll run the same example myself and read the numbers in its output one by one.
+
+Here is the plan for this post.
+
+1. Run MobileNetV2 on the NPU ten times, and find out where the README's number came from.
+2. Turn the printed scores back into int8 values and read them.
+3. Change a single number in the preprocessing code and compare the results.
+
+The environment is recorded in the `env_report.txt` from the last post: Astra SDK v2.7.0, example commit `c8c7712` (2026-12-14), and `torq-runtime` 2.3.2.
+
+## Step 1. Run the first inference on the NPU
+
+```bash
+# Board
+cd /home/root/sl2610-examples
+source .venv/bin/activate
+
+cd image_classification
+python setup_demo.py
+python3 run_cli.py --image ../samples/goldfish.jpg
+```
+
+`setup_demo.py` downloads the model, so it finishes quickly if the test in the last post already fetched it. `run_cli.py` runs one inference on the NPU. The README's command uses `cat.jpg`, but the top class in the output printed next to it is a goldfish. That's why I passed `goldfish.jpg` here.
+
+Find `Time:` and the top score in the output, and compare them with the README's `7.248ms` and `0.593750`. A single run isn't enough to judge the time, so let's repeat it ten times.
+
+```bash
+for i in $(seq 10); do
+  python3 run_cli.py --image ../samples/goldfish.jpg | grep '^Time'
+done
+```
+
+| | Median | Min | Max | Std. dev. |
+|:---|---:|---:|---:|---:|
+| `Time:`, 10 runs (ms) | 8.022 | 7.974 | 8.092 | 0.05 |
+
+: Time for ten inferences on `goldfish.jpg`. The board was at about 48 °C right after the measurement. {#tbl-latency}
+
+All ten results fall within 0.12 ms of each other. Even the fastest one is 7.974 ms, so they don't overlap with the README's 7.248 ms. Run-to-run variation can't explain a gap like this.
+
+There are three things I confirmed in the code that are worth remembering when you read this number.
+
+- `Time:` covers a single call to the runtime's `infer()`. It leaves out the image preprocessing, the copy of the input to device memory, and the time to bring the result back to the host. Running it ten times actually took 56.8 seconds, or about 5.7 seconds per run. The NPU worked for only 0.008 seconds of that. Most of the rest went to loading Python and the model and saving the result image.
+- Each repetition starts a new process, so all ten are **the first inference right after loading the model**. The latency after warm-up may be different.
+- `run_cli.py` raises the NPU clock to its maximum when it starts and lowers it to the minimum when it ends. If you measure time with your own script, set the clock first.
+
+As an aside, I touched the chip and it wasn't as hot as I expected. The earlier Coral USB Accelerator and the PCIe TPU modules ran pretty hot, to the point that the USB Accelerator's [datasheet](https://coral.ai/static/files/Coral-USB-Accelerator-datasheet.pdf) carries a burn warning. This board is a bit of a letdown as a winter hand warmer. The measuring instrument was a finger equipped with a precision temperature sensor (!), so I left the result out of @tbl-latency.
+
+::: {.callout-tip collapse="true" title="Viewing the result in a browser"}
+
+The board has no separate graphics port such as HDMI or DP. Instead, this example comes with `run_web.py`, which shows the result in a browser. You can check the result without connecting a display to the board, but to see it from the host PC you need some setup such as port forwarding.
+
+```bash
+# Board, in the image_classification folder
+python3 run_web.py --image ../samples/goldfish.jpg
+
+# Host
+adb forward tcp:8080 tcp:8080
+```
+
+Open `http://localhost:8080` in the host's browser and you'll see a page like this.
+
+![The classification result in `run_web.py`.](./images/run_web_goldfish.png)
+
+The score is 0.53, the same as with `run_cli.py`, but the time is 9.4 ms, slower than the value from ten runs (8.022 ms). This one was measured only once, in a process that was also running a web server, so the conditions are different. I didn't look into the exact reason.
+
+:::
+
+### Where did 7.248 ms come from?
+
+To find out whether my board is really slow, I first need to know the conditions behind the 7.248 ms I'm comparing against. But the README gives only the number and says nothing about the conditions. In a case like this, you can dig through the repository's history.
+
+```bash
+# Host. Clone again, because we need the full history
+git clone --filter=blob:none https://github.com/synaptics-astra-demos/sl2610-examples history
+cd history
+git log -S'7.248' --all --format='%h %ad %s' --date=short -- '*README.md'
+```
+
+```text
+1e51d2a 2026-04-17 update img classification model and use torq python runtime
+```
+
+The number was first written down on [April 17, 2026](https://github.com/synaptics-astra-demos/sl2610-examples/commit/1e51d2a684ac99aeaddae5a729a9ea35cf030ef2), and it hasn't changed since. Here is the code from that time next to the current one.
+
+| | The README's 7.248 ms | The 8.022 ms measured here |
+|:---|:---|:---|
+| Board | The README at the time was written for Astra Machina | Coralboard SL |
+| `torq-runtime` | Development build from March 28 | 2.3.2 |
+| Model file | `mbv2.vmfb`, 3,818,045 bytes | `MobileNetv2_int8.vmfb`, 3,789,341 bytes |
+| NPU clock | Not set in the code | Fixed at the 1 GHz maximum |
+| What `Time:` covers | Includes copying the input and the result | The inference call only |
+
+: The example has the same name, but every condition is different. Astra Machina is another Synaptics development kit that uses the same SL2619. {#tbl-origin}
+
+Five things changed at once, so I couldn't tell which of them caused the 11% gap. For the same reason, I don't think these two numbers alone let me say that my board is slow. **They weren't even measuring the same thing.** From here on, I'll use 8.022 ms as my baseline, since I saved the environment file along with it.
+
+What about someone else's board, then? A [public guide](https://github.com/amahpour/coralboard-sl-getting-started/blob/main/walkthroughs/01-zero-to-first-ai.md) to setting up the Coralboard SL includes the output of the same example classifying `cat.jpg`. Its environment is slightly different from mine, with SDK v2.6.1 and `torq-runtime` 2.3.1. The inference time is **8.205 ms**, and the top five scores match mine to the sixth decimal place. Both times were measured only once, so a difference of about 0.1 ms doesn't mean much. It does show that my board isn't the only one that lands in the 8 ms range.
+
+## Step 2. Turn the scores back into int8
+
+In the last post's test, the cat photo got scores like `0.433594`, `0.171875`, and `0.046875`. Don't they all look like multiples of some number?
+
+This model's output is int8, and the example turns an output value $q$ into a score $p$ like this.
+
+$$
+p=\frac{q-(-128)}{256}
+$$
+
+Solve it backward and you get the integers the NPU actually produced.
+
+| Rank | Class | Score $p$ | $256p$ | int8 output $q$ |
+|---:|:---|---:|---:|---:|
+| 1 | Persian cat | 0.433594 | 111 | −17 |
+| 2 | Angora rabbit | 0.171875 | 44 | −84 |
+| 3 | lynx | 0.046875 | 12 | −116 |
+| 4 | tabby | 0.031250 | 8 | −120 |
+| 5 | Egyptian cat | 0.019531 | 5 | −123 |
+
+: The scores for `cat.jpg` turned back into int8. {#tbl-int8}
+
+Every $256p$ comes out as an integer. That's because the smallest score difference this model can express is $1/256\approx0.0039$. Tabby in fourth place and Egyptian cat in fifth are only three integer steps apart. If the order near the bottom changes in a different environment, a difference of a step or two is nothing to be surprised about.
+
+The goldfish can be read the same way. On my board, the top score for `goldfish.jpg` was `0.527344`. That's $135/256$, which is 7 in int8. The README's `0.593750` is $152/256$, or 24, so the two are 17 apart in int8 terms. I compared the repository between April and now, and both the photo and the preprocessing code are exactly the same. The same input gave a different score, so the difference must have come from the model file or the runtime. As we saw above, the model files don't even have the same size. My guess is that the MobileNetV2 itself was changed a little.
+
+## Step 3. Change just one number
+
+Now that we've read the output, let's look at the input too. `run_cli.py` quantizes the input by subtracting **127** from pixels between 0 and 255 and converting the result to int8. But the model card says to subtract **128**. Does a difference of 1 really matter? Let's apply the same calculation to just four pixels.
+
+```python
+import numpy as np
+
+x = np.array([0, 127, 254, 255], dtype=np.uint8)
+print((x.astype(np.float32) - 127).astype(np.int8))
+```
+
+```text
+[-127    0  127 -128]
+```
+
+255 minus 127 is 128, but the largest int8 value is 127. int8 is a signed integer type, so this value became **−128**, not 127. The C standard doesn't define what happens when an out-of-range float is converted to int8, so the result can vary by platform, but I got the same result in an x86 environment and on the Coralboard. By the model card's convention, −128 corresponds to a pixel value of 0. In other words, the brightest value turned into the darkest one. Subtracting 128 keeps the result exactly within $[-128, 127]$, so this doesn't happen.
+
+A difference of 1 may look small, but `goldfish.jpg` happens to have a white background, which made the problem worse. If you resize it to 224×224 the way the example does and count, 52.6% of the channel values are 255. For `cat.jpg` it's only 0.01%. @fig-goldfish shows the int8 inputs drawn as images again, following the model card's convention.
+
+::: {#fig-goldfish layout-ncol=3}
+![Original input (224×224)](./images/goldfish_input.png)
+
+![With 127 subtracted](./images/goldfish_minus127.png)
+
+![With 128 subtracted](./images/goldfish_minus128.png)
+
+The int8 inputs converted back to pixels. The calculation itself was done in an x86 environment. The original is `samples/goldfish.jpg` from `sl2610-examples`.
+:::
+
+Now let's make a copy that changes only 127 to 128, and compare the two.
+
+```bash
+# Board, in the image_classification folder
+sed 's/input_data - 127/input_data - 128/' run_cli.py > run_cli_128.py
+
+for img in goldfish cat; do
+  for script in run_cli.py run_cli_128.py; do
+    echo "== $img / $script"
+    python3 $script --image ../samples/$img.jpg | grep -E '^ +1\.'
+  done
+done
+```
+
+| Image | Wrapped values | Subtracting 127 | Subtracting 128 | int8 change |
+|:---|---:|---:|---:|---:|
+| goldfish | 79,179 (52.6%) | 0.527344 (7) | 0.800781 (77) | +70 |
+| cat | 15 (0.01%) | 0.433594 (−17) | 0.347656 (−39) | −22 |
+
+: Score of the top class. The int8 output is in parentheses, and the top class stayed the same in every case. {#tbl-offset}
+
+The goldfish jumped from 0.53 to 0.80. I changed one number in the code, and the model's confidence moved that much. The cat, however, went down from 0.43 to 0.35. Why the opposite direction?
+
+Changing 127 to 128 actually changes two things at once. The wrapped whites go back to where they belong, and every other pixel gets one step darker. The goldfish probably mixes both effects, while for the cat, with only 15 wrapped values, it's probably almost all the second effect. We'll check whether that's true in a moment.
+
+The cat's score going down doesn't mean that 127 is better. The top-1 score only expresses, as a probability, how confident the model is. It isn't accuracy. To say which one is more accurate, you'd have to run many images with known answers. Still, the model card says to subtract 128, and with 128 white never wraps, so I'd use 128. One caveat is that this instruction is on the model card's `main` branch, and the card for v2.3.0, the version the example downloads, doesn't describe the input format. So I wrote up the steps to reproduce it and my measurements in an [issue](https://github.com/synaptics-astra-demos/sl2610-examples/issues/16) on the example repository, and asked whether 128 is also right for the v2.3.0 model.
+
+### Separating the two effects
+
+Is there a way to see only the effect of the wrapped whites? Keep subtracting 127, but make out-of-range values stop at 127. An input made this way is exactly one step larger than the 128 version for every value except 255.
+
+```bash
+# Board, in the image_classification folder
+sed 's/input_data - 127/np.clip(input_data - 127, -128, 127)/' run_cli.py > run_cli_clip.py
+
+for img in goldfish cat; do
+  echo "== $img / run_cli_clip.py"
+  python3 run_cli_clip.py --image ../samples/$img.jpg | grep -E '^ +1\.'
+done
+```
+
+| Image | 127 (wrapped) | 127 + clip | 128 | Effect of fixing white | Effect of the one-step shift |
+|:---|---:|---:|---:|---:|---:|
+| goldfish | 7 | 74 | 77 | +67 | +3 |
+| cat | −17 | −23 | −39 | −6 | −16 |
+
+: Three kinds of preprocessing compared by int8 output. {#tbl-ablation}
+
+As expected, the answer for the goldfish is clear. Of the 70 steps, 67 came from fixing the wrapped whites, and shifting the other pixels by one step accounted for only 3. Nearly all of the difference between 0.53 and 0.80 came from values that had gone past the int8 range.
+
+The cat was a little different from what I expected. The one-step shift did have the larger effect at 16 steps, but fixing just **15 values out of 150,000** still moved the output by 6 steps. When 255 wraps to −128, that one value moves 255 steps at once. So you can't assume that the effect is small just because the count is small.
+
+## Log
+
+| Item | Documented | My board |
+|:---|:---|:---|
+| SDK, example commit, `torq-runtime` | v2.7.0, `c8c7712`, 2.3.2 | All the same |
+| Maximum NPU clock | – | 1 GHz |
+| `Time:`, 1 run (`cat.jpg`, right after setup) | 8.205 ms (another user's SL) | 8.065 ms |
+| `Time:`, median of 10 runs (min–max) | 7.248 ms (April 2026) | 8.022 ms (7.974–8.092) |
+| Last value in the four-pixel calculation | −128 (x86 environment) | −128 |
+| goldfish top score, 127 → 128 | 0.593750 (April 2026) → – | 0.527344 → 0.800781 |
+| cat top score, 127 → 128 | – | 0.433594 → 0.347656 |
+| 127 + clip top score (goldfish, cat) | – | 0.789062, 0.410156 |
+
+: Documented values and the actual measurements. {#tbl-log}
+
+## Takeaways
+
+Let's go back to the question at the start of this post. From what I've checked so far, nothing was wrong with the board, and it wasn't run-to-run variation either. The number I was comparing against came from a different time and different conditions. It was another reminder of why you should write down the version and the scope of the measurement whenever you copy a benchmark number. (I actually presented something related to this at the [NeurIPS 2026 ODI Workshop](https://kcsgoodboy.github.io/projects/paired-task-audits-on-device/). Even with the same policy compiled to INT8 through the same Hailo-8 toolchain, changing only the data used to set the quantization ranges gave success rates of 96.6% and 21.4%.)
+
+The one-number difference in quantization was hard to spot by eye. Even with the white background flipped to black, the top class was still goldfish. Interestingly, nothing hinted that the value was off, neither in the ten timing runs nor in the last post's test, which got a PASS with the same code. MobileNetV2 itself is a fairly well-proven model, but if you put a quantized version of it on a new board like this one, it's a good idea to check which integers 0 and 255 turn into before you measure the time.
+
+Next, I'll measure the latency after warm-up, and run the same MobileNet on the Coral USB Accelerator to compare.

@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/post.ko.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="description" content="MobileNetV2를 Coralboard의 NPU에서 돌리고, 출력된 점수를 int8로 되돌려 읽어 보는 과정">
+<title>Coralboard Hands-on Lab — NPU를 활용한 첫 추론 및 int8 점수 읽기 – 생각많은 소심남의 연구노트</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Coralboard Hands-on Lab — NPU를 활용한 첫 추론 및 int8 점수 읽기 – 생각많은 소심남의 연구노트">
+<meta property="og:description" content="MobileNetV2를 Coralboard의 NPU에서 돌리고, 출력된 점수를 int8로 되돌려 읽어 보는 과정">
+<meta property="og:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png">
+<meta property="og:site_name" content="생각많은 소심남의 연구노트">
+<meta property="og:image:height" content="452">
+<meta property="og:image:width" content="452">
+<meta name="twitter:title" content="Coralboard Hands-on Lab — NPU를 활용한 첫 추론 및 int8 점수 읽기 – 생각많은 소심남의 연구노트">
+<meta name="twitter:description" content="MobileNetV2를 Coralboard의 NPU에서 돌리고, 출력된 점수를 int8로 되돌려 읽어 보는 과정">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png">
+<meta name="twitter:image-height" content="452">
+<meta name="twitter:image-width" content="452">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">생각많은 소심남의 연구노트</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="검색"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> 한국어</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/post.html" id="language-link-en">English</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">홈</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">소개</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">프로젝트</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">출간물</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">블로그</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">활동</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="다크 모드 전환"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Coralboard Hands-on Lab — NPU를 활용한 첫 추론 및 int8 점수 읽기</h1>
+                  <div>
+        <div class="description">
+          MobileNetV2를 Coralboard의 NPU에서 돌리고, 출력된 점수를 int8로 되돌려 읽어 보는 과정
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">Hands-on Lab</div>
+                <div class="quarto-category">EdgeAI</div>
+                <div class="quarto-category">Quantization</div>
+                <div class="quarto-category">Coralboard</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">저자</div>
+    <div class="quarto-title-meta-heading">소속</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">공개</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">2026년 12월 24일</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C" id="toc-참고-자료" class="nav-link active" data-scroll-target="#참고-자료">참고 자료</a></li>
+  <li><a href="#ms%EC%99%80-8.065-ms" id="toc-ms와-8.065-ms" class="nav-link" data-scroll-target="#ms와-8.065-ms">7.248 ms와 8.065 ms</a></li>
+  <li>
+<a href="#step-1.-npu%EB%A1%9C-%EC%B2%AB-%EC%B6%94%EB%A1%A0-%EB%8F%8C%EB%A6%AC%EA%B8%B0" id="toc-step-1.-npu로-첫-추론-돌리기" class="nav-link" data-scroll-target="#step-1.-npu로-첫-추론-돌리기">Step 1. NPU로 첫 추론 돌리기</a>
+  <ul class="collapse">
+<li><a href="#ms%EB%8A%94-%EC%96%B4%EB%94%94%EC%97%90%EC%84%9C-%EC%99%94%EC%9D%84%EA%B9%8C" id="toc-ms는-어디에서-왔을까" class="nav-link" data-scroll-target="#ms는-어디에서-왔을까">7.248 ms는 어디에서 왔을까?</a></li>
+  </ul>
+</li>
+  <li><a href="#step-2.-%EC%A0%90%EC%88%98%EB%A5%BC-int8%EB%A1%9C-%EB%90%98%EB%8F%8C%EB%A0%A4-%EC%9D%BD%EA%B8%B0" id="toc-step-2.-점수를-int8로-되돌려-읽기" class="nav-link" data-scroll-target="#step-2.-점수를-int8로-되돌려-읽기">Step 2. 점수를 int8로 되돌려 읽기</a></li>
+  <li>
+<a href="#step-3.-%EC%88%AB%EC%9E%90-%ED%95%98%EB%82%98%EB%A7%8C-%EB%B0%94%EA%BF%94-%EB%B3%B4%EA%B8%B0" id="toc-step-3.-숫자-하나만-바꿔-보기" class="nav-link" data-scroll-target="#step-3.-숫자-하나만-바꿔-보기">Step 3. 숫자 하나만 바꿔 보기</a>
+  <ul class="collapse">
+<li><a href="#%EB%91%90-%ED%9A%A8%EA%B3%BC%EB%A5%BC-%EB%96%BC%EC%96%B4-%EB%86%93%EA%B8%B0" id="toc-두-효과를-떼어-놓기" class="nav-link" data-scroll-target="#두-효과를-떼어-놓기">두 효과를 떼어 놓기</a></li>
+  </ul>
+</li>
+  <li><a href="#%EC%8B%A4%ED%96%89-%EA%B8%B0%EB%A1%9D" id="toc-실행-기록" class="nav-link" data-scroll-target="#실행-기록">실행 기록</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="참고-자료" class="level3"><h3 class="anchored" data-anchor-id="참고-자료">참고 자료</h3>
+<ul>
+<li><a href="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Coralboard_Environment_Setup/post.html">환경 셋업 편</a></li>
+<li><a href="https://github.com/synaptics-astra-demos/sl2610-examples">sl2610-examples 저장소</a></li>
+<li><a href="https://huggingface.co/Synaptics/mobilenet_v2-int8-torq">MobileNetV2 int8 모델 카드</a></li>
+<li><a href="https://github.com/synaptics-astra-demos/sl2610-examples/issues/16">전처리 문제를 알린 이슈 #16</a></li>
+</ul></section><section id="ms와-8.065-ms" class="level2"><h2 class="anchored" data-anchor-id="ms와-8.065-ms">7.248 ms와 8.065 ms</h2>
+<p><a href="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Coralboard_Environment_Setup/post.html">이전 포스트</a>에서 Coralboard SL의 셋업을 마쳤을 때, 테스트에 찍힌 추론 시간은 <strong>8.065 ms</strong>였다. 그런데 예제 README에는 같은 모델의 출력으로 <strong>7.248 ms</strong>가 적혀 있다. 0.8 ms, 딱 봤을 때는 그렇게 큰 차이는 아닌 것처럼 보이지만 비율로는 대략 11% 정도 느린 셈이다.</p>
+<p>그러면 보드에 문제가 있는 걸까? 아니면 이 정도는 잴 때마다 달라지는 걸까? 사실 한 번씩 잰 숫자 두 개만으로는 어느 쪽인지 알 수 없다. 그래서 이번에는 같은 예제를 직접 실행하면서 출력에 나온 숫자를 하나씩 읽어 본다.</p>
+<p>이번 포스트의 진행 순서는 다음과 같다.</p>
+<ol type="1">
+<li>NPU에서 MobileNetV2를 열 번 돌리고, README의 숫자가 어디에서 왔는지 찾아보려고 한다.</li>
+<li>이후 출력된 점수를 int8 값으로 되돌려 읽어 본다.</li>
+<li>만약 전처리 코드의 숫자 하나를 바꿨을 때 어떤 결과가 나올지 비교해 본다.</li>
+</ol>
+<p>환경은 지난 글에서 만든 <code>env_report.txt</code>에 남아 있다. Astra SDK v2.7.0, 예제 커밋 <code>c8c7712</code>(2026-12-14), <code>torq-runtime</code> 2.3.2이다.</p>
+</section><section id="step-1.-npu로-첫-추론-돌리기" class="level2"><h2 class="anchored" data-anchor-id="step-1.-npu로-첫-추론-돌리기">Step 1. NPU로 첫 추론 돌리기</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 보드</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /home/root/sl2610-examples</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> image_classification</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> setup_demo.py</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> run_cli.py <span class="at">--image</span> ../samples/goldfish.jpg</span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>setup_demo.py</code>는 모델을 내려받는데, 지난 글의 테스트에서 이미 받았다면 금방 끝난다. <code>run_cli.py</code>가 NPU에서 추론을 한 번 실행한다. README의 명령에는 <code>cat.jpg</code>가 적혀 있지만 함께 실린 출력의 1위는 금붕어다. 그래서 여기서는 <code>goldfish.jpg</code>를 넣었다.</p>
+<p>출력에서 <code>Time:</code>과 1위 점수를 찾아 README의 값인 <code>7.248ms</code>, <code>0.593750</code>과 비교해 보자. 시간은 한 번의 결과로 판단하기 어려우니 열 번 반복해 본다.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="va">$(</span><span class="fu">seq</span> 10<span class="va">)</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> run_cli.py <span class="at">--image</span> ../samples/goldfish.jpg <span class="kw">|</span> <span class="fu">grep</span> <span class="st">'^Time'</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="tbl-latency" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-latency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표 1: <code>goldfish.jpg</code>를 열 번 추론한 시간. 측정 직후 보드의 온도는 약 48 °C였다.
+</figcaption><div aria-describedby="tbl-latency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">중앙값</th>
+<th style="text-align: right;">최소</th>
+<th style="text-align: right;">최대</th>
+<th style="text-align: right;">표준편차</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;">
+<code>Time:</code> 10회 (ms)</td>
+<td style="text-align: right;">8.022</td>
+<td style="text-align: right;">7.974</td>
+<td style="text-align: right;">8.092</td>
+<td style="text-align: right;">0.05</td>
+</tr></tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>열 번의 추론 결과가 0.12 ms 안에 모여 있다. 얻어낸 결과 중 가장 빠른 값도 7.974 ms이기 때문에 README에 서술된 7.248 ms와는 겹치지 않는다. 이 결과라면 잴 때마다 달라지는 정도로는 설명할 수 없는 차이라고 볼 수 있다.</p>
+<p>이 숫자를 해석할 때는 코드에서 확인한 세 가지를 기억해 두면 좋다.</p>
+<ul>
+<li>
+<code>Time:</code>은 런타임의 <code>infer()</code> 호출 한 번만 잰 값이다. 이 시간에는 이미지 전처리, 입력을 장치 메모리로 복사하는 시간, 결과를 호스트로 가져오는 시간은 빠져 있다. 그렇기 때문에 실제로 열 번 실행하는 데는 56.8초, 한 번에 5.7초 정도가 걸린 셈이다. 그중 NPU가 일한 시간은 0.008초뿐이고, 나머지는 대부분 Python과 모델을 불러오고 결과 이미지를 저장하는 데 쓰였다.</li>
+<li>반복할 때마다 프로세스를 새로 띄우므로 열 번 모두 <strong>모델을 올린 직후의 첫 추론</strong>이다. 그렇기 때문에 웜업을 마친 뒤의 지연 시간과는 다를 수 있다.</li>
+<li>
+<code>run_cli.py</code>는 시작할 때 NPU 클럭을 최댓값으로 올리고 끝날 때 최솟값으로 내린다. 만약 직접 만든 스크립트로 시간을 측정해야 한다면 클럭부터 맞춰야 한다.</li>
+</ul>
+<p>여담으로, 칩을 만져 봤는데 생각보다 뜨겁지 않았다. 이전 제품인 Coral USB Accelerator나 PCIe 형태의 TPU 모듈은 꽤 뜨거워지는 장치였고, USB Accelerator는 <a href="https://coral.ai/static/files/Coral-USB-Accelerator-datasheet.pdf">데이터시트</a>에 화상 주의 문구가 있을 정도였다. 겨울에 손난로로 쓰기에는 이번 보드가 조금 아쉽다. 측정 장비가 정밀한 온도 센서를 장착한 손가락(!)이었기 때문에 딱히 <a href="#tbl-latency" class="quarto-xref">표 1</a> 에는 넣지 않았다.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="브라우저로 결과 보기">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+브라우저로 결과 보기
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>보드에는 HDMI나 DP 같은 별도의 그래픽 포트가 달려 있지 않다. 대신 이 예제에는 결과를 브라우저에 띄우는 <code>run_web.py</code>도 있다. 그래서 보드에 화면을 연결하지 않아도 결과를 확인할 수 있지만, 호스트 PC에서 확인하기 위해서는 포트 포워딩 같은 설정이 필요하다.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 보드, image_classification 폴더</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> run_web.py <span class="at">--image</span> ../samples/goldfish.jpg</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 호스트</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> forward tcp:8080 tcp:8080</span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>호스트의 브라우저에서 <code>http://localhost:8080</code>을 열면 다음과 같은 화면이 나온다.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="./images/run_web_goldfish.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="run_web.py로 본 분류 결과."><img src="./images/run_web_goldfish.png" class="img-fluid figure-img" alt="run_web.py로 본 분류 결과."></a></p>
+<figcaption><code>run_web.py</code>로 본 분류 결과.</figcaption></figure>
+</div>
+<p>결과를 확인하면 점수는 <code>run_cli.py</code>와 같은 0.53인데, 시간은 9.4 ms로 열 번 반복한 값(8.022 ms)보다 느리다. 사실 이 측정은 웹 서버와 함께 실행한 프로세스에서 한 번만 잰 값이기 때문에 비교 조건이 다르다. 그래서 정확한 이유는 따로 확인하지 않았다.</p>
+</div>
+</div>
+</div>
+<section id="ms는-어디에서-왔을까" class="level3"><h3 class="anchored" data-anchor-id="ms는-어디에서-왔을까">7.248 ms는 어디에서 왔을까?</h3>
+<p>그러면 진짜 내 보드가 느린 것인지 알아보기 위해서 먼저 비교 대상인 7.248 ms를 어떤 조건에서 쟀는지부터 알아야 한다. 그런데 README에는 숫자만 있고 조건은 적혀 있지 않다. 이럴 때는 저장소의 이력을 뒤져 보면 된다.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 호스트. 전체 이력이 필요하므로 새로 받는다</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--filter</span><span class="op">=</span>blob:none https://github.com/synaptics-astra-demos/sl2610-examples history</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> history</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">-S</span><span class="st">'7.248'</span> <span class="at">--all</span> <span class="at">--format</span><span class="op">=</span><span class="st">'%h %ad %s'</span> <span class="at">--date</span><span class="op">=</span>short <span class="at">--</span> <span class="st">'*README.md'</span></span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre class="text"><code>1e51d2a 2026-04-17 update img classification model and use torq python runtime</code></pre>
+<p>이 숫자는 <a href="https://github.com/synaptics-astra-demos/sl2610-examples/commit/1e51d2a684ac99aeaddae5a729a9ea35cf030ef2">2026년 4월 17일</a>에 처음 적혔고, 그 뒤로 한 번도 바뀌지 않았다. 그때의 코드와 지금을 나란히 놓으면 다음과 같다.</p>
+<div id="tbl-origin" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-origin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표 2: 같은 이름의 예제지만 조건은 모두 다르다. 참고로 Astra Machina는 같은 SL2619를 쓰는 Synaptics의 다른 개발 키트이다.
+</figcaption><div aria-describedby="tbl-origin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">README의 7.248 ms</th>
+<th style="text-align: left;">이번에 잰 8.022 ms</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">보드</td>
+<td style="text-align: left;">당시 README가 안내한 보드는 Astra Machina</td>
+<td style="text-align: left;">Coralboard SL</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>torq-runtime</code></td>
+<td style="text-align: left;">3월 28일 자 개발 버전</td>
+<td style="text-align: left;">2.3.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">모델 파일</td>
+<td style="text-align: left;">
+<code>mbv2.vmfb</code>, 3,818,045바이트</td>
+<td style="text-align: left;">
+<code>MobileNetv2_int8.vmfb</code>, 3,789,341바이트</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NPU 클럭</td>
+<td style="text-align: left;">코드에서 정하지 않음</td>
+<td style="text-align: left;">최대 1 GHz로 고정</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">
+<code>Time:</code>이 재는 범위</td>
+<td style="text-align: left;">입력과 결과를 복사하는 시간까지 포함</td>
+<td style="text-align: left;">추론 호출만</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>다섯 가지가 한꺼번에 바뀌었으니, 이 중 무엇 때문에 11%가 벌어졌는지는 확인할 수 없었다. 마찬가지로 이 두 숫자만 가지고 내 보드가 느리다고 말할 수도 없을 것 같다. <strong>재는 대상부터 서로 달랐기 때문이다.</strong> 그래서 앞으로는 환경 파일과 함께 남긴 8.022 ms를 비교 기준으로 삼으려고 한다.</p>
+<p>그렇다면 다른 사람의 보드에서는 어떨까? Coralboard SL의 셋업 과정을 정리한 <a href="https://github.com/amahpour/coralboard-sl-getting-started/blob/main/walkthroughs/01-zero-to-first-ai.md">공개 가이드</a>에 같은 예제로 <code>cat.jpg</code>를 분류한 출력이 실려 있다. SDK는 v2.6.1, <code>torq-runtime</code>은 2.3.1로 내 환경과 조금 다른데, 추론 시간은 <strong>8.205 ms</strong>이고 상위 다섯 개의 점수는 소수점 여섯째 자리까지 내 결과와 같다. 양쪽 모두 한 번만 잰 값이라 0.1 ms 정도의 차이에는 의미를 두기 어렵지만, 8 ms대가 내 보드에서만 나오는 숫자는 아니라는 것은 알 수 있다.</p>
+</section></section><section id="step-2.-점수를-int8로-되돌려-읽기" class="level2"><h2 class="anchored" data-anchor-id="step-2.-점수를-int8로-되돌려-읽기">Step 2. 점수를 int8로 되돌려 읽기</h2>
+<p>지난 글의 테스트에서 고양이 사진은 <code>0.433594</code>, <code>0.171875</code>, <code>0.046875</code> 같은 점수를 받았다. 모두 어떤 수의 배수처럼 보이지 않는가?</p>
+<p>이 모델의 출력은 int8이고, 예제는 출력값 <span class="math inline">\(q\)</span>를 다음과 같이 점수 <span class="math inline">\(p\)</span>로 바꾼다.</p>
+<p><span class="math display">\[
+p=\frac{q-(-128)}{256}
+\]</span></p>
+<p>이 식을 거꾸로 풀면 NPU가 실제로 내보낸 정수를 알 수 있다.</p>
+<div id="tbl-int8" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-int8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표 3: <code>cat.jpg</code>의 점수를 int8로 되돌린 결과.
+</figcaption><div aria-describedby="tbl-int8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: right;">순위</th>
+<th style="text-align: left;">클래스</th>
+<th style="text-align: right;">점수 <span class="math inline">\(p\)</span>
+</th>
+<th style="text-align: right;"><span class="math inline">\(256p\)</span></th>
+<th style="text-align: right;">int8 출력 <span class="math inline">\(q\)</span>
+</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">Persian cat</td>
+<td style="text-align: right;">0.433594</td>
+<td style="text-align: right;">111</td>
+<td style="text-align: right;">−17</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">Angora rabbit</td>
+<td style="text-align: right;">0.171875</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">−84</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">lynx</td>
+<td style="text-align: right;">0.046875</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">−116</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">tabby</td>
+<td style="text-align: right;">0.031250</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">−120</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Egyptian cat</td>
+<td style="text-align: right;">0.019531</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">−123</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><span class="math inline">\(256p\)</span>가 모두 정수로 떨어진다. 이 모델이 표현할 수 있는 가장 작은 점수 차이가 <span class="math inline">\(1/256\approx0.0039\)</span>이기 때문이다. 4위 tabby와 5위 Egyptian cat의 차이는 정수로 세 칸에 불과하다. 하위권의 순서가 실행 환경에 따라 바뀌더라도 한두 칸 차이라면 크게 놀랄 일은 아니다.</p>
+<p>금붕어도 같은 방법으로 읽을 수 있다. 내 보드에서 <code>goldfish.jpg</code>의 1위 점수는 <code>0.527344</code>가 나왔다. <span class="math inline">\(135/256\)</span>이므로 int8로는 7이다. README의 <code>0.593750</code>은 <span class="math inline">\(152/256\)</span>, 즉 24였으니 int8 값으로 따지면 17이나 차이가 난다. 저장소를 비교해 보니 사진 파일도, 전처리 코드도 4월과 완전히 같다. 같은 입력에 다른 점수가 나왔으니, 차이는 모델 파일이나 런타임에서 생겼을 것이다. 사실 앞에서 본 것처럼 모델 파일은 크기부터 서로 달랐다. 그래서 아마 사용되었던 MobileNetV2 자체가 조금 바뀌지 않았을까 하는 추측을 해 본다.</p>
+</section><section id="step-3.-숫자-하나만-바꿔-보기" class="level2"><h2 class="anchored" data-anchor-id="step-3.-숫자-하나만-바꿔-보기">Step 3. 숫자 하나만 바꿔 보기</h2>
+<p>이제 출력을 읽었으니 입력도 살펴보자. <code>run_cli.py</code>에서는 0에서 255 사이의 픽셀에서 <strong>127</strong>을 뺀 뒤 int8로 바꾸는 양자화 과정을 수행하는 것으로 구현되어 있다. 그런데 모델 카드에는 <strong>128</strong>을 빼라고 적혀 있다. 과연 1 차이가 중요할까? 같은 계산을 네 픽셀에만 적용해 보자.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">127</span>, <span class="dv">254</span>, <span class="dv">255</span>], dtype<span class="op">=</span>np.uint8)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((x.astype(np.float32) <span class="op">-</span> <span class="dv">127</span>).astype(np.int8))</span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre class="text"><code>[-127    0  127 -128]</code></pre>
+<p>255에서 127을 빼면 128인데, int8의 최댓값은 127이다. 그렇기 때문에 부호 있는 정수형인 int8에서 이 값은 127이 아닌 <strong>−128</strong>이 됐다. 범위를 벗어난 실수를 int8로 바꾼 결과는 C 표준에 정의되어 있지 않아 플랫폼마다 다를 수 있는데, x86 환경과 Coralboard에서 모두 같은 결과가 나왔다. 모델 카드의 기준으로 −128은 픽셀값 0에 해당한다. 가장 밝은 값이 가장 어두운 값으로 바뀐 셈이다. 그렇기 때문에 128을 빼야 결과가 정확히 <span class="math inline">\([-128, 127]\)</span> 안에 들어오므로 이런 일이 생기지 않는다.</p>
+<p>사실 1이란 값 자체가 작아 보일 수도 있지만, 하필 <code>goldfish.jpg</code>는 배경이 흰색이어서 문제가 심화되었다. 예제와 같은 방식으로 224×224로 줄여서 세어 보면 채널값의 52.6%가 255다. <code>cat.jpg</code>는 0.01%에 불과하다. int8로 바꾼 입력을 모델 카드의 기준에 맞춰 다시 이미지로 그려 보면 <a href="#fig-goldfish" class="quarto-xref">그림 1</a> 와 같다.</p>
+<div id="fig-goldfish" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-goldfish-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="./images/goldfish_input.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="원본 입력 (224×224)"><img src="./images/goldfish_input.png" class="img-fluid figure-img"></a></p>
+<figcaption>원본 입력 (224×224)</figcaption></figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="./images/goldfish_minus127.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="127을 뺀 경우"><img src="./images/goldfish_minus127.png" class="img-fluid figure-img"></a></p>
+<figcaption>127을 뺀 경우</figcaption></figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="./images/goldfish_minus128.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="128을 뺀 경우"><img src="./images/goldfish_minus128.png" class="img-fluid figure-img"></a></p>
+<figcaption>128을 뺀 경우</figcaption></figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-goldfish-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림 1: int8로 바꾼 입력을 다시 픽셀로 되돌린 모습. 연산 자체는 x86 환경에서 수행했다. 원본은 <code>sl2610-examples</code>의 <code>samples/goldfish.jpg</code>.
+</figcaption></figure>
+</div>
+<p>이제 127만 128로 바꾼 사본을 만들어 비교해 보자.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 보드, image_classification 폴더</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/input_data - 127/input_data - 128/'</span> run_cli.py <span class="op">&gt;</span> run_cli_128.py</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> img <span class="kw">in</span> goldfish cat<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> script <span class="kw">in</span> run_cli.py run_cli_128.py<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">"== </span><span class="va">$img</span><span class="st"> / </span><span class="va">$script</span><span class="st">"</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">python3</span> <span class="va">$script</span> <span class="at">--image</span> ../samples/<span class="va">$img</span>.jpg <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^ +1\.'</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">done</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="tbl-offset" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-offset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표 4: 1위 클래스의 점수. 괄호 안은 int8 출력이고, 1위는 모두 그대로였다.
+</figcaption><div aria-describedby="tbl-offset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">이미지</th>
+<th style="text-align: right;">뒤집힌 값</th>
+<th style="text-align: right;">127을 뺄 때</th>
+<th style="text-align: right;">128을 뺄 때</th>
+<th style="text-align: right;">int8 변화</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">goldfish</td>
+<td style="text-align: right;">79,179개 (52.6%)</td>
+<td style="text-align: right;">0.527344 (7)</td>
+<td style="text-align: right;">0.800781 (77)</td>
+<td style="text-align: right;">+70</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">cat</td>
+<td style="text-align: right;">15개 (0.01%)</td>
+<td style="text-align: right;">0.433594 (−17)</td>
+<td style="text-align: right;">0.347656 (−39)</td>
+<td style="text-align: right;">−22</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>금붕어는 0.53에서 0.80으로 크게 올랐다. 코드에서 숫자 하나를 바꿨을 뿐인데 모델의 확신이 이만큼 달라졌다. 그런데 고양이는 오히려 0.43에서 0.35로 내려갔다. 왜 방향이 반대일까?</p>
+<p>127을 128로 바꾸면 사실 두 가지가 함께 바뀐다. 뒤집혔던 흰색이 제자리로 돌아오고, 나머지 픽셀은 모두 한 칸씩 어두워진다. 금붕어에서는 두 효과가 섞여 있을 것이고, 뒤집힌 값이 15개뿐인 고양이에서는 두 번째 효과가 거의 전부일 것 같다. 정말 그런지는 잠시 뒤에서 다뤄 보려고 한다.</p>
+<p>결과적으로 여기서 고양이의 점수가 내려갔으니 127이 낫다고 말할 수는 없다. Top-1 점수는 모델이 얼마나 확신하는지를 확률의 형태로 나타낼 뿐, 정답률이 아니기 때문이다. 어느 쪽이 더 정확한지 말하려면 정답이 있는 이미지를 많이 돌려 봐야 한다. 다만 모델 카드가 128을 빼라고 하고, 128을 빼면 흰색이 뒤집힐 일도 없으니 나라면 128을 쓰겠다. 다만 이 설명은 모델 카드의 <code>main</code> 브랜치에 있고, 예제가 내려받는 v2.3.0의 카드에는 입력 형식이 적혀 있지 않다. 그래서 재현 방법과 측정 결과를 정리해 예제 저장소에 <a href="https://github.com/synaptics-astra-demos/sl2610-examples/issues/16">이슈</a>로 남기고, v2.3.0 모델도 128이 맞는지 함께 물어봤다.</p>
+<section id="두-효과를-떼어-놓기" class="level3"><h3 class="anchored" data-anchor-id="두-효과를-떼어-놓기">두 효과를 떼어 놓기</h3>
+<p>흰색이 뒤집힌 효과만 따로 볼 수는 없을까? 127을 그대로 빼되, 범위를 벗어난 값은 127에서 멈추게 하면 된다. 이렇게 만든 입력은 255가 아닌 모든 값에서 128을 뺀 입력보다 정확히 한 칸 크다.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 보드, image_classification 폴더</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/input_data - 127/np.clip(input_data - 127, -128, 127)/'</span> run_cli.py <span class="op">&gt;</span> run_cli_clip.py</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> img <span class="kw">in</span> goldfish cat<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"== </span><span class="va">$img</span><span class="st"> / run_cli_clip.py"</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> run_cli_clip.py <span class="at">--image</span> ../samples/<span class="va">$img</span>.jpg <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^ +1\.'</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="tbl-ablation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ablation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표 5: int8 출력으로 비교한 세 가지 전처리.
+</figcaption><div aria-describedby="tbl-ablation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">이미지</th>
+<th style="text-align: right;">127 (뒤집힘)</th>
+<th style="text-align: right;">127 + clip</th>
+<th style="text-align: right;">128</th>
+<th style="text-align: right;">흰색을 바로잡은 효과</th>
+<th style="text-align: right;">한 칸 옮긴 효과</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">goldfish</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">+67</td>
+<td style="text-align: right;">+3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">cat</td>
+<td style="text-align: right;">−17</td>
+<td style="text-align: right;">−23</td>
+<td style="text-align: right;">−39</td>
+<td style="text-align: right;">−6</td>
+<td style="text-align: right;">−16</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>앞에서 확인했던 것처럼 금붕어의 답은 분명하다. 70칸 중 67칸이 뒤집힌 흰색을 바로잡은 효과였고, 나머지 픽셀을 한 칸 옮긴 효과는 3칸뿐이었다. 0.53과 0.80의 차이는 거의 모두 int8 범위를 넘어간 값에서 나온 셈이다.</p>
+<p>하지만 고양이는 예상과 조금 달랐다. 한 칸 옮긴 효과가 16칸으로 더 컸지만, <strong>15만 개 중 15개</strong>의 값을 바로잡은 것만으로도 출력이 6칸이나 움직였다. 255가 −128로 뒤집히면 그 값 하나는 한 번에 255칸을 이동한다. 그렇기 때문에 개수가 적다고 해서 영향까지 작을 것이라고 짐작하면 안 된다고 할 수 있겠다.</p>
+</section></section><section id="실행-기록" class="level2"><h2 class="anchored" data-anchor-id="실행-기록">실행 기록</h2>
+<div id="tbl-log" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+표 6: 문서의 값과 실제 측정 결과.
+</figcaption><div aria-describedby="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">항목</th>
+<th style="text-align: left;">문서의 값</th>
+<th style="text-align: left;">내 보드</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">SDK, 예제 커밋, <code>torq-runtime</code>
+</td>
+<td style="text-align: left;">v2.7.0, <code>c8c7712</code>, 2.3.2</td>
+<td style="text-align: left;">모두 같음</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NPU 최대 클럭</td>
+<td style="text-align: left;">–</td>
+<td style="text-align: left;">1 GHz</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">
+<code>Time:</code> 1회 (<code>cat.jpg</code>, 셋업 직후)</td>
+<td style="text-align: left;">8.205 ms (다른 사용자의 SL)</td>
+<td style="text-align: left;">8.065 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">
+<code>Time:</code> 10회의 중앙값 (최소–최대)</td>
+<td style="text-align: left;">7.248 ms (2026년 4월)</td>
+<td style="text-align: left;">8.022 ms (7.974–8.092)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">네 픽셀 계산의 마지막 값</td>
+<td style="text-align: left;">−128 (x86 환경)</td>
+<td style="text-align: left;">−128</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">goldfish 1위 점수, 127 → 128</td>
+<td style="text-align: left;">0.593750 (2026년 4월) → –</td>
+<td style="text-align: left;">0.527344 → 0.800781</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">cat 1위 점수, 127 → 128</td>
+<td style="text-align: left;">–</td>
+<td style="text-align: left;">0.433594 → 0.347656</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">127 + clip 1위 점수 (goldfish, cat)</td>
+<td style="text-align: left;">–</td>
+<td style="text-align: left;">0.789062, 0.410156</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>다시 이 글의 처음 질문으로 돌아가 보자. 지금까지 확인해 본 결과를 놓고 보았을 때 보드에 문제가 있는 것도, 잴 때마다 달라지는 것도 아니었다. 비교하던 숫자가 다른 시기에 다른 조건에서 나온 것이었다. 벤치마크 숫자를 옮겨 적을 때 버전과 측정 범위를 함께 적어야 하는 이유를 여기서 다시 확인할 수 있었다. (사실 이와 관련된 내용을 <a href="https://kcsgoodboy.github.io/ko/projects/paired-task-audits-on-device/">NeurIPS 2026 ODI Workshop</a>에서 발표했었다. 같은 정책을 같은 Hailo-8 경로에서 INT8로 컴파일해도, 양자화 범위를 정하는 데 쓴 데이터만 바꾸면 성공률이 96.6%와 21.4%로 갈렸다.)</p>
+<p>양자화 과정에서의 숫자 하나의 차이는 사실 눈으로 확인하기 어려운 문제였다. 흰 배경이 검게 뒤집힌 채로도 1위는 금붕어였다. 흥미롭게도 추론 시간을 열 번 재는 동안에도, 같은 코드로 PASS를 받은 지난 글의 테스트에서도 그 값이 이상하다는 신호는 없었다. MobileNetV2 자체는 어느 정도 검증된 모델이라 하더라도 만약 이를 양자화한 모델을 지금과 같이 새로운 보드에 올렸다면 시간을 재기 전에 0과 255가 어떤 정수로 바뀌는지부터 확인해 보는 게 좋을 것 같다는 교훈을 얻을 수 있다.</p>
+<p>다음에는 웜업을 마친 뒤의 지연 시간을 재고, 같은 MobileNet을 Coral USB Accelerator에서도 돌려 비교해 보고자 한다.</p>
+
+
+</section><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">라이센스</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ko">CC BY 4.0</a></div></div></section></div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "복사완료!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "복사완료!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/ko");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>

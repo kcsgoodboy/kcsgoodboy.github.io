@@ -10,6 +10,10 @@ LIMIT = 3
 
 
 def extract_activity_cards(path: Path, limit: int = LIMIT) -> list[str]:
+    """Extract the first complete activity card blocks from a Quarto file.
+
+    Raise ``ValueError`` when the file contains fewer than ``limit`` cards.
+    """
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     cards: list[str] = []
     index = 0
@@ -47,6 +51,10 @@ def extract_activity_cards(path: Path, limit: int = LIMIT) -> list[str]:
 
 
 def write_recent_activity(source_name: str, output_name: str) -> None:
+    """Generate an include fragment from a language-specific activity file.
+
+    Do nothing when the source file is absent from a temporary build tree.
+    """
     source_path = PROJECT_ROOT / source_name
     if not source_path.exists():
         return
@@ -63,6 +71,7 @@ library(distilltools)
 
 
 def main() -> None:
+    """Generate recent-activity include fragments for both languages."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     write_recent_activity("activities.qmd", "recent-activities-en.txt")
     write_recent_activity("activities.ko.qmd", "recent-activities-ko.txt")
