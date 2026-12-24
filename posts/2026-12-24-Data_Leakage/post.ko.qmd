@@ -114,7 +114,7 @@ $$
 먼저 위쪽에서 $W=200$, $S=200$으로 맞춰 보자. 두 window가 공유하는 시점은 0개가 된다. 이 상태에서 아래쪽의 분할 기준을 **무작위 → 에피소드 → 세션 → 장비** 순으로 바꿔 보자. 특히 2번 로봇으로 수집한 S3와 S4가 어디로 이동하는지 살펴보면 좋다.
 
 ```{=html}
-<div class="torque-demo" data-demo="/contents/files/day-07-data-leakage.html" data-title="Data Leakage — 입력 시점과 녹화 세션은 얼마나 겹칠까?"></div>
+<div class="torque-demo" data-demo="/contents/files/data-leakage.html" data-title="Data Leakage — 입력 시점과 녹화 세션은 얼마나 겹칠까?"></div>
 ```
 
 무작위 분할을 선택하면 아래쪽에 **4 / 4**가 표시된다. 위에서는 분명히 0개라고 했는데 아래에서는 네 개가 모두 겹친다고 한다. 어떻게 된 걸까?

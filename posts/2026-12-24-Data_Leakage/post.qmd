@@ -114,7 +114,7 @@ We’ll split a familiar **pick-and-place** task into two parts and demonstrate 
 In the upper panel, set $W=200$ and $S=200$. The two windows now share zero time steps. Leave the sliders there and switch the split in the lower panel from **Random → Episode → Session → Device**. Watch what happens to S3 and S4, the two sessions recorded on robot 2.
 
 ```{=html}
-<div class="torque-demo" data-demo="/contents/files/day-07-data-leakage.html" data-title="Data Leakage — How many time steps and recording sessions do the splits share?"></div>
+<div class="torque-demo" data-demo="/contents/files/data-leakage.html" data-title="Data Leakage — How many time steps and recording sessions do the splits share?"></div>
 ```
 
 Select Random and the lower panel shows **4 / 4**. The upper panel just told us the overlap was zero. How can all four overlap?
