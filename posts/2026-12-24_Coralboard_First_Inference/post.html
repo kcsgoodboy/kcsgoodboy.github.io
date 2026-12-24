@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/post.ko.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="dcterms.date" content="2026-12-24">
+<meta name="description" content="Run MobileNetV2 on the Coralboard’s NPU, then turn the printed scores back into int8 and see what they say.">
+<title>Coralboard Hands-on Lab — First Inference on the NPU and Reading int8 Scores – Chan’s Research Note</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Coralboard Hands-on Lab — First Inference on the NPU and Reading int8 Scores – Chan’s Research Note">
+<meta property="og:description" content="Run MobileNetV2 on the Coralboard’s NPU, then turn the printed scores back into int8 and see what they say.">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png">
+<meta property="og:site_name" content="Chan's Research Note">
+<meta property="og:image:height" content="452">
+<meta property="og:image:width" content="452">
+<meta name="twitter:title" content="Coralboard Hands-on Lab — First Inference on the NPU and Reading int8 Scores – Chan’s Research Note">
+<meta name="twitter:description" content="Run MobileNetV2 on the Coralboard’s NPU, then turn the printed scores back into int8 and see what they say.">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png">
+<meta name="twitter:image-height" content="452">
+<meta name="twitter:image-width" content="452">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chan’s Research Note</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> English</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/post.html" id="language-link-ko">한국어</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">Activities</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Coralboard Hands-on Lab — First Inference on the NPU and Reading int8 Scores</h1>
+                  <div>
+        <div class="description">
+          Run MobileNetV2 on the Coralboard’s NPU, then turn the printed scores back into int8 and see what they say.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">Hands-on Lab</div>
+                <div class="quarto-category">EdgeAI</div>
+                <div class="quarto-category">Quantization</div>
+                <div class="quarto-category">Coralboard</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliation</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 24, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#resources" id="toc-resources" class="nav-link active" data-scroll-target="#resources">Resources</a></li>
+  <li><a href="#ms-and-8.065-ms" id="toc-ms-and-8.065-ms" class="nav-link" data-scroll-target="#ms-and-8.065-ms">7.248 ms and 8.065 ms</a></li>
+  <li>
+<a href="#step-1.-run-the-first-inference-on-the-npu" id="toc-step-1.-run-the-first-inference-on-the-npu" class="nav-link" data-scroll-target="#step-1.-run-the-first-inference-on-the-npu">Step 1. Run the first inference on the NPU</a>
+  <ul class="collapse">
+<li><a href="#where-did-7.248-ms-come-from" id="toc-where-did-7.248-ms-come-from" class="nav-link" data-scroll-target="#where-did-7.248-ms-come-from">Where did 7.248 ms come from?</a></li>
+  </ul>
+</li>
+  <li><a href="#step-2.-turn-the-scores-back-into-int8" id="toc-step-2.-turn-the-scores-back-into-int8" class="nav-link" data-scroll-target="#step-2.-turn-the-scores-back-into-int8">Step 2. Turn the scores back into int8</a></li>
+  <li>
+<a href="#step-3.-change-just-one-number" id="toc-step-3.-change-just-one-number" class="nav-link" data-scroll-target="#step-3.-change-just-one-number">Step 3. Change just one number</a>
+  <ul class="collapse">
+<li><a href="#separating-the-two-effects" id="toc-separating-the-two-effects" class="nav-link" data-scroll-target="#separating-the-two-effects">Separating the two effects</a></li>
+  </ul>
+</li>
+  <li><a href="#log" id="toc-log" class="nav-link" data-scroll-target="#log">Log</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="resources" class="level3"><h3 class="anchored" data-anchor-id="resources">Resources</h3>
+<ul>
+<li><a href="https://kcsgoodboy.github.io/posts/2026-12-23_Coralboard_Environment_Setup/post.html">Environment setup post</a></li>
+<li><a href="https://github.com/synaptics-astra-demos/sl2610-examples">sl2610-examples repository</a></li>
+<li><a href="https://huggingface.co/Synaptics/mobilenet_v2-int8-torq">MobileNetV2 int8 model card</a></li>
+<li><a href="https://github.com/synaptics-astra-demos/sl2610-examples/issues/16">Issue #16, where I reported the preprocessing problem</a></li>
+</ul></section><section id="ms-and-8.065-ms" class="level2"><h2 class="anchored" data-anchor-id="ms-and-8.065-ms">7.248 ms and 8.065 ms</h2>
+<p>When I finished setting up the Coralboard SL in the <a href="https://kcsgoodboy.github.io/posts/2026-12-23_Coralboard_Environment_Setup/post.html">previous post</a>, the test printed an inference time of <strong>8.065 ms</strong>. But the example’s README shows <strong>7.248 ms</strong> as the output for the same model. A gap of 0.8 ms doesn’t look like much at first glance, but it means my board was about 11% slower.</p>
+<p>So is something wrong with my board? Or does the time just vary this much from run to run? With only two numbers, each measured once, there’s no way to tell. So this time I’ll run the same example myself and read the numbers in its output one by one.</p>
+<p>Here is the plan for this post.</p>
+<ol type="1">
+<li>Run MobileNetV2 on the NPU ten times, and find out where the README’s number came from.</li>
+<li>Turn the printed scores back into int8 values and read them.</li>
+<li>Change a single number in the preprocessing code and compare the results.</li>
+</ol>
+<p>The environment is recorded in the <code>env_report.txt</code> from the last post: Astra SDK v2.7.0, example commit <code>c8c7712</code> (2026-12-14), and <code>torq-runtime</code> 2.3.2.</p>
+</section><section id="step-1.-run-the-first-inference-on-the-npu" class="level2"><h2 class="anchored" data-anchor-id="step-1.-run-the-first-inference-on-the-npu">Step 1. Run the first inference on the NPU</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Board</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /home/root/sl2610-examples</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> image_classification</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> setup_demo.py</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> run_cli.py <span class="at">--image</span> ../samples/goldfish.jpg</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>setup_demo.py</code> downloads the model, so it finishes quickly if the test in the last post already fetched it. <code>run_cli.py</code> runs one inference on the NPU. The README’s command uses <code>cat.jpg</code>, but the top class in the output printed next to it is a goldfish. That’s why I passed <code>goldfish.jpg</code> here.</p>
+<p>Find <code>Time:</code> and the top score in the output, and compare them with the README’s <code>7.248ms</code> and <code>0.593750</code>. A single run isn’t enough to judge the time, so let’s repeat it ten times.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="va">$(</span><span class="fu">seq</span> 10<span class="va">)</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> run_cli.py <span class="at">--image</span> ../samples/goldfish.jpg <span class="kw">|</span> <span class="fu">grep</span> <span class="st">'^Time'</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="tbl-latency" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-latency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 1: Time for ten inferences on <code>goldfish.jpg</code>. The board was at about 48 °C right after the measurement.
+</figcaption><div aria-describedby="tbl-latency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Median</th>
+<th style="text-align: right;">Min</th>
+<th style="text-align: right;">Max</th>
+<th style="text-align: right;">Std. dev.</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;">
+<code>Time:</code>, 10 runs (ms)</td>
+<td style="text-align: right;">8.022</td>
+<td style="text-align: right;">7.974</td>
+<td style="text-align: right;">8.092</td>
+<td style="text-align: right;">0.05</td>
+</tr></tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>All ten results fall within 0.12 ms of each other. Even the fastest one is 7.974 ms, so they don’t overlap with the README’s 7.248 ms. Run-to-run variation can’t explain a gap like this.</p>
+<p>There are three things I confirmed in the code that are worth remembering when you read this number.</p>
+<ul>
+<li>
+<code>Time:</code> covers a single call to the runtime’s <code>infer()</code>. It leaves out the image preprocessing, the copy of the input to device memory, and the time to bring the result back to the host. Running it ten times actually took 56.8 seconds, or about 5.7 seconds per run. The NPU worked for only 0.008 seconds of that. Most of the rest went to loading Python and the model and saving the result image.</li>
+<li>Each repetition starts a new process, so all ten are <strong>the first inference right after loading the model</strong>. The latency after warm-up may be different.</li>
+<li>
+<code>run_cli.py</code> raises the NPU clock to its maximum when it starts and lowers it to the minimum when it ends. If you measure time with your own script, set the clock first.</li>
+</ul>
+<p>As an aside, I touched the chip and it wasn’t as hot as I expected. The earlier Coral USB Accelerator and the PCIe TPU modules ran pretty hot, to the point that the USB Accelerator’s <a href="https://coral.ai/static/files/Coral-USB-Accelerator-datasheet.pdf">datasheet</a> carries a burn warning. This board is a bit of a letdown as a winter hand warmer. The measuring instrument was a finger equipped with a precision temperature sensor (!), so I left the result out of <a href="#tbl-latency" class="quarto-xref">Table 1</a>.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Viewing the result in a browser">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Viewing the result in a browser
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The board has no separate graphics port such as HDMI or DP. Instead, this example comes with <code>run_web.py</code>, which shows the result in a browser. You can check the result without connecting a display to the board, but to see it from the host PC you need some setup such as port forwarding.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Board, in the image_classification folder</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> run_web.py <span class="at">--image</span> ../samples/goldfish.jpg</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Host</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> forward tcp:8080 tcp:8080</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Open <code>http://localhost:8080</code> in the host’s browser and you’ll see a page like this.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="./images/run_web_goldfish.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The classification result in run_web.py."><img src="./images/run_web_goldfish.png" class="img-fluid figure-img" alt="The classification result in run_web.py."></a></p>
+<figcaption>The classification result in <code>run_web.py</code>.</figcaption></figure>
+</div>
+<p>The score is 0.53, the same as with <code>run_cli.py</code>, but the time is 9.4 ms, slower than the value from ten runs (8.022 ms). This one was measured only once, in a process that was also running a web server, so the conditions are different. I didn’t look into the exact reason.</p>
+</div>
+</div>
+</div>
+<section id="where-did-7.248-ms-come-from" class="level3"><h3 class="anchored" data-anchor-id="where-did-7.248-ms-come-from">Where did 7.248 ms come from?</h3>
+<p>To find out whether my board is really slow, I first need to know the conditions behind the 7.248 ms I’m comparing against. But the README gives only the number and says nothing about the conditions. In a case like this, you can dig through the repository’s history.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Host. Clone again, because we need the full history</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--filter</span><span class="op">=</span>blob:none https://github.com/synaptics-astra-demos/sl2610-examples history</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> history</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">-S</span><span class="st">'7.248'</span> <span class="at">--all</span> <span class="at">--format</span><span class="op">=</span><span class="st">'%h %ad %s'</span> <span class="at">--date</span><span class="op">=</span>short <span class="at">--</span> <span class="st">'*README.md'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre class="text"><code>1e51d2a 2026-04-17 update img classification model and use torq python runtime</code></pre>
+<p>The number was first written down on <a href="https://github.com/synaptics-astra-demos/sl2610-examples/commit/1e51d2a684ac99aeaddae5a729a9ea35cf030ef2">April 17, 2026</a>, and it hasn’t changed since. Here is the code from that time next to the current one.</p>
+<div id="tbl-origin" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-origin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 2: The example has the same name, but every condition is different. Astra Machina is another Synaptics development kit that uses the same SL2619.
+</figcaption><div aria-describedby="tbl-origin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">The README’s 7.248 ms</th>
+<th style="text-align: left;">The 8.022 ms measured here</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Board</td>
+<td style="text-align: left;">The README at the time was written for Astra Machina</td>
+<td style="text-align: left;">Coralboard SL</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>torq-runtime</code></td>
+<td style="text-align: left;">Development build from March 28</td>
+<td style="text-align: left;">2.3.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Model file</td>
+<td style="text-align: left;">
+<code>mbv2.vmfb</code>, 3,818,045 bytes</td>
+<td style="text-align: left;">
+<code>MobileNetv2_int8.vmfb</code>, 3,789,341 bytes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NPU clock</td>
+<td style="text-align: left;">Not set in the code</td>
+<td style="text-align: left;">Fixed at the 1 GHz maximum</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">What <code>Time:</code> covers</td>
+<td style="text-align: left;">Includes copying the input and the result</td>
+<td style="text-align: left;">The inference call only</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Five things changed at once, so I couldn’t tell which of them caused the 11% gap. For the same reason, I don’t think these two numbers alone let me say that my board is slow. <strong>They weren’t even measuring the same thing.</strong> From here on, I’ll use 8.022 ms as my baseline, since I saved the environment file along with it.</p>
+<p>What about someone else’s board, then? A <a href="https://github.com/amahpour/coralboard-sl-getting-started/blob/main/walkthroughs/01-zero-to-first-ai.md">public guide</a> to setting up the Coralboard SL includes the output of the same example classifying <code>cat.jpg</code>. Its environment is slightly different from mine, with SDK v2.6.1 and <code>torq-runtime</code> 2.3.1. The inference time is <strong>8.205 ms</strong>, and the top five scores match mine to the sixth decimal place. Both times were measured only once, so a difference of about 0.1 ms doesn’t mean much. It does show that my board isn’t the only one that lands in the 8 ms range.</p>
+</section></section><section id="step-2.-turn-the-scores-back-into-int8" class="level2"><h2 class="anchored" data-anchor-id="step-2.-turn-the-scores-back-into-int8">Step 2. Turn the scores back into int8</h2>
+<p>In the last post’s test, the cat photo got scores like <code>0.433594</code>, <code>0.171875</code>, and <code>0.046875</code>. Don’t they all look like multiples of some number?</p>
+<p>This model’s output is int8, and the example turns an output value <span class="math inline">\(q\)</span> into a score <span class="math inline">\(p\)</span> like this.</p>
+<p><span class="math display">\[
+p=\frac{q-(-128)}{256}
+\]</span></p>
+<p>Solve it backward and you get the integers the NPU actually produced.</p>
+<div id="tbl-int8" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-int8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 3: The scores for <code>cat.jpg</code> turned back into int8.
+</figcaption><div aria-describedby="tbl-int8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: right;">Rank</th>
+<th style="text-align: left;">Class</th>
+<th style="text-align: right;">Score <span class="math inline">\(p\)</span>
+</th>
+<th style="text-align: right;"><span class="math inline">\(256p\)</span></th>
+<th style="text-align: right;">int8 output <span class="math inline">\(q\)</span>
+</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">Persian cat</td>
+<td style="text-align: right;">0.433594</td>
+<td style="text-align: right;">111</td>
+<td style="text-align: right;">−17</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">Angora rabbit</td>
+<td style="text-align: right;">0.171875</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">−84</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">lynx</td>
+<td style="text-align: right;">0.046875</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">−116</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">tabby</td>
+<td style="text-align: right;">0.031250</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">−120</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Egyptian cat</td>
+<td style="text-align: right;">0.019531</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">−123</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Every <span class="math inline">\(256p\)</span> comes out as an integer. That’s because the smallest score difference this model can express is <span class="math inline">\(1/256\approx0.0039\)</span>. Tabby in fourth place and Egyptian cat in fifth are only three integer steps apart. If the order near the bottom changes in a different environment, a difference of a step or two is nothing to be surprised about.</p>
+<p>The goldfish can be read the same way. On my board, the top score for <code>goldfish.jpg</code> was <code>0.527344</code>. That’s <span class="math inline">\(135/256\)</span>, which is 7 in int8. The README’s <code>0.593750</code> is <span class="math inline">\(152/256\)</span>, or 24, so the two are 17 apart in int8 terms. I compared the repository between April and now, and both the photo and the preprocessing code are exactly the same. The same input gave a different score, so the difference must have come from the model file or the runtime. As we saw above, the model files don’t even have the same size. My guess is that the MobileNetV2 itself was changed a little.</p>
+</section><section id="step-3.-change-just-one-number" class="level2"><h2 class="anchored" data-anchor-id="step-3.-change-just-one-number">Step 3. Change just one number</h2>
+<p>Now that we’ve read the output, let’s look at the input too. <code>run_cli.py</code> quantizes the input by subtracting <strong>127</strong> from pixels between 0 and 255 and converting the result to int8. But the model card says to subtract <strong>128</strong>. Does a difference of 1 really matter? Let’s apply the same calculation to just four pixels.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">127</span>, <span class="dv">254</span>, <span class="dv">255</span>], dtype<span class="op">=</span>np.uint8)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((x.astype(np.float32) <span class="op">-</span> <span class="dv">127</span>).astype(np.int8))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre class="text"><code>[-127    0  127 -128]</code></pre>
+<p>255 minus 127 is 128, but the largest int8 value is 127. int8 is a signed integer type, so this value became <strong>−128</strong>, not 127. The C standard doesn’t define what happens when an out-of-range float is converted to int8, so the result can vary by platform, but I got the same result in an x86 environment and on the Coralboard. By the model card’s convention, −128 corresponds to a pixel value of 0. In other words, the brightest value turned into the darkest one. Subtracting 128 keeps the result exactly within <span class="math inline">\([-128, 127]\)</span>, so this doesn’t happen.</p>
+<p>A difference of 1 may look small, but <code>goldfish.jpg</code> happens to have a white background, which made the problem worse. If you resize it to 224×224 the way the example does and count, 52.6% of the channel values are 255. For <code>cat.jpg</code> it’s only 0.01%. <a href="#fig-goldfish" class="quarto-xref">Figure 1</a> shows the int8 inputs drawn as images again, following the model card’s convention.</p>
+<div id="fig-goldfish" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-goldfish-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="./images/goldfish_input.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Original input (224×224)"><img src="./images/goldfish_input.png" class="img-fluid figure-img"></a></p>
+<figcaption>Original input (224×224)</figcaption></figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="./images/goldfish_minus127.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="With 127 subtracted"><img src="./images/goldfish_minus127.png" class="img-fluid figure-img"></a></p>
+<figcaption>With 127 subtracted</figcaption></figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><a href="./images/goldfish_minus128.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="With 128 subtracted"><img src="./images/goldfish_minus128.png" class="img-fluid figure-img"></a></p>
+<figcaption>With 128 subtracted</figcaption></figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-goldfish-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: The int8 inputs converted back to pixels. The calculation itself was done in an x86 environment. The original is <code>samples/goldfish.jpg</code> from <code>sl2610-examples</code>.
+</figcaption></figure>
+</div>
+<p>Now let’s make a copy that changes only 127 to 128, and compare the two.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Board, in the image_classification folder</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/input_data - 127/input_data - 128/'</span> run_cli.py <span class="op">&gt;</span> run_cli_128.py</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> img <span class="kw">in</span> goldfish cat<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> script <span class="kw">in</span> run_cli.py run_cli_128.py<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">"== </span><span class="va">$img</span><span class="st"> / </span><span class="va">$script</span><span class="st">"</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">python3</span> <span class="va">$script</span> <span class="at">--image</span> ../samples/<span class="va">$img</span>.jpg <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^ +1\.'</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">done</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="tbl-offset" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-offset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 4: Score of the top class. The int8 output is in parentheses, and the top class stayed the same in every case.
+</figcaption><div aria-describedby="tbl-offset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Image</th>
+<th style="text-align: right;">Wrapped values</th>
+<th style="text-align: right;">Subtracting 127</th>
+<th style="text-align: right;">Subtracting 128</th>
+<th style="text-align: right;">int8 change</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">goldfish</td>
+<td style="text-align: right;">79,179 (52.6%)</td>
+<td style="text-align: right;">0.527344 (7)</td>
+<td style="text-align: right;">0.800781 (77)</td>
+<td style="text-align: right;">+70</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">cat</td>
+<td style="text-align: right;">15 (0.01%)</td>
+<td style="text-align: right;">0.433594 (−17)</td>
+<td style="text-align: right;">0.347656 (−39)</td>
+<td style="text-align: right;">−22</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The goldfish jumped from 0.53 to 0.80. I changed one number in the code, and the model’s confidence moved that much. The cat, however, went down from 0.43 to 0.35. Why the opposite direction?</p>
+<p>Changing 127 to 128 actually changes two things at once. The wrapped whites go back to where they belong, and every other pixel gets one step darker. The goldfish probably mixes both effects, while for the cat, with only 15 wrapped values, it’s probably almost all the second effect. We’ll check whether that’s true in a moment.</p>
+<p>The cat’s score going down doesn’t mean that 127 is better. The top-1 score only expresses, as a probability, how confident the model is. It isn’t accuracy. To say which one is more accurate, you’d have to run many images with known answers. Still, the model card says to subtract 128, and with 128 white never wraps, so I’d use 128. One caveat is that this instruction is on the model card’s <code>main</code> branch, and the card for v2.3.0, the version the example downloads, doesn’t describe the input format. So I wrote up the steps to reproduce it and my measurements in an <a href="https://github.com/synaptics-astra-demos/sl2610-examples/issues/16">issue</a> on the example repository, and asked whether 128 is also right for the v2.3.0 model.</p>
+<section id="separating-the-two-effects" class="level3"><h3 class="anchored" data-anchor-id="separating-the-two-effects">Separating the two effects</h3>
+<p>Is there a way to see only the effect of the wrapped whites? Keep subtracting 127, but make out-of-range values stop at 127. An input made this way is exactly one step larger than the 128 version for every value except 255.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Board, in the image_classification folder</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/input_data - 127/np.clip(input_data - 127, -128, 127)/'</span> run_cli.py <span class="op">&gt;</span> run_cli_clip.py</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> img <span class="kw">in</span> goldfish cat<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"== </span><span class="va">$img</span><span class="st"> / run_cli_clip.py"</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> run_cli_clip.py <span class="at">--image</span> ../samples/<span class="va">$img</span>.jpg <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^ +1\.'</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="tbl-ablation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ablation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 5: Three kinds of preprocessing compared by int8 output.
+</figcaption><div aria-describedby="tbl-ablation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Image</th>
+<th style="text-align: right;">127 (wrapped)</th>
+<th style="text-align: right;">127 + clip</th>
+<th style="text-align: right;">128</th>
+<th style="text-align: right;">Effect of fixing white</th>
+<th style="text-align: right;">Effect of the one-step shift</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">goldfish</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">+67</td>
+<td style="text-align: right;">+3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">cat</td>
+<td style="text-align: right;">−17</td>
+<td style="text-align: right;">−23</td>
+<td style="text-align: right;">−39</td>
+<td style="text-align: right;">−6</td>
+<td style="text-align: right;">−16</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>As expected, the answer for the goldfish is clear. Of the 70 steps, 67 came from fixing the wrapped whites, and shifting the other pixels by one step accounted for only 3. Nearly all of the difference between 0.53 and 0.80 came from values that had gone past the int8 range.</p>
+<p>The cat was a little different from what I expected. The one-step shift did have the larger effect at 16 steps, but fixing just <strong>15 values out of 150,000</strong> still moved the output by 6 steps. When 255 wraps to −128, that one value moves 255 steps at once. So you can’t assume that the effect is small just because the count is small.</p>
+</section></section><section id="log" class="level2"><h2 class="anchored" data-anchor-id="log">Log</h2>
+<div id="tbl-log" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 6: Documented values and the actual measurements.
+</figcaption><div aria-describedby="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Item</th>
+<th style="text-align: left;">Documented</th>
+<th style="text-align: left;">My board</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">SDK, example commit, <code>torq-runtime</code>
+</td>
+<td style="text-align: left;">v2.7.0, <code>c8c7712</code>, 2.3.2</td>
+<td style="text-align: left;">All the same</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Maximum NPU clock</td>
+<td style="text-align: left;">–</td>
+<td style="text-align: left;">1 GHz</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">
+<code>Time:</code>, 1 run (<code>cat.jpg</code>, right after setup)</td>
+<td style="text-align: left;">8.205 ms (another user’s SL)</td>
+<td style="text-align: left;">8.065 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">
+<code>Time:</code>, median of 10 runs (min–max)</td>
+<td style="text-align: left;">7.248 ms (April 2026)</td>
+<td style="text-align: left;">8.022 ms (7.974–8.092)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Last value in the four-pixel calculation</td>
+<td style="text-align: left;">−128 (x86 environment)</td>
+<td style="text-align: left;">−128</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">goldfish top score, 127 → 128</td>
+<td style="text-align: left;">0.593750 (April 2026) → –</td>
+<td style="text-align: left;">0.527344 → 0.800781</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">cat top score, 127 → 128</td>
+<td style="text-align: left;">–</td>
+<td style="text-align: left;">0.433594 → 0.347656</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">127 + clip top score (goldfish, cat)</td>
+<td style="text-align: left;">–</td>
+<td style="text-align: left;">0.789062, 0.410156</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>Let’s go back to the question at the start of this post. From what I’ve checked so far, nothing was wrong with the board, and it wasn’t run-to-run variation either. The number I was comparing against came from a different time and different conditions. It was another reminder of why you should write down the version and the scope of the measurement whenever you copy a benchmark number. (I actually presented something related to this at the <a href="https://kcsgoodboy.github.io/projects/paired-task-audits-on-device/">NeurIPS 2026 ODI Workshop</a>. Even with the same policy compiled to INT8 through the same Hailo-8 toolchain, changing only the data used to set the quantization ranges gave success rates of 96.6% and 21.4%.)</p>
+<p>The one-number difference in quantization was hard to spot by eye. Even with the white background flipped to black, the top class was still goldfish. Interestingly, nothing hinted that the value was off, neither in the ten timing runs nor in the last post’s test, which got a PASS with the same code. MobileNetV2 itself is a fairly well-proven model, but if you put a quantized version of it on a new board like this one, it’s a good idea to check which integers 0 and 255 turn into before you measure the time.</p>
+<p>Next, I’ll measure the latency after warm-up, and run the same MobileNet on the Coral USB Accelerator to compare.</p>
+
+
+</section><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section></div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>
