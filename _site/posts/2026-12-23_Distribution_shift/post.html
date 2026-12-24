@@ -133,10 +133,16 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places? – Chan’s Research Note">
 <meta property="og:description" content="Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/images/Distribution_Shift_overview.png">
 <meta property="og:site_name" content="Chan's Research Note">
+<meta property="og:image:height" content="1512">
+<meta property="og:image:width" content="2688">
 <meta name="twitter:title" content="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places? – Chan’s Research Note">
 <meta name="twitter:description" content="Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/images/Distribution_Shift_overview.png">
+<meta name="twitter:image-height" content="1512">
+<meta name="twitter:image-width" content="2688">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="floating nav-fixed">
 
@@ -411,7 +417,7 @@ x_{t+1}-x^\star=(1+g)(x_t-x^\star).
 </table>
 <p>On this one frame, the two policies disagree even about which way to move. We could sample the original recordings as many times as we liked and never see that difference.</p>
 <p><strong>Dataset Aggregation (DAgger)</strong> <span class="citation" data-cites="ross2011reduction">(<a href="#ref-ross2011reduction" role="doc-biblioref">Ross, Gordon, and Bagnell 2011</a>)</span> repeats this idea. We collect states the learner encounters, ask the expert which action to take in each of those states, and add the labeled examples to the training set.</p>
-<div id="algo-dagger" class="pseudocode-container quarto-float" data-indent-size="1.2em" data-line-number="true" data-line-number-punc=":" data-caption-prefix="Algorithm" data-no-end="false" data-pseudocode-number="1" data-comment-delimiter="//">
+<div id="algo-dagger" class="pseudocode-container quarto-float" data-comment-delimiter="//" data-caption-prefix="Algorithm" data-line-number-punc=":" data-indent-size="1.2em" data-no-end="false" data-line-number="true" data-pseudocode-number="1">
 <div class="pseudocode">
 \begin{algorithm} \caption{Dataset Aggregation (simplified)} \begin{algorithmic} \State Initialize $\mathcal{D}$ with expert demonstrations \State Fit $\pi$ on $\mathcal{D}$ \For{$i=1,\ldots,K$} \State Collect states $S_i$ by rolling out $\pi$ \State Query the expert for $\pi_E(x)$ at each $x \in S_i$ \State $\mathcal{D} \gets \mathcal{D} \cup \{(x,\pi_E(x)) \mid x\in S_i\}$ \State Refit $\pi$ on $\mathcal{D}$ \EndFor \end{algorithmic} \end{algorithm}
 </div>
@@ -419,8 +425,8 @@ x_{t+1}-x^\star=(1+g)(x_t-x^\star).
 <p>For simplicity, the pseudocode leaves out the option of mixing expert and learner actions during early rollouts. One detail is worth keeping in mind. If we save the robot’s own command at the moment it fails and use that command as the training target, we may teach it to repeat the mistake. What we want to know is <strong>what the expert would have done at that moment</strong>.</p>
 </section><section id="advanced-reading" class="level2"><h2 class="anchored" data-anchor-id="advanced-reading">Advanced Reading</h2>
 <p>At <span class="math inline">\(x=0.1\)</span>, we only had to ask the expert one question. Now imagine asking someone operating a robot arm, frame after frame, “Which way would you move the gripper now, and by how much?” It might feel more natural to take over just as the gripper starts to drift past the cup.</p>
-<p>The HG in <strong><a href="https://arxiv.org/abs/1810.02890">HG-DAgger</a></strong> (Kelly et al., ICRA 2019) stands for Human-Gated. A person watches the learned policy in action and decides <strong>when to take control and when to hand it back</strong>. The observations and actions from those human-controlled recovery segments go into the training set alongside the original demonstrations. The authors tested this idea in autonomous driving. In our example, the useful segment would start when the operator takes over and end when the gripper is realigned and the operator hands control back.</p>
-<p>What if the robot already lowers the gripper smoothly and only needs a small sideways adjustment? In <strong><a href="https://arxiv.org/abs/2506.16685">Compliant Residual DAgger (CR-DAgger)</a></strong> (Xu et al., NeurIPS 2025), the operator physically guides the robot while the base policy keeps running. The researchers use these corrections to train a separate residual policy that adjusts position commands and predicts how much force to apply during contact. In the <a href="https://compliant-residual-dagger.github.io/">authors’ videos</a>, watch how the robot adjusts the height of a belt to line it up with a groove in a pulley.</p>
+<p>The HG in <strong><a href="https://arxiv.org/abs/1810.02890">HG-DAgger</a></strong> <span class="citation" data-cites="kelly2019hg">(<a href="#ref-kelly2019hg" role="doc-biblioref">Kelly et al. 2019</a>, ICRA 2019)</span> stands for Human-Gated. A person watches the learned policy in action and decides <strong>when to take control and when to hand it back</strong>. The observations and actions from those human-controlled recovery segments go into the training set alongside the original demonstrations. The authors tested this idea in autonomous driving. In our example, the useful segment would start when the operator takes over and end when the gripper is realigned and the operator hands control back.</p>
+<p>What if the robot already lowers the gripper smoothly and only needs a small sideways adjustment? In <strong><a href="https://arxiv.org/abs/2506.16685">Compliant Residual DAgger (CR-DAgger)</a></strong> <span class="citation" data-cites="xu2026compliant">(<a href="#ref-xu2026compliant" role="doc-biblioref">Xu et al. 2026</a>, NeurIPS 2025)</span>, the operator physically guides the robot while the base policy keeps running. The researchers use these corrections to train a separate residual policy that adjusts position commands and predicts how much force to apply during contact. In the <a href="https://compliant-residual-dagger.github.io/">authors’ videos</a>, watch how the robot adjusts the height of a belt to line it up with a groove in a pulley.</p>
 <p>Let’s go back to the table and consider <strong>horizontal motion alone</strong>. At <span class="math inline">\(x=0.1\)</span>, B commands <span class="math inline">\(+0.03\)</span> and the expert wants <span class="math inline">\(-0.05\)</span>. How much should we add to B’s command? The correction is <span class="math inline">\(-0.05-(+0.03)=-0.08\)</span>. For the very same movement, the answer to <strong>“How far should the gripper move?”</strong> is <span class="math inline">\(-0.05\)</span>, while the answer to <strong>“How much should we change B’s command?”</strong> is <span class="math inline">\(-0.08\)</span>.</p>
 </section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <p>If I were setting up the cup-grasping experiment, I’d start by comparing the action errors of the two policies on the same demonstration logs. If we have a simulator, why not also try starting the gripper to the left of the cup, directly over its center, and to the right?</p>
@@ -482,8 +488,14 @@ x_{t+1}-x^\star=(1+g)(x_t-x^\star).
 </script></section><div id="quarto-appendix" class="default">
 <section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-kelly2019hg" class="csl-entry" role="listitem">
+Kelly, Michael, Chelsea Sidrane, Katherine Driggs-Campbell, and Mykel J Kochenderfer. 2019. <span>“Hg-Dagger: Interactive Imitation Learning with Human Experts.”</span> In <em>2019 International Conference on Robotics and Automation (ICRA)</em>, 8077–83. IEEE.
+</div>
 <div id="ref-ross2011reduction" class="csl-entry" role="listitem">
 Ross, Stéphane, Geoffrey Gordon, and Drew Bagnell. 2011. <span>“A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning.”</span> In <em>Proceedings of the Fourteenth International Conference on Artificial Intelligence and Statistics</em>, 627–35. JMLR Workshop; Conference Proceedings.
+</div>
+<div id="ref-xu2026compliant" class="csl-entry" role="listitem">
+Xu, Xiaomeng, Yifan Hou, Zeyi Liu, and Shuran Song. 2026. <span>“Compliant Residual Dagger: Improving Real-World Contact-Rich Manipulation with Human Corrections.”</span> <em>Advances in Neural Information Processing Systems</em> 38: 139559–81.
 </div>
 </div></section><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2>
 <div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section>

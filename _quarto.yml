@@ -1,5 +1,6 @@
 project:
   type: website
+  pre-render: python3 tools/generate_recent_activities.py
   resources:
     - "contents/files/*"
     - "contents/images/activities/*"

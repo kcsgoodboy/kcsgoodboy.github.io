@@ -4,6 +4,7 @@ subtitle: "From Tokens to Torque"
 description: "Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?"
 date: '2026-12-23'
 bibliography: ../../contents/references.bib
+image: ./images/Distribution_Shift_overview.png
 filters:
   - pseudocode
 lang: en
@@ -162,9 +163,9 @@ For simplicity, the pseudocode leaves out the option of mixing expert and learne
 
 At $x=0.1$, we only had to ask the expert one question. Now imagine asking someone operating a robot arm, frame after frame, “Which way would you move the gripper now, and by how much?” It might feel more natural to take over just as the gripper starts to drift past the cup.
 
-The HG in **[HG-DAgger](https://arxiv.org/abs/1810.02890)** (Kelly et al., ICRA 2019) stands for Human-Gated. A person watches the learned policy in action and decides **when to take control and when to hand it back**. The observations and actions from those human-controlled recovery segments go into the training set alongside the original demonstrations. The authors tested this idea in autonomous driving. In our example, the useful segment would start when the operator takes over and end when the gripper is realigned and the operator hands control back.
+The HG in **[HG-DAgger](https://arxiv.org/abs/1810.02890)** [@kelly2019hg, ICRA 2019] stands for Human-Gated. A person watches the learned policy in action and decides **when to take control and when to hand it back**. The observations and actions from those human-controlled recovery segments go into the training set alongside the original demonstrations. The authors tested this idea in autonomous driving. In our example, the useful segment would start when the operator takes over and end when the gripper is realigned and the operator hands control back.
 
-What if the robot already lowers the gripper smoothly and only needs a small sideways adjustment? In **[Compliant Residual DAgger (CR-DAgger)](https://arxiv.org/abs/2506.16685)** (Xu et al., NeurIPS 2025), the operator physically guides the robot while the base policy keeps running. The researchers use these corrections to train a separate residual policy that adjusts position commands and predicts how much force to apply during contact. In the [authors’ videos](https://compliant-residual-dagger.github.io/), watch how the robot adjusts the height of a belt to line it up with a groove in a pulley.
+What if the robot already lowers the gripper smoothly and only needs a small sideways adjustment? In **[Compliant Residual DAgger (CR-DAgger)](https://arxiv.org/abs/2506.16685)** [@xu2026compliant, NeurIPS 2025], the operator physically guides the robot while the base policy keeps running. The researchers use these corrections to train a separate residual policy that adjusts position commands and predicts how much force to apply during contact. In the [authors’ videos](https://compliant-residual-dagger.github.io/), watch how the robot adjusts the height of a belt to line it up with a groove in a pulley.
 
 Let’s go back to the table and consider **horizontal motion alone**. At $x=0.1$, B commands $+0.03$ and the expert wants $-0.05$. How much should we add to B’s command? The correction is $-0.05-(+0.03)=-0.08$. For the very same movement, the answer to **“How far should the gripper move?”** is $-0.05$, while the answer to **“How much should we change B’s command?”** is $-0.08$.
 

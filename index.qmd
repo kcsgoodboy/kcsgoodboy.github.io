@@ -8,6 +8,15 @@ toc: false
 comments: false
 execute:
   echo: false
+listing:
+  - id: recent-posts
+    contents: posts
+    include:
+      lang: en
+    sort: "date desc"
+    type: grid
+    max-items: 3
+    fields: [image, date, title, description, categories]
 ---
 
 ```{=html}
@@ -139,3 +148,20 @@ execute:
   </div>
 </div>
 ```
+
+::: {.home-container}
+::: {.section-header}
+<h2>Latest Research Notes</h2>
+<a class="section-more" href="blog.html">View all notes &rarr;</a>
+:::
+
+::: {#recent-posts}
+:::
+
+::: {.section-header}
+<h2>Recent Activities</h2>
+<a class="section-more" href="activities.html">View all activities &rarr;</a>
+:::
+
+{{< include contents/generated/recent-activities-en.txt >}}
+:::

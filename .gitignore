@@ -3,6 +3,7 @@
 **/.venv/**
 
 **/*.quarto_ipynb
+contents/generated/
 
 # renv
 renv/library/

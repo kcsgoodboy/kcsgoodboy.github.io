@@ -8,6 +8,15 @@ toc: false
 comments: false
 execute:
   echo: false
+listing:
+  - id: recent-posts
+    contents: posts
+    include:
+      lang: ko
+    sort: "date desc"
+    type: grid
+    max-items: 3
+    fields: [image, date, title, description, categories]
 ---
 
 ```{=html}
@@ -139,3 +148,20 @@ execute:
   </div>
 </div>
 ```
+
+::: {.home-container}
+::: {.section-header}
+<h2>최근 연구 노트</h2>
+<a class="section-more" href="blog.html">전체 글 보기 &rarr;</a>
+:::
+
+::: {#recent-posts}
+:::
+
+::: {.section-header}
+<h2>최근 활동</h2>
+<a class="section-more" href="activities.html">전체 활동 보기 &rarr;</a>
+:::
+
+{{< include contents/generated/recent-activities-ko.txt >}}
+:::
