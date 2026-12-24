@@ -2,8 +2,9 @@
 title: "Data Leakage — 검증 데이터의 49개 샘플을 이미 봤다면?"
 subtitle: "From Tokens to Torque"
 description: "같은 로봇의 다음 동작과 처음 보는 로봇의 동작을 평가할 때 데이터 분할 기준이 어떻게 달라질까?"
-date: '2026-12-23'
+date: '2026-12-24'
 bibliography: ../../contents/references.bib
+image: ./images/Data_Leakage.png
 lang: ko
 categories:
   - From Tokens to Torque

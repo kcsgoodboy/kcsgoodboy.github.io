@@ -2,8 +2,9 @@
 title: "Data Leakage — Has the Model Already Seen 49 of These 50 Readings?"
 subtitle: "From Tokens to Torque"
 description: "How should we split our demonstrations if we want to predict the next move on a familiar robot? What changes if the robot itself is new?"
-date: '2026-12-23'
+date: '2026-12-24'
 bibliography: ../../contents/references.bib
+image: ./images/Data_Leakage.png
 lang: en
 categories:
   - From Tokens to Torque

@@ -12,6 +12,7 @@ execute:
 website:
   site-url: https://kcsgoodboy.github.io/
   repo-url: https://github.com/kcsgoodboy/kcsgoodboy.github.io
+  favicon: contents/images/favicon.png
   title: "Chan's Research Note"
   description: "A practitioner - scholar's research note on AI, Reinforcement Learning, and On-Device AI. Sharing insights from experiments, applications, and theories."
   page-navigation: true
