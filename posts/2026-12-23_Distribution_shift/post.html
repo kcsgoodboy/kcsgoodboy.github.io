@@ -415,7 +415,7 @@ x_{t+1}-x^\star=(1+g)(x_t-x^\star).
 </table>
 <p>On this one frame, the two policies disagree even about which way to move. We could sample the original recordings as many times as we liked and never see that difference.</p>
 <p><strong>Dataset Aggregation (DAgger)</strong> <span class="citation" data-cites="ross2011reduction">(<a href="#ref-ross2011reduction" role="doc-biblioref">Ross, Gordon, and Bagnell 2011</a>)</span> repeats this idea. We collect states the learner encounters, ask the expert which action to take in each of those states, and add the labeled examples to the training set.</p>
-<div id="algo-dagger" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-no-end="false" data-line-number-punc=":" data-pseudocode-number="1" data-comment-delimiter="//" data-indent-size="1.2em" data-line-number="true">
+<div id="algo-dagger" class="pseudocode-container quarto-float" data-indent-size="1.2em" data-caption-prefix="Algorithm" data-pseudocode-number="1" data-no-end="false" data-line-number="true" data-line-number-punc=":" data-comment-delimiter="//">
 <div class="pseudocode">
 \begin{algorithm} \caption{Dataset Aggregation (simplified)} \begin{algorithmic} \State Initialize $\mathcal{D}$ with expert demonstrations \State Fit $\pi$ on $\mathcal{D}$ \For{$i=1,\ldots,K$} \State Collect states $S_i$ by rolling out $\pi$ \State Query the expert for $\pi_E(x)$ at each $x \in S_i$ \State $\mathcal{D} \gets \mathcal{D} \cup \{(x,\pi_E(x)) \mid x\in S_i\}$ \State Refit $\pi$ on $\mathcal{D}$ \EndFor \end{algorithmic} \end{algorithm}
 </div>

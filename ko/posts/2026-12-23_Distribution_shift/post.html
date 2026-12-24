@@ -408,7 +408,7 @@ x_{t+1}-x^\star=(1+g)(x_t-x^\star).
 </table>
 <p>이 한 프레임에서는 두 policy가 움직이려는 방향부터 다르다. 원래 데이터에서 아무리 많은 프레임을 다시 뽑아도 확인하기 어려웠던 차이다.</p>
 <p><strong>Dataset Aggregation(DAgger)</strong> <span class="citation" data-cites="ross2011reduction">(<a href="#ref-ross2011reduction" role="doc-biblioref">Ross, Gordon, 와/과 Bagnell 2011</a>)</span>은 이 아이디어를 반복한다. 학습 중인 policy가 실제로 마주치는 상태를 수집하고, 그 상태에서 expert가 선택할 행동을 기존 데이터에 추가한다.</p>
-<div id="algo-dagger" class="pseudocode-container quarto-float" data-comment-delimiter="//" data-caption-prefix="Algorithm" data-indent-size="1.2em" data-line-number="true" data-pseudocode-number="1" data-no-end="false" data-line-number-punc=":">
+<div id="algo-dagger" class="pseudocode-container quarto-float" data-no-end="false" data-caption-prefix="Algorithm" data-line-number-punc=":" data-comment-delimiter="//" data-indent-size="1.2em" data-pseudocode-number="1" data-line-number="true">
 <div class="pseudocode">
 \begin{algorithm} \caption{Dataset Aggregation (simplified)} \begin{algorithmic} \State Initialize $\mathcal{D}$ with expert demonstrations \State Fit $\pi$ on $\mathcal{D}$ \For{$i=1,\ldots,K$} \State Collect states $S_i$ by rolling out $\pi$ \State Query the expert for $\pi_E(x)$ at each $x \in S_i$ \State $\mathcal{D} \gets \mathcal{D} \cup \{(x,\pi_E(x)) \mid x\in S_i\}$ \State Refit $\pi$ on $\mathcal{D}$ \EndFor \end{algorithmic} \end{algorithm}
 </div>

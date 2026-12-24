@@ -439,7 +439,7 @@ r=\frac{\max(0,W-S)}{W}.
 </table>
 <p>일반적으로 컵을 집어서 다른 곳에 내려놓는 작업을 <strong>pick-and-place</strong>라고 한다. 여기서는 설명을 위해 컵을 집는 동작을 Task A, 내려놓는 동작을 Task B로 나누어 각각 시연했다고 하자. 두 로봇 모두 두 가지 동작을 수행했다. 데모에서 학습에 사용한 부분은 Train, 평가를 위해 남겨 둔 부분은 Test로 표시했다.</p>
 <p>먼저 위쪽에서 <span class="math inline">\(W=200\)</span>, <span class="math inline">\(S=200\)</span>으로 맞춰 보자. 두 window가 공유하는 시점은 0개가 된다. 이 상태에서 아래쪽의 분할 기준을 <strong>무작위 → 에피소드 → 세션 → 장비</strong> 순으로 바꿔 보자. 특히 2번 로봇으로 수집한 S3와 S4가 어디로 이동하는지 살펴보면 좋다.</p>
-<div class="torque-demo" data-demo="/contents/files/day-07-data-leakage.html" data-title="Data Leakage — 입력 시점과 녹화 세션은 얼마나 겹칠까?"></div>
+<div class="torque-demo" data-demo="/contents/files/data-leakage.html" data-title="Data Leakage — 입력 시점과 녹화 세션은 얼마나 겹칠까?"></div>
 <p>무작위 분할을 선택하면 아래쪽에 <strong>4 / 4</strong>가 표시된다. 위에서는 분명히 0개라고 했는데 아래에서는 네 개가 모두 겹친다고 한다. 어떻게 된 걸까?</p>
 <p>위쪽에서 센 것은 두 입력에 공통으로 들어간 <strong>시점의 개수</strong>다. 아래쪽에서는 <strong>학습용과 평가용에 모두 등장한 session의 개수</strong>를 센다. 예를 들어 S1에서 첫 번째 시연을 학습에, 두 번째 시연을 평가에 사용하면 원본 프레임을 하나도 공유하지 않아도, 양쪽 기록의 이름에는 똑같이 S1이 적혀 있다.</p>
 <p>실제로 에피소드를 선택해 봐도 여전히 4 / 4다. 네 session 모두 첫 번째와 두 번째 시연을 나눠서 사용했기 때문이다. 위쪽 슬라이더는 두 입력을 어떻게 자를지 바꾸고, 아래쪽 버튼은 미리 준비한 네 session의 기록을 어느 쪽에 넣을지 바꾼다. 그래서 슬라이더를 움직여도 아래쪽 숫자는 바뀌지 않는다.</p>
