@@ -1,12 +1,14 @@
 ---
 title: "Group Reward & Advantage"
-description: "From RL to Agentic RL"
+subtitle: "From RL to Agentic RL"
+description: Simple RL Example for Group Reward and Advantage
 date: '2026-12-28'
-image: ./images/lab.png
+image: ./images/group_reward.png
 bibliography: ../../contents/references.bib
 reference-section-title: References
 lang: en
 categories:
+  - From RL to Agentic RL
   - Hands-on Lab
   - Reinforcement Learning
   - LLM
