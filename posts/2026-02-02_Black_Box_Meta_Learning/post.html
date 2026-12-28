@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-02-02_Black_Box_Meta_Learning/post.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-02-02_Black_Box_Meta_Learning/post.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-02-02_Black_Box_Meta_Learning/post.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -136,13 +136,13 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="Black-Box Meta-Learning &amp; In-Context Learning – Chan’s Research Note">
 <meta property="og:description" content="Summary of lecture CS330 (2022) Lecture 4. Black-Box Meta-Learning &amp; In-Context Learning">
-<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-02-02_Black_Box_Meta_Learning/images/black_box_meta_learning_overview.en.png">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-02-02_Black_Box_Meta_Learning/images/black_box_meta_learning_overview.en.png.webp">
 <meta property="og:site_name" content="Chan's Research Note">
 <meta property="og:image:height" content="1536">
 <meta property="og:image:width" content="2752">
 <meta name="twitter:title" content="Black-Box Meta-Learning &amp; In-Context Learning – Chan’s Research Note">
 <meta name="twitter:description" content="Summary of lecture CS330 (2022) Lecture 4. Black-Box Meta-Learning &amp; In-Context Learning">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-02-02_Black_Box_Meta_Learning/images/black_box_meta_learning_overview.en.png">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-02-02_Black_Box_Meta_Learning/images/black_box_meta_learning_overview.en.png.webp">
 <meta name="twitter:image-height" content="1536">
 <meta name="twitter:image-width" content="2752">
 <meta name="twitter:card" content="summary_large_image">
@@ -274,7 +274,7 @@ window.Quarto = {
 </div>
 </div>
 </section><section id="lecture-summary-with-notebooklm" class="level2"><h2 class="anchored" data-anchor-id="lecture-summary-with-notebooklm">Lecture Summary with NotebookLM</h2>
-<p><a href="./images/black_box_meta_learning_overview.en.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="./images/black_box_meta_learning_overview.en.png" class="img-fluid"></a></p>
+<p><a href="/posts/2026-02-02_Black_Box_Meta_Learning/images/black_box_meta_learning_overview.en.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="/posts/2026-02-02_Black_Box_Meta_Learning/images/black_box_meta_learning_overview.en.png.webp" class="img-fluid"></a></p>
 </section><section id="one-view-on-the-meta-learning-problem" class="level2"><h2 class="anchored" data-anchor-id="one-view-on-the-meta-learning-problem">One View on the Meta-Learning Problem</h2>
 <p>Before diving into the main topic of this lecture, <strong>Black-Box Meta-Learning</strong>, the professor explained that meta-learning can be viewed as an extension of supervised learning, referencing definitions from her Ph.D. thesis (<span class="citation" data-cites="Finn:EECS-2018-105">Finn (<a href="#ref-Finn:EECS-2018-105" role="doc-biblioref">2018</a>)</span>).</p>
 <div id="tbl-panel" class="quarto-layout-panel anchored">
@@ -364,7 +364,7 @@ Figure 1: Omniglot Dataset
 <p>I have reconstructed the content regarding the two structures of Black-box adaptation mentioned in the lecture notes using Gemini. <a href="#fig-black-box-adaptation" class="quarto-xref">Figure 2</a> illustrates the concepts described above.</p>
 <div id="fig-black-box-adaptation" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-black-box-adaptation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="./images/14p_parameter_estimation_context_vector.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 2: Version 1 vs. Version 2"><img src="./images/14p_parameter_estimation_context_vector.png" class="img-fluid figure-img"></a>
+<a href="/posts/2026-02-02_Black_Box_Meta_Learning/images/14p_parameter_estimation_context_vector.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 2: Version 1 vs. Version 2"><img src="/posts/2026-02-02_Black_Box_Meta_Learning/images/14p_parameter_estimation_context_vector.png.webp" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-black-box-adaptation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 2: Version 1 vs. Version 2
@@ -382,7 +382,7 @@ Figure 2: Version 1 vs. Version 2
 \min_{\theta} \sum_{\mathcal{T}_i} \mathcal{L}(f_{\theta}(\mathcal{D}_i^{tr}), \mathcal{D}_i^{ts})
 \]</span></p>
 <p>Expressed in the form of an algorithm, it is as follows:</p>
-<div class="pseudocode-container quarto-float" data-comment-delimiter="//" data-line-number="true" data-caption-prefix="Algorithm" data-line-number-punc=":" data-no-end="false" data-indent-size="1.2em" data-pseudocode-number="1">
+<div class="pseudocode-container quarto-float" data-comment-delimiter="//" data-line-number="true" data-pseudocode-number="1" data-indent-size="1.2em" data-no-end="false" data-caption-prefix="Algorithm" data-line-number-punc=":">
 <div class="pseudocode">
 \begin{algorithm} \caption{Black Box Meta Learning} \begin{algorithmic} \State Sample task $\mathcal{T}_i$ (or mini-batch of tasks) \State Sample disjoint datasets $\mathcal{D}_i^{tr}, \mathcal{D}_i^{ts}$ from $\mathcal{D}_i$ \State Compute $h_i (\approx \phi_i) \leftarrow f_{\theta}(\mathcal{D}_i^{tr})$ \State Update $\theta$ using $\nabla_{\theta}\mathcal{L}(\phi_i, \mathcal{D}_i^{ts})$ \State Iterate 1~4 \end{algorithmic} \end{algorithm}
 </div>

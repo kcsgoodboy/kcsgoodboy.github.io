@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-03-10_Reward_Learning/post.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-03-10_Reward_Learning/post.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-03-10_Reward_Learning/post.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -137,13 +137,13 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="Reward Learning – Chan’s Research Note">
 <meta property="og:description" content="Summary of lecture CS224R (2025) Lecture 8. Reward Learning">
-<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-03-10_Reward_Learning/images/Reward_Learning_overview.en.png">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-03-10_Reward_Learning/images/Reward_Learning_overview.en.png.webp">
 <meta property="og:site_name" content="Chan's Research Note">
 <meta property="og:image:height" content="1536">
 <meta property="og:image:width" content="2752">
 <meta name="twitter:title" content="Reward Learning – Chan’s Research Note">
 <meta name="twitter:description" content="Summary of lecture CS224R (2025) Lecture 8. Reward Learning">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-03-10_Reward_Learning/images/Reward_Learning_overview.en.png">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-03-10_Reward_Learning/images/Reward_Learning_overview.en.png.webp">
 <meta name="twitter:image-height" content="1536">
 <meta name="twitter:image-width" content="2752">
 <meta name="twitter:card" content="summary_large_image">
@@ -282,7 +282,7 @@ window.Quarto = {
 </div>
 </div>
 </section><section id="lecture-summary-with-notebooklm" class="level2"><h2 class="anchored" data-anchor-id="lecture-summary-with-notebooklm">Lecture Summary with NotebookLM</h2>
-<p><a href="./images/Reward_Learning_overview.en.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="./images/Reward_Learning_overview.en.png" class="img-fluid"></a></p>
+<p><a href="/posts/2026-03-10_Reward_Learning/images/Reward_Learning_overview.en.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="/posts/2026-03-10_Reward_Learning/images/Reward_Learning_overview.en.png.webp" class="img-fluid"></a></p>
 </section><section id="recap" class="level2"><h2 class="anchored" data-anchor-id="recap">Recap</h2>
 <p>In the previous lecture, we covered the concept of Offline Reinforcement Learning. Unlike Online RL, where learning happens through real-time interaction with the environment, the goal of Offline RL is to learn an ideal policy using only a fixed dataset, without collecting new data online. As in off-policy RL with a replay buffer, the challenge is to maximize the expected return of the learned policy (<span class="math inline">\(\pi_{\theta}\)</span>) even when the behavior policy (<span class="math inline">\(\pi_{\beta}\)</span>) that generated the data is unknown.</p>
 <p><span id="eq-off-policy-critic-objective"><span class="math display">\[
@@ -351,7 +351,7 @@ Figure 1: Actual Q function vs. Conservative Q function
 </section><section id="goal-classifiers" class="level2"><h2 class="anchored" data-anchor-id="goal-classifiers">Goal Classifiers</h2>
 <p>An easier alternative to directly learning a reward is to build a <strong>goal classifier</strong> that predicts whether the current state matches a desired goal state.</p>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="./images/15p_goal_classifier.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Example Task: put penscil case behind notebook"><img src="./images/15p_goal_classifier.png" class="img-fluid figure-img" alt="Example Task: put penscil case behind notebook"></a></p>
+<figure class="figure"><p><a href="/posts/2026-03-10_Reward_Learning/images/15p_goal_classifier.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Example Task: put penscil case behind notebook"><img src="/posts/2026-03-10_Reward_Learning/images/15p_goal_classifier.png.webp" class="img-fluid figure-img" alt="Example Task: put penscil case behind notebook"></a></p>
 <figcaption>Example Task: put penscil case behind notebook</figcaption></figure>
 </div>
 <p>The example in the lecture was a robot arm learning to place a pencil case behind a notebook.</p>
@@ -462,7 +462,7 @@ Figure 3
 \max_{\theta} \mathbb{E}_{\tau_{\text{win}}, \tau_{\text{lose}}} [ \log \sigma (r_{\theta}(\tau_{\text{win}}) - r_{\theta}(\tau_{\text{lose}}))]
 \]</span></p>
 <p>The lecture then summarizes the full algorithm:</p>
-<div id="algo-reward-learning" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-line-number="true" data-pseudocode-number="1" data-indent-size="1.2em" data-comment-delimiter="//" data-line-number-punc=":" data-no-end="false">
+<div id="algo-reward-learning" class="pseudocode-container quarto-float" data-line-number="true" data-line-number-punc=":" data-comment-delimiter="//" data-pseudocode-number="1" data-caption-prefix="Algorithm" data-no-end="false" data-indent-size="1.2em">
 <div class="pseudocode">
 \begin{algorithm} \caption{Complete Reward Learning} \begin{algorithmic} \State Given dataset $\{\tau_i\}$, sample batches of $k$ trajectories and ask humans to rank. \State Compute $r_{\theta}(\tau_1), \dots, r_{\theta}(\tau_k)$ under current reward model $r_{\theta}$ \State For all $\big(\begin{smallmatrix}k \\ 2 \end{smallmatrix}\big)$ pairs per batch, compute $\nabla_{\theta} \mathbb{E}_{\tau_{\text{win}}, \tau_{\text{lose}}}[\log \sigma (r_{\theta}(\tau_{\text{win}}) - r_{\theta}(\tau_{\text{lose}}))]$ where $\tau_{\text{win}} &gt; \tau_{\text{lose}}$ \State Update $\theta$ using computed gradient \State Repeat from 2 to 4 \end{algorithmic} \end{algorithm}
 </div>
@@ -474,7 +474,7 @@ Figure 3
 <div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-human" style="flex-basis: 50.0%;justify-content: flex-start;">
 <div id="fig-backflip" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-subfloat-fig figure"><div aria-describedby="fig-backflip-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="./images/27p_humanfeedbackjump.gif" class="lightbox" data-gallery="fig-human" title="Figure 4 (a): Backflip"><img src="./images/27p_humanfeedbackjump.gif" class="img-fluid figure-img" data-ref-parent="fig-human"></a>
+<a href="/posts/2026-03-10_Reward_Learning/images/27p_humanfeedbackjump.gif.webp" class="lightbox" data-gallery="fig-human" title="Figure 4 (a): Backflip"><img src="/posts/2026-03-10_Reward_Learning/images/27p_humanfeedbackjump.gif.webp" class="img-fluid figure-img" data-ref-parent="fig-human"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-backflip-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (a) Backflip

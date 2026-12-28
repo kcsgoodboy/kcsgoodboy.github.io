@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/projects/lablens/index.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/projects/lablens/index.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/projects/lablens/index.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -109,13 +109,13 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <script defer src="../../assets/js/torque-demo.js"></script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="LabLens: Inspect the Rollout, Follow the Evidence">
 <meta property="og:description" content="Project page for LabLens v1.1: an annotation-aware robot episode investigator that links SO-101 trajectory intervals to exact camera frames and deterministic signal statistics through a bounded two-call Gemini 4 Argon loop on Google Cloud.">
-<meta property="og:image" content="https://kcsgoodboy.github.io/projects/lablens/assets/06_evidence_map_overview.png">
+<meta property="og:image" content="https://kcsgoodboy.github.io/projects/lablens/assets/06_evidence_map_overview.png.webp">
 <meta property="og:site_name" content="Chan's Research Note">
 <meta property="og:image:height" content="1080">
 <meta property="og:image:width" content="1920">
 <meta name="twitter:title" content="LabLens: Inspect the Rollout, Follow the Evidence">
 <meta name="twitter:description" content="Project page for LabLens v1.1: an annotation-aware robot episode investigator that links SO-101 trajectory intervals to exact camera frames and deterministic signal statistics through a bounded two-call Gemini 4 Argon loop on Google Cloud.">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/projects/lablens/assets/06_evidence_map_overview.png">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/projects/lablens/assets/06_evidence_map_overview.png.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image-height" content="1080">
 <meta name="twitter:image-width" content="1920">
@@ -229,7 +229,7 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 </section><section id="what-a-raw-log-leaves-out" class="level2"><h2 class="anchored" data-anchor-id="what-a-raw-log-leaves-out">What a raw log leaves out</h2>
 <div class="paper-figure">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/01_startup_T2012.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The supplied context LabLens shows before any model call: source kind, action meaning, outcome rule and operator note, read from episode.json."><img src="assets/01_startup_T2012.png" class="paper-image img-fluid figure-img" alt="The supplied context LabLens shows before any model call: source kind, action meaning, outcome rule and operator note, read from episode.json."></a></p>
+<figure class="figure"><p><a href="/projects/lablens/assets/01_startup_T2012.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The supplied context LabLens shows before any model call: source kind, action meaning, outcome rule and operator note, read from episode.json."><img src="/projects/lablens/assets/01_startup_T2012.png.webp" class="paper-image img-fluid figure-img" alt="The supplied context LabLens shows before any model call: source kind, action meaning, outcome rule and operator note, read from episode.json."></a></p>
 <figcaption>The supplied context LabLens shows before any model call: source kind, action meaning, outcome rule and operator note, read from episode.json.</figcaption></figure>
 </div>
 <div class="paper-media-caption">
@@ -261,7 +261,7 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <div class="paper-result-grid">
 <section id="the-model-picks-the-interval-where-the-failure-happens" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="the-model-picks-the-interval-where-the-failure-happens">The model picks the interval where the failure happens</h3>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/03_live_report_top.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Live report after the two-call run: the answer names samples 1600–1620 first, and the model ID is on the badge and in the receipts."><img src="assets/03_live_report_top.png" class="paper-image img-fluid figure-img" alt="Live report after the two-call run: the answer names samples 1600–1620 first, and the model ID is on the badge and in the receipts."></a></p>
+<figure class="figure"><p><a href="/projects/lablens/assets/03_live_report_top.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Live report after the two-call run: the answer names samples 1600–1620 first, and the model ID is on the badge and in the receipts."><img src="/projects/lablens/assets/03_live_report_top.png.webp" class="paper-image img-fluid figure-img" alt="Live report after the two-call run: the answer names samples 1600–1620 first, and the model ID is on the badge and in the receipts."></a></p>
 <figcaption>Live report after the two-call run: the answer names samples 1600–1620 first, and the model ID is on the badge and in the receipts.</figcaption></figure>
 </div>
 <p>Gemini 4 Argon’s answer: <em>“Inspect model-selected interval [1600, 1620] first, followed by [1535, 1587]. Sampled top-camera images show the can upright on the coaster … through sample 1603, and tipped onto its side on the mat by sample 1620.”</em> The supplied operator note for this episode says the can was set down properly and the gripper then knocked it over; the flagged window is where that happens.</p>
@@ -308,7 +308,7 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <p>The server recomputes every row from <code>trajectory.csv</code>. The model can cite these numbers but cannot produce them.</p>
 </section><section id="hypotheses-stay-hypotheses" class="level3 paper-result-card"><h3 class="anchored" data-anchor-id="hypotheses-stay-hypotheses">Hypotheses stay hypotheses</h3>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/05_visual_hypotheses_receipt.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Visual observations and hypotheses, each with the evidence IDs it rests on and what is missing."><img src="assets/05_visual_hypotheses_receipt.png" class="paper-image img-fluid figure-img" alt="Visual observations and hypotheses, each with the evidence IDs it rests on and what is missing."></a></p>
+<figure class="figure"><p><a href="/projects/lablens/assets/05_visual_hypotheses_receipt.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Visual observations and hypotheses, each with the evidence IDs it rests on and what is missing."><img src="/projects/lablens/assets/05_visual_hypotheses_receipt.png.webp" class="paper-image img-fluid figure-img" alt="Visual observations and hypotheses, each with the evidence IDs it rests on and what is missing."></a></p>
 <figcaption>Visual observations and hypotheses, each with the evidence IDs it rests on and what is missing.</figcaption></figure>
 </div>
 <p>Both hypotheses carry <em>cause unresolved</em> and list the missing evidence: frames between samples 1603 and 1620, contact or force sensing, servo current. <em>Calculation checked ≠ physical cause confirmed.</em></p>
@@ -316,13 +316,13 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/07_evidence_map_frame_node_hold.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Camera node: TOP · sample 1603 (53.43 s) opens the exact decoded frame from both cameras."><img src="assets/07_evidence_map_frame_node_hold.png" class="paper-image img-fluid figure-img" alt="Camera node: TOP · sample 1603 (53.43 s) opens the exact decoded frame from both cameras."></a></p>
+<figure class="figure"><p><a href="/projects/lablens/assets/07_evidence_map_frame_node_hold.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Camera node: TOP · sample 1603 (53.43 s) opens the exact decoded frame from both cameras."><img src="/projects/lablens/assets/07_evidence_map_frame_node_hold.png.webp" class="paper-image img-fluid figure-img" alt="Camera node: TOP · sample 1603 (53.43 s) opens the exact decoded frame from both cameras."></a></p>
 <figcaption>Camera node: TOP · sample 1603 (53.43 s) opens the exact decoded frame from both cameras.</figcaption></figure>
 </div>
 </div>
 <div class="column" style="width:50%;">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/08_evidence_map_numerical_node_hold.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Numerical node: state.wrist_flex (1500–1620) opens the full summary, model ID, CSV hash and tool receipts."><img src="assets/08_evidence_map_numerical_node_hold.png" class="paper-image img-fluid figure-img" alt="Numerical node: state.wrist_flex (1500–1620) opens the full summary, model ID, CSV hash and tool receipts."></a></p>
+<figure class="figure"><p><a href="/projects/lablens/assets/08_evidence_map_numerical_node_hold.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Numerical node: state.wrist_flex (1500–1620) opens the full summary, model ID, CSV hash and tool receipts."><img src="/projects/lablens/assets/08_evidence_map_numerical_node_hold.png.webp" class="paper-image img-fluid figure-img" alt="Numerical node: state.wrist_flex (1500–1620) opens the full summary, model ID, CSV hash and tool receipts."></a></p>
 <figcaption>Numerical node: state.wrist_flex (1500–1620) opens the full summary, model ID, CSV hash and tool receipts.</figcaption></figure>
 </div>
 </div>

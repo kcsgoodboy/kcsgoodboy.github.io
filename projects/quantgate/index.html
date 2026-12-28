@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/projects/quantgate/index.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/projects/quantgate/index.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/projects/quantgate/index.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -133,11 +133,11 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="QuantGate: A Deployment Review for Quantized Robot Policies">
 <meta property="og:description" content="Project page for QuantGate, a Nebius × NVIDIA Global AI Hackathon (Physical AI) entry: one ACT policy on an SO-101 arm, 26 deployable builds on a Jetson Orin Nano Super, and 745 sealed real-arm trials that decide which build to validate next, and why none is approved yet.">
-<meta property="og:image" content="https://kcsgoodboy.github.io/projects/quantgate/contents/images/persona.png">
+<meta property="og:image" content="https://kcsgoodboy.github.io/contents/images/persona.png.webp">
 <meta property="og:site_name" content="Chan's Research Note">
 <meta name="twitter:title" content="QuantGate: A Deployment Review for Quantized Robot Policies">
 <meta name="twitter:description" content="Project page for QuantGate, a Nebius × NVIDIA Global AI Hackathon (Physical AI) entry: one ACT policy on an SO-101 arm, 26 deployable builds on a Jetson Orin Nano Super, and 745 sealed real-arm trials that decide which build to validate next, and why none is approved yet.">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/projects/quantgate/contents/images/persona.png">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/contents/images/persona.png.webp">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="nav-fixed">
@@ -219,7 +219,7 @@ QuantGate: A Deployment Review for Quantized Robot Policies
 <div class="paper-teaser">
 <div class="paper-figure paper-figure-main">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/quantgate_preview.gif" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Same robot, same task: one run succeeds, one fails. Move the can 3 cm and it misses (overhead camera, 4×)."><img src="assets/quantgate_preview.gif" class="paper-image img-fluid figure-img" alt="Same robot, same task: one run succeeds, one fails. Move the can 3 cm and it misses (overhead camera, 4×)."></a></p>
+<figure class="figure"><p><a href="/projects/quantgate/assets/quantgate_preview.gif.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Same robot, same task: one run succeeds, one fails. Move the can 3 cm and it misses (overhead camera, 4×)."><img src="/projects/quantgate/assets/quantgate_preview.gif.webp" class="paper-image img-fluid figure-img" alt="Same robot, same task: one run succeeds, one fails. Move the can 3 cm and it misses (overhead camera, 4×)."></a></p>
 <figcaption>Same robot, same task: one run succeeds, one fails. Move the can 3 cm and it misses (overhead camera, 4×).</figcaption></figure>
 </div>
 <div class="paper-media-caption">
@@ -363,7 +363,7 @@ Non-inferiority against FP32 with Newcombe intervals, a placement tolerance and 
 <p>50 new demonstrations at −4…+4 cm and a 25-minute fine-tune on Nebius Jobs, compared under a rule fixed in advance at positions never in training: <strong>12/12 vs 3/12 at +3 cm</strong> (+75 pp, 95% CI [+38, +91]) and <strong>10/12 vs 2/12 at −3 cm</strong>. At the training mark it is still undecided (22/24 vs 23/24, with a pre-registered replication), so the review does not approve it there.</p>
 </section><section id="how-far-the-fix-reaches-and-the-second-fix" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="how-far-the-fix-reaches-and-the-second-fix">How far the fix reaches, and the second fix</h3>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/reach_on_the_table.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Where the fine-tune works on the table: success out of 12 per start mark for the fine-tuned and old policies, and fine-tune v2 at +6 cm."><img src="assets/reach_on_the_table.png" class="paper-image img-fluid figure-img" alt="Where the fine-tune works on the table: success out of 12 per start mark for the fine-tuned and old policies, and fine-tune v2 at +6 cm."></a></p>
+<figure class="figure"><p><a href="/projects/quantgate/assets/reach_on_the_table.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Where the fine-tune works on the table: success out of 12 per start mark for the fine-tuned and old policies, and fine-tune v2 at +6 cm."><img src="/projects/quantgate/assets/reach_on_the_table.png.webp" class="paper-image img-fluid figure-img" alt="Where the fine-tune works on the table: success out of 12 per start mark for the fine-tuned and old policies, and fine-tune v2 at +6 cm."></a></p>
 <figcaption>Where the fine-tune works on the table: success out of 12 per start mark for the fine-tuned and old policies, and fine-tune v2 at +6 cm.</figcaption></figure>
 </div>
 <p>A new pre-registration mapped the reach of the first fine-tune: <strong>8/12 vs 0/12 at −6 cm</strong>, beyond its demonstrations, but <strong>0/12 vs 0/12 at +6 cm</strong> and <strong>0/12 vs 3/12 with a smaller yellow can at +3 cm</strong>. Fifty more demonstrations (the yellow can, starts at +5 and +7 cm) and a second fine-tune closed both gaps: <strong>12/12 vs 7/12 with the yellow can</strong> and <strong>12/12 vs 2/12 at +6 cm</strong>, again at conditions never in training, with no drop at the trained spot (12/12 vs 12/12).</p>

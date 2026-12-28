@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/projects/quantgate/index.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/projects/quantgate/index.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/projects/quantgate/index.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -57,7 +57,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }
 </style>
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
-<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<link href="/contents/images/favicon.png" rel="icon" type="image/png">
 <script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
@@ -133,11 +133,11 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="QuantGate: A Deployment Review for Quantized Robot Policies">
 <meta property="og:description" content="Nebius × NVIDIA Global AI Hackathon(Physical AI) 출품작 QuantGate의 프로젝트 페이지입니다. SO-101 로봇 팔의 ACT policy 하나를 Jetson Orin Nano Super용 build 26개로 만들고, 745회의 봉인된 실물 시행으로 다음에 검증할 build와 아직 승인할 build가 없는 이유를 판단합니다.">
-<meta property="og:image" content="https://kcsgoodboy.github.io/ko/projects/quantgate/contents/images/persona.png">
+<meta property="og:image" content="https://kcsgoodboy.github.io/contents/images/persona.png.webp">
 <meta property="og:site_name" content="생각많은 소심남의 연구노트">
 <meta name="twitter:title" content="QuantGate: A Deployment Review for Quantized Robot Policies">
 <meta name="twitter:description" content="Nebius × NVIDIA Global AI Hackathon(Physical AI) 출품작 QuantGate의 프로젝트 페이지입니다. SO-101 로봇 팔의 ACT policy 하나를 Jetson Orin Nano Super용 build 26개로 만들고, 745회의 봉인된 실물 시행으로 다음에 검증할 build와 아직 승인할 build가 없는 이유를 판단합니다.">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/ko/projects/quantgate/contents/images/persona.png">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/contents/images/persona.png.webp">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="nav-fixed">
@@ -219,7 +219,7 @@ QuantGate: A Deployment Review for Quantized Robot Policies
 <div class="paper-teaser">
 <div class="paper-figure paper-figure-main">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/quantgate_preview.gif" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="같은 로봇, 같은 작업에서 한 번은 성공하고 한 번은 실패합니다. 캔을 3 cm 옮기면 놓칩니다(위쪽 카메라, 4배속)."><img src="assets/quantgate_preview.gif" class="paper-image img-fluid figure-img" alt="같은 로봇, 같은 작업에서 한 번은 성공하고 한 번은 실패합니다. 캔을 3 cm 옮기면 놓칩니다(위쪽 카메라, 4배속)."></a></p>
+<figure class="figure"><p><a href="/projects/quantgate/assets/quantgate_preview.gif.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="같은 로봇, 같은 작업에서 한 번은 성공하고 한 번은 실패합니다. 캔을 3 cm 옮기면 놓칩니다(위쪽 카메라, 4배속)."><img src="/projects/quantgate/assets/quantgate_preview.gif.webp" class="paper-image img-fluid figure-img" alt="같은 로봇, 같은 작업에서 한 번은 성공하고 한 번은 실패합니다. 캔을 3 cm 옮기면 놓칩니다(위쪽 카메라, 4배속)."></a></p>
 <figcaption>같은 로봇, 같은 작업에서 한 번은 성공하고 한 번은 실패합니다. 캔을 3 cm 옮기면 놓칩니다(위쪽 카메라, 4배속).</figcaption></figure>
 </div>
 <div class="paper-media-caption">
@@ -347,7 +347,7 @@ Newcombe 구간으로 FP32 대비 non-inferiority를 보고, 배치 오차 허�
 <div class="paper-result-grid">
 <section id="비용이-낮다고-승인되는-것은-아닙니다" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="비용이-낮다고-승인되는-것은-아닙니다">비용이 낮다고 승인되는 것은 아닙니다</h3>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/fig_cost_evidence.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Jetson에서 잰 chunk당 GPU 시간과 실물 성공률(Wilson 95%). 왼쪽일수록 저렴하고, 구간은 서로 겹칩니다."><img src="assets/fig_cost_evidence.png" class="paper-image img-fluid figure-img" alt="Jetson에서 잰 chunk당 GPU 시간과 실물 성공률(Wilson 95%). 왼쪽일수록 저렴하고, 구간은 서로 겹칩니다."></a></p>
+<figure class="figure"><p><a href="/projects/quantgate/assets/fig_cost_evidence.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Jetson에서 잰 chunk당 GPU 시간과 실물 성공률(Wilson 95%). 왼쪽일수록 저렴하고, 구간은 서로 겹칩니다."><img src="/projects/quantgate/assets/fig_cost_evidence.png" class="paper-image img-fluid figure-img" alt="Jetson에서 잰 chunk당 GPU 시간과 실물 성공률(Wilson 95%). 왼쪽일수록 저렴하고, 구간은 서로 겹칩니다."></a></p>
 <figcaption>Jetson에서 잰 chunk당 GPU 시간과 실물 성공률(Wilson 95%). 왼쪽일수록 저렴하고, 구간은 서로 겹칩니다.</figcaption></figure>
 </div>
 <p>이 기기에서는 INT8이 아니라 FP16이 가장 빠르고 저렴했습니다. 기기에서 직접 측정해야만 보이는 결과입니다. 하지만 FP32 대비 성공률은 아직 판단할 수 없습니다. arm당 25회로는 성공률 구간 폭이 약 ±28 pp(percentage point, %p)라서 모든 비교가 INSUFFICIENT_EVIDENCE이고, 배포는 HOLD입니다. 사전등록한 ceiling 규칙은 두 arm이 모두 95% 이상이면 표본 수와 상관없이 판단을 보류하게 합니다. 사전등록한 수정 규칙을 쓰면 arm당 약 120회로 성공 기준의 검정력 80%를 얻습니다.</p>
@@ -357,13 +357,13 @@ Newcombe 구간으로 FP32 대비 non-inferiority를 보고, 배치 오차 허�
 <p>precision 효과는 확인되지 않았습니다. 그리퍼의 미끄럼 방지 패드를 떼자 성공이 <strong>8/24</strong>로 떨어졌고, 시작 위치를 3 cm 옮기자 <strong>0/3</strong>이었습니다. INT8이 그리퍼 떨림을 두 배로 늘리는 것처럼 보였지만, 사전등록한 시험에서는 1.3배였고 유의하지 않았습니다(p = 0.12). 그립, 시작 위치, 캔 크기, 카메라 장착 상태를 배포 조건으로 기록해, 실패를 곧바로 build 탓으로 돌리지 않습니다.</p>
 </section><section id="찾고-데이터로-고치고-봉인된-시험으로-다시-확인했습니다" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="찾고-데이터로-고치고-봉인된-시험으로-다시-확인했습니다">찾고, 데이터로 고치고, 봉인된 시험으로 다시 확인했습니다</h3>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/fig_ft_position.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="위치 fine-tune과 기존 policy 비교. 섞인 순서로 held-out 위치마다 12 대 12(학습 위치는 24 대 24), Wilson 95%."><img src="assets/fig_ft_position.png" class="paper-image img-fluid figure-img" alt="위치 fine-tune과 기존 policy 비교. 섞인 순서로 held-out 위치마다 12 대 12(학습 위치는 24 대 24), Wilson 95%."></a></p>
+<figure class="figure"><p><a href="/projects/quantgate/assets/fig_ft_position.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="위치 fine-tune과 기존 policy 비교. 섞인 순서로 held-out 위치마다 12 대 12(학습 위치는 24 대 24), Wilson 95%."><img src="/projects/quantgate/assets/fig_ft_position.png" class="paper-image img-fluid figure-img" alt="위치 fine-tune과 기존 policy 비교. 섞인 순서로 held-out 위치마다 12 대 12(학습 위치는 24 대 24), Wilson 95%."></a></p>
 <figcaption>위치 fine-tune과 기존 policy 비교. 섞인 순서로 held-out 위치마다 12 대 12(학습 위치는 24 대 24), Wilson 95%.</figcaption></figure>
 </div>
 <p>−4…+4 cm에서 새 시연 50개를 모으고 Nebius Jobs에서 25분 동안 fine-tune한 뒤, 학습에 없던 위치에서 미리 정한 규칙으로 비교했습니다. <strong>+3 cm에서 12/12 대 3/12</strong>(+75 pp, 95% CI [+38, +91]), <strong>−3 cm에서 10/12 대 2/12</strong>였습니다. 학습 위치에서는 아직 판단할 수 없어(22/24 대 23/24, 사전등록한 반복 시험 포함), review는 그 위치에서 승인하지 않습니다.</p>
 </section><section id="수정이-닿는-범위와-두-번째-수정" class="level3 paper-result-card paper-result-wide"><h3 class="anchored" data-anchor-id="수정이-닿는-범위와-두-번째-수정">수정이 닿는 범위와 두 번째 수정</h3>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/reach_on_the_table.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="테이블 위에서 fine-tune이 통하는 범위: 시작 위치별 fine-tune과 기존 policy의 12회 중 성공 횟수, 그리고 +6 cm에서의 fine-tune v2."><img src="assets/reach_on_the_table.png" class="paper-image img-fluid figure-img" alt="테이블 위에서 fine-tune이 통하는 범위: 시작 위치별 fine-tune과 기존 policy의 12회 중 성공 횟수, 그리고 +6 cm에서의 fine-tune v2."></a></p>
+<figure class="figure"><p><a href="/projects/quantgate/assets/reach_on_the_table.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="테이블 위에서 fine-tune이 통하는 범위: 시작 위치별 fine-tune과 기존 policy의 12회 중 성공 횟수, 그리고 +6 cm에서의 fine-tune v2."><img src="/projects/quantgate/assets/reach_on_the_table.png.webp" class="paper-image img-fluid figure-img" alt="테이블 위에서 fine-tune이 통하는 범위: 시작 위치별 fine-tune과 기존 policy의 12회 중 성공 횟수, 그리고 +6 cm에서의 fine-tune v2."></a></p>
 <figcaption>테이블 위에서 fine-tune이 통하는 범위: 시작 위치별 fine-tune과 기존 policy의 12회 중 성공 횟수, 그리고 +6 cm에서의 fine-tune v2.</figcaption></figure>
 </div>
 <p>새로 사전등록한 시험으로 첫 fine-tune의 범위를 확인했습니다. 시연 범위를 벗어난 <strong>−6 cm에서는 8/12 대 0/12</strong>였지만, <strong>+6 cm에서는 0/12 대 0/12</strong>, <strong>작은 노란 캔으로 +3 cm에서는 0/12 대 3/12</strong>였습니다. 시연 50개(노란 캔, +5 cm와 +7 cm 시작)를 더 모아 두 번째 fine-tune을 하자 두 약점이 모두 해결됐습니다. <strong>노란 캔에서 12/12 대 7/12</strong>, <strong>+6 cm에서 12/12 대 2/12</strong>였고, 둘 다 학습에 없던 조건입니다. 학습 위치에서도 성능이 떨어지지 않았습니다(12/12 대 12/12).</p>

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-02-10_Q_Learning/post.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-02-10_Q_Learning/post.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-02-10_Q_Learning/post.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -136,13 +136,13 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="Q-Learning – Chan’s Research Note">
 <meta property="og:description" content="Summary of lecture CS224R (2025) Lecture 6. Q-Learning">
-<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-02-10_Q_Learning/images/Q_Learning_overview.en.png">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-02-10_Q_Learning/images/Q_Learning_overview.en.png.webp">
 <meta property="og:site_name" content="Chan's Research Note">
 <meta property="og:image:height" content="1536">
 <meta property="og:image:width" content="2752">
 <meta name="twitter:title" content="Q-Learning – Chan’s Research Note">
 <meta name="twitter:description" content="Summary of lecture CS224R (2025) Lecture 6. Q-Learning">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-02-10_Q_Learning/images/Q_Learning_overview.en.png">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-02-10_Q_Learning/images/Q_Learning_overview.en.png.webp">
 <meta name="twitter:image-height" content="1536">
 <meta name="twitter:image-width" content="2752">
 <meta name="twitter:card" content="summary_large_image">
@@ -283,7 +283,7 @@ window.Quarto = {
 </div>
 </div>
 </section><section id="lecture-summary-with-notebooklm" class="level2"><h2 class="anchored" data-anchor-id="lecture-summary-with-notebooklm">Lecture Summary with NotebookLM</h2>
-<p><a href="./images/Q_Learning_overview.en.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="./images/Q_Learning_overview.en.png" class="img-fluid"></a></p>
+<p><a href="/posts/2026-02-10_Q_Learning/images/Q_Learning_overview.en.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="/posts/2026-02-10_Q_Learning/images/Q_Learning_overview.en.png.webp" class="img-fluid"></a></p>
 </section><section id="recap" class="level2"><h2 class="anchored" data-anchor-id="recap">Recap</h2>
 <p>To set the stage for this post, let’s briefly review the concepts covered in previous lectures.</p>
 <div id="fig-value-function" class="quarto-layout-panel">
@@ -404,7 +404,7 @@ Policy Iteration
 <p>This series of steps—estimating expected future returns using the updated value function and updating the policy based on those estimates—is similar to the processes of Policy Gradient or Actor-Critic methods introduced earlier. The key difference lies in how the policy is defined. In previous methods, the policy dictating the action was defined as a separate entity called an Actor (or policy network). In contrast, as shown in <a href="#eq-greedy-policy" class="quarto-xref">Equation 3</a>, Q-Learning sidesteps this entirely: as long as we can find the action that yields the highest Q-value in the current state <span class="math inline">\(s\)</span> (<span class="math inline">\(\arg \max_a Q(s, a)\)</span>), we will naturally discover the optimal policy for the given environment.</p>
 </section><section id="from-actor-critic-to-critic-only" class="level2"><h2 class="anchored" data-anchor-id="from-actor-critic-to-critic-only">From Actor-Critic to Critic only</h2>
 <p>To summarize the previous points: if we can accurately estimate the value function <span class="math inline">\(Q(s, a)\)</span>—the expected return of taking a specific action <span class="math inline">\(a\)</span> in the current state <span class="math inline">\(s\)</span>—we can deduce the ideal policy. This approach of learning a policy purely based on the Q-function is known as <strong>Q-Learning</strong> (<a href="#algo-Q-Learning" class="quarto-xref">Algorithm 1</a>).</p>
-<div id="algo-Q-Learning" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-indent-size="1.2em" data-line-number="true" data-no-end="false" data-comment-delimiter="//" data-line-number-punc=":" data-pseudocode-number="1">
+<div id="algo-Q-Learning" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-no-end="false" data-line-number-punc=":" data-indent-size="1.2em" data-line-number="true" data-pseudocode-number="1" data-comment-delimiter="//">
 <div class="pseudocode">
 \begin{algorithm} \caption{Q-Learning with Replay Buffer / (SARSA-style) TD target} \begin{algorithmic} \State take action $a \sim \pi(a \vert s)$, get $(s, a, s', r)$, store in $\mathcal{R}$ \State sample a batch $\{s_i, a_i, r_i, s_i'\}$ from buffer $\mathcal{R}$ \State $\hat{Q}_{\phi}^{\pi}$ using targets $y_i = r_i + \gamma \hat{Q}_{\phi}^{\pi}(s_i', a_i')$ from $a_i' \sim \pi(\cdot \vert s_i')$ \State define new policy $\pi(a_t \vert s_t) = \begin{cases} 1 &amp; \text{if } a_t = \arg \max_{a} \hat{Q}_{\phi}(s_t, a) \\ 0 &amp; \text{otherwise} \end{cases}$ \State Iterate from step 1 to 4 until finding optimal policy \end{algorithmic} \end{algorithm}
 </div>
@@ -420,7 +420,7 @@ Q^{\pi^*}(s, a) = r(s, a) + \gamma \mathbb{E}_{s' \sim p(\cdot \vert s, a)} [\ma
 \tag{4}\]</span></span></p>
 <p>Consequently, the next action <span class="math inline">\(a'\)</span> to be taken in the next state <span class="math inline">\(s'\)</span> is precisely the action that maximizes the Q-function, allowing us to compute it directly through the function itself. This redefined equation, assuming an optimal policy, is known as the <strong>Bellman Optimality Equation</strong>. All of this is possible precisely because the Q-function alone is sufficient for decision-making.</p>
 <p>Based on this concept, we can refine the previously defined Q-Learning algorithm as follows:</p>
-<div id="algo-improved-Q-Learning" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-indent-size="1.2em" data-line-number="true" data-no-end="false" data-comment-delimiter="//" data-line-number-punc=":" data-pseudocode-number="2">
+<div id="algo-improved-Q-Learning" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-no-end="false" data-line-number-punc=":" data-indent-size="1.2em" data-line-number="true" data-pseudocode-number="2" data-comment-delimiter="//">
 <div class="pseudocode">
 \begin{algorithm} \caption{Improved Q-Learning with Replay Buffer} \begin{algorithmic} \State take action $a \sim \pi(a \vert s)$, get $(s, a, s', r)$, store in $\mathcal{R}$ \State sample a batch $\{s_i, a_i, r_i, s_i'\}$ from buffer $\mathcal{R}$ \State $\hat{Q}_{\phi}$ using targets ${\color{red} y_i = r_i + \gamma \max_{a'} \hat{Q}_{\phi}(s_i', a')}$ \State define new policy $\pi(a_t \vert s_t) = \begin{cases} 1 &amp; \text{if } a_t = \arg \max_{a} \hat{Q}_{\phi}(s_t, a) \\ 0 &amp; \text{otherwise} \end{cases}$ \State Iterate from step 1 to 4 until finding optimal policy \end{algorithmic} \end{algorithm}
 </div>
@@ -475,7 +475,7 @@ Why Q, not V?
 <p>This formula might look familiar—it is essentially the Softmax function applied to the current Q-function. By going through this normalization process, the relative magnitudes of the given Q-values are converted into probabilities. Consequently, by transforming the Q-function into a probability distribution and sampling actions from it, the agent doesn’t act purely randomly like in Epsilon-Greedy. Instead, it explores more efficiently by prioritizing actions that “look promising.”</p>
 <p>However, this method presents an implementation challenge. To express the softmax function as a probability distribution, the value for each possible action must be explicitly defined. This is straightforward in environments with discrete action spaces, but in environments with continuous action spaces, computing these probabilities—and particularly calculating the denominator over an infinite number of actions—is extremely difficult. Specifically, finding the <span class="math inline">\(\arg \max_a Q(s, a)\)</span> does not typically yield a closed-form solution. In such continuous cases, it is more common to simply add Gaussian noise to the deterministic action or employ separate sampling-based optimization techniques.</p>
 <p>Incorporating all the concepts discussed so far, the final formulation of Q-Learning, which learns from trajectories sampled from a Replay Buffer, is defined as follows:</p>
-<div id="algo-full-Q-Learning" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-indent-size="1.2em" data-line-number="true" data-no-end="false" data-comment-delimiter="//" data-line-number-punc=":" data-pseudocode-number="3">
+<div id="algo-full-Q-Learning" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-no-end="false" data-line-number-punc=":" data-indent-size="1.2em" data-line-number="true" data-pseudocode-number="3" data-comment-delimiter="//">
 <div class="pseudocode">
 \begin{algorithm} \caption{Full Q-Learning with Replay Buffer} \begin{algorithmic} \State collect data $\{(s_i, a_i, r_i, s_i')\}$ using some policy, add it to $\mathcal{R}$ \Forall{K} \State sample a batch $(s_i, a_i, r_i, s_i')$ from $\mathcal{R}$ \State $\phi \leftarrow - \alpha \sum_i \frac{d Q_{\phi}}{d \phi} (s_i, a_i) (Q_{\phi}(s_i, a_i) - [r(s_i, a_i) + \gamma \max_{a'}Q_{\phi}(s_i', a_i')])$ \EndFor \end{algorithmic} \end{algorithm}
 </div>
@@ -498,7 +498,7 @@ Figure 3: Policy Iteration
 <p>This might be acceptable if the Q-function converged smoothly and didn’t fluctuate significantly across different states. However, neural networks are highly sensitive to factors like parameter initialization and recent parameter updates. Consequently, the target value shifts concurrently with the network updates, leading to a phenomenon known as the <strong>“Moving Target”</strong> problem. Simply put, the “answer key” keeps changing while the model is actively trying to learn it.</p>
 <p>To solve this, the authors proposed fixing the network used to calculate the target values, only updating it periodically after a certain number of training steps. This ensures that the target Q-value changes much more slowly, resulting in a significantly more stable training process.</p>
 <p>To implement this, they introduced a separate neural network structurally identical to the main network being trained. Using the paper’s terminology, they deployed a dedicated target network solely for calculating target values. This target network is kept “frozen” during the continuous gradient updates of the main network, and its parameters are only periodically synchronized (copied over) from the main network.</p>
-<div id="algo-full-Q-Learning-target-network" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-indent-size="1.2em" data-line-number="true" data-no-end="false" data-comment-delimiter="//" data-line-number-punc=":" data-pseudocode-number="4">
+<div id="algo-full-Q-Learning-target-network" class="pseudocode-container quarto-float" data-caption-prefix="Algorithm" data-no-end="false" data-line-number-punc=":" data-indent-size="1.2em" data-line-number="true" data-pseudocode-number="4" data-comment-delimiter="//">
 <div class="pseudocode">
 \begin{algorithm} \caption{Q-Learning with Replay Buffer and target network} \begin{algorithmic} \State save target network parameters: ${\color{red}\phi'} \leftarrow \phi$ \Forall{N} \State collect data $\{(s_i, a_i, r_i, s_i')\}$ using some policy, add it to $\mathcal{R}$ \Forall{K} \State sample a batch $(s_i, a_i, r_i, s_i')$ from $\mathcal{R}$ \State $\phi \leftarrow \phi - \alpha \sum_i \nabla_{\phi} Q_{\phi}(s_i, a_i) \left( Q_{\phi}(s_i, a_i) - [r(s_i, a_i) + \gamma \max_{a'} {\color{red}Q_{\phi'}(s_i', a_i')}] \right)$ \EndFor \EndFor \end{algorithmic} \end{algorithm}
 </div>
@@ -506,7 +506,7 @@ Figure 3: Policy Iteration
 <p>Compared to <a href="#algo-full-Q-Learning" class="quarto-xref">Algorithm 3</a>, the defining difference in <a href="#algo-full-Q-Learning-target-network" class="quarto-xref">Algorithm 4</a> is the introduction of a separate target network <span class="math inline">\(\phi'\)</span>, which is kept in a frozen state until the periodic network update occurs.</p>
 <div id="fig-dqn-result" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-dqn-result-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="./images/19p_dqn_result.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure 4: Result of DQN"><img src="./images/19p_dqn_result.png" class="img-fluid figure-img"></a>
+<a href="/posts/2026-02-10_Q_Learning/images/19p_dqn_result.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure 4: Result of DQN"><img src="/posts/2026-02-10_Q_Learning/images/19p_dqn_result.png.webp" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dqn-result-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 4: Result of DQN
@@ -565,7 +565,7 @@ Q_{\phi_B}(s, a) &amp;\leftarrow r + \gamma Q_{\phi_A}(s', \arg \max_{a'}Q_{\phi
 </div>
 <p>The foundational work from <span class="citation" data-cites="mnih2013playing">Mnih et al. (<a href="#ref-mnih2013playing" role="doc-biblioref">2013</a>)</span> was further refined and subsequently published in the journal Nature in 2015 (<span class="citation" data-cites="mnih2015humanlevel">Mnih et al. (<a href="#ref-mnih2015humanlevel" role="doc-biblioref">2015</a>)</span>). The results presented in this landmark paper were groundbreaking, demonstrating that an agent trained strictly with Q-Learning could achieve superhuman performance across the vast majority of classic Atari games. Alongside the highly publicized success of AlphaGo (<span class="citation" data-cites="Silver_2016">Silver et al. (<a href="#ref-Silver_2016" role="doc-biblioref">2016</a>)</span>) during that era, this paper remains one of the most iconic milestones proving the immense potential and real-world efficacy of Deep RL.</p>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="./images/26p_qt_opt.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="QT-Opt"><img src="./images/26p_qt_opt.png" class="img-fluid figure-img" alt="QT-Opt"></a></p>
+<figure class="figure"><p><a href="/posts/2026-02-10_Q_Learning/images/26p_qt_opt.png.webp" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="QT-Opt"><img src="/posts/2026-02-10_Q_Learning/images/26p_qt_opt.png.webp" class="img-fluid figure-img" alt="QT-Opt"></a></p>
 <figcaption>QT-Opt</figcaption></figure>
 </div>
 <p>Furthermore, the lecture shared a compelling case study (<span class="citation" data-cites="kalashnikov2018scalable">Kalashnikov et al. (<a href="#ref-kalashnikov2018scalable" role="doc-biblioref">2018</a>)</span>) highlighting that the capabilities of Q-Learning extend far beyond virtual environments and video games; it can be effectively deployed for real-world, physical robot control. This paper introduced the <strong>QT-Opt</strong> algorithm, which trained a robust Q-function using a massive real-world dataset of robotic arm grasping attempts. As a result, the model successfully generalized its learned policy to execute a wide variety of complex grasping tasks in the physical world.</p>

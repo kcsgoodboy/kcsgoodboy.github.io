@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/post.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/post.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/post.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -58,7 +58,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }
 </style>
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
-<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<link href="/contents/images/favicon.png" rel="icon" type="image/png">
 <script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
@@ -134,13 +134,13 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="Coralboard Hands-on Lab — NPU를 활용한 첫 추론 및 int8 점수 읽기 – 생각많은 소심남의 연구노트">
 <meta property="og:description" content="MobileNetV2를 Coralboard의 NPU에서 돌리고, 출력된 점수를 int8로 되돌려 읽어 보는 과정">
-<meta property="og:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png">
 <meta property="og:site_name" content="생각많은 소심남의 연구노트">
 <meta property="og:image:height" content="452">
 <meta property="og:image:width" content="452">
 <meta name="twitter:title" content="Coralboard Hands-on Lab — NPU를 활용한 첫 추론 및 int8 점수 읽기 – 생각많은 소심남의 연구노트">
 <meta name="twitter:description" content="MobileNetV2를 Coralboard의 NPU에서 돌리고, 출력된 점수를 int8로 되돌려 읽어 보는 과정">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png">
 <meta name="twitter:image-height" content="452">
 <meta name="twitter:image-width" content="452">
 <meta name="twitter:card" content="summary_large_image">
@@ -351,7 +351,7 @@ window.Quarto = {
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">adb</span> forward tcp:8080 tcp:8080</span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>호스트의 브라우저에서 <code>http://localhost:8080</code>을 열면 다음과 같은 화면이 나온다.</p>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="./images/run_web_goldfish.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="run_web.py로 본 분류 결과."><img src="./images/run_web_goldfish.png" class="img-fluid figure-img" alt="run_web.py로 본 분류 결과."></a></p>
+<figure class="figure"><p><a href="/posts/2026-12-24_Coralboard_First_Inference/images/run_web_goldfish.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="run_web.py로 본 분류 결과."><img src="/posts/2026-12-24_Coralboard_First_Inference/images/run_web_goldfish.png" class="img-fluid figure-img" alt="run_web.py로 본 분류 결과."></a></p>
 <figcaption><code>run_web.py</code>로 본 분류 결과.</figcaption></figure>
 </div>
 <p>결과를 확인하면 점수는 <code>run_cli.py</code>와 같은 0.53인데, 시간은 9.4 ms로 열 번 반복한 값(8.022 ms)보다 느리다. 사실 이 측정은 웹 서버와 함께 실행한 프로세스에서 한 번만 잰 값이기 때문에 비교 조건이 다르다. 그래서 정확한 이유는 따로 확인하지 않았다.</p>
@@ -495,19 +495,19 @@ p=\frac{q-(-128)}{256}
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="./images/goldfish_input.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="원본 입력 (224×224)"><img src="./images/goldfish_input.png" class="img-fluid figure-img"></a></p>
+<figure class="figure"><p><a href="/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_input.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="원본 입력 (224×224)"><img src="/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_input.png" class="img-fluid figure-img"></a></p>
 <figcaption>원본 입력 (224×224)</figcaption></figure>
 </div>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="./images/goldfish_minus127.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="127을 뺀 경우"><img src="./images/goldfish_minus127.png" class="img-fluid figure-img"></a></p>
+<figure class="figure"><p><a href="/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="127을 뺀 경우"><img src="/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus127.png" class="img-fluid figure-img"></a></p>
 <figcaption>127을 뺀 경우</figcaption></figure>
 </div>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="./images/goldfish_minus128.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="128을 뺀 경우"><img src="./images/goldfish_minus128.png" class="img-fluid figure-img"></a></p>
+<figure class="figure"><p><a href="/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus128.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="128을 뺀 경우"><img src="/posts/2026-12-24_Coralboard_First_Inference/images/goldfish_minus128.png" class="img-fluid figure-img"></a></p>
 <figcaption>128을 뺀 경우</figcaption></figure>
 </div>
 </div>

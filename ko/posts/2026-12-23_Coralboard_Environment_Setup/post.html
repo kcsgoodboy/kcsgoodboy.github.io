@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-23_Coralboard_Environment_Setup/post.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Coralboard_Environment_Setup/post.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Coralboard_Environment_Setup/post.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -58,7 +58,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }
 </style>
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
-<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<link href="/contents/images/favicon.png" rel="icon" type="image/png">
 <script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
@@ -109,11 +109,11 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <script defer src="../../assets/js/torque-demo.js"></script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="Coralboard Hands-on Lab — 환경 셋업, 빈 microSD 카드에서 첫 PASS까지 – 생각많은 소심남의 연구노트">
 <meta property="og:description" content="Coralboard SL에 이미지를 굽고 adb와 네트워크를 연결한 뒤, 예제 저장소의 테스트가 NPU에서 잘 동작하는지 확인하는 일련의 과정에 대한 기술">
-<meta property="og:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_box.jpg">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_box.jpg">
 <meta property="og:site_name" content="생각많은 소심남의 연구노트">
 <meta name="twitter:title" content="Coralboard Hands-on Lab — 환경 셋업, 빈 microSD 카드에서 첫 PASS까지 – 생각많은 소심남의 연구노트">
 <meta name="twitter:description" content="Coralboard SL에 이미지를 굽고 adb와 네트워크를 연결한 뒤, 예제 저장소의 테스트가 NPU에서 잘 동작하는지 확인하는 일련의 과정에 대한 기술">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_box.jpg">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_box.jpg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="floating nav-fixed">
@@ -272,13 +272,13 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="./images/coralboard_box.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Coralboard와 Sense Add-on의 상자"><img src="./images/coralboard_box.jpg" class="img-fluid figure-img"></a></p>
+<figure class="figure"><p><a href="/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_box.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Coralboard와 Sense Add-on의 상자"><img src="/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_box.jpg" class="img-fluid figure-img"></a></p>
 <figcaption>Coralboard와 Sense Add-on의 상자</figcaption></figure>
 </div>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="./images/coralboard_back.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="보드 뒷면"><img src="./images/coralboard_back.jpg" class="img-fluid figure-img"></a></p>
+<figure class="figure"><p><a href="/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_back.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="보드 뒷면"><img src="/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_back.jpg" class="img-fluid figure-img"></a></p>
 <figcaption>보드 뒷면</figcaption></figure>
 </div>
 </div>
@@ -333,7 +333,7 @@ Google I/O Edition이라면
 <p><strong>전원을 뺀 상태에서</strong> microSD 슬롯(②)에 카드를 꽂고, 보드 오른쪽 아래의 USB-C 단자(①)를 호스트에 연결한다. 사실 호스트와 연결할 수 있는 단자가 USB-C 하나뿐이기 때문에 이 케이블 하나로 전원, <code>adb</code>, 네트워크를 모두 써야 한다. 별도의 peripheral은 USB-A 단자(③)에 연결하면 되는데, 이 단자가 공급하는 전류는 0.6 A 정도라서 여러 개를 연결해야 할 경우 별도 전원이 있는 USB hub를 쓰는 편이 좋다. (참고로 앞에서 잠깐 소개한 Grinn Sense Add-on은 pin을 통해서 보드와 통신이 이뤄지기 때문에 USB와 관련이 없다.) 처음 USB를 꽂으면 부팅이 이뤄지는데 대략 50초쯤 걸린다.</p>
 <div id="fig-front" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-front-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="./images/coralboard_front.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="그림 2: Coralboard SL의 앞면. ① USB-C(전원, adb, 네트워크) ② microSD 슬롯 ③ USB-A ④ 20핀 헤더 ⑤ M.2 슬롯(Wi-Fi 모듈용) ⑥ RESET 버튼. 일련번호는 가렸다."><img src="./images/coralboard_front.jpg" class="img-fluid figure-img" style="width:85.0%"></a>
+<a href="/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_front.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="그림 2: Coralboard SL의 앞면. ① USB-C(전원, adb, 네트워크) ② microSD 슬롯 ③ USB-A ④ 20핀 헤더 ⑤ M.2 슬롯(Wi-Fi 모듈용) ⑥ RESET 버튼. 일련번호는 가렸다."><img src="/posts/2026-12-23_Coralboard_Environment_Setup/images/coralboard_front.jpg" class="img-fluid figure-img" style="width:85.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-front-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 그림 2: Coralboard SL의 앞면. ① USB-C(전원, <code>adb</code>, 네트워크) ② microSD 슬롯 ③ USB-A ④ 20핀 헤더 ⑤ M.2 슬롯(Wi-Fi 모듈용) ⑥ RESET 버튼. 일련번호는 가렸다.
@@ -394,7 +394,7 @@ adb가 끝내 안 된다면: 시리얼 콘솔
 <div class="callout-body-container callout-body">
 <p>3.3 V USB-TTL 어댑터를 보드의 20핀 헤더(④)에 연결한다. 4번이 GND, 6번이 보드의 TX, 8번이 RX다. 신호 이름은 보드 뒷면에 인쇄되어 있다.</p>
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="./images/header_labels.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="보드 뒷면의 20핀 헤더. 앞면에서 보면 좌우가 반대다."><img src="./images/header_labels.jpg" class="img-fluid figure-img" style="width:70.0%" alt="보드 뒷면의 20핀 헤더. 앞면에서 보면 좌우가 반대다."></a></p>
+<figure class="figure"><p><a href="/posts/2026-12-23_Coralboard_Environment_Setup/images/header_labels.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="보드 뒷면의 20핀 헤더. 앞면에서 보면 좌우가 반대다."><img src="/posts/2026-12-23_Coralboard_Environment_Setup/images/header_labels.jpg" class="img-fluid figure-img" style="width:70.0%" alt="보드 뒷면의 20핀 헤더. 앞면에서 보면 좌우가 반대다."></a></p>
 <figcaption>보드 뒷면의 20핀 헤더. 앞면에서 보면 좌우가 반대다.</figcaption></figure>
 </div>
 <p>TX와 RX가 두 쌍 있는데, 콘솔로 쓰는 것은 GND 바로 옆에 있는 쌍이다. Sense Add-on을 끼워 헤더가 가려졌다면 애드온의 3핀 UART 헤더(J4)를 쓴다. 이때는 1번이 TX, 2번이 RX, 3번이 GND다. TX와 RX는 서로 교차해서 연결하고, 보드의 전원은 그대로 USB-C로 공급한다.</p>

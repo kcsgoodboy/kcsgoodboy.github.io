@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/post.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Distribution_shift/post.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-23_Distribution_shift/post.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -134,13 +134,13 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places? – Chan’s Research Note">
 <meta property="og:description" content="Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?">
-<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/images/Distribution_Shift_overview.png">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/images/Distribution_Shift_overview.png.webp">
 <meta property="og:site_name" content="Chan's Research Note">
 <meta property="og:image:height" content="1512">
 <meta property="og:image:width" content="2688">
 <meta name="twitter:title" content="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places? – Chan’s Research Note">
 <meta name="twitter:description" content="Two policies make the same prediction error on every demonstration. What happens when we let each one control the robot, and which demonstration should we ask for next?">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/images/Distribution_Shift_overview.png">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/images/Distribution_Shift_overview.png.webp">
 <meta name="twitter:image-height" content="1512">
 <meta name="twitter:image-width" content="2688">
 <meta name="twitter:card" content="summary_large_image">
@@ -415,7 +415,7 @@ x_{t+1}-x^\star=(1+g)(x_t-x^\star).
 </table>
 <p>On this one frame, the two policies disagree even about which way to move. We could sample the original recordings as many times as we liked and never see that difference.</p>
 <p><strong>Dataset Aggregation (DAgger)</strong> <span class="citation" data-cites="ross2011reduction">(<a href="#ref-ross2011reduction" role="doc-biblioref">Ross, Gordon, and Bagnell 2011</a>)</span> repeats this idea. We collect states the learner encounters, ask the expert which action to take in each of those states, and add the labeled examples to the training set.</p>
-<div id="algo-dagger" class="pseudocode-container quarto-float" data-line-number-punc=":" data-pseudocode-number="1" data-comment-delimiter="//" data-caption-prefix="Algorithm" data-indent-size="1.2em" data-line-number="true" data-no-end="false">
+<div id="algo-dagger" class="pseudocode-container quarto-float" data-indent-size="1.2em" data-no-end="false" data-comment-delimiter="//" data-line-number="true" data-caption-prefix="Algorithm" data-line-number-punc=":" data-pseudocode-number="1">
 <div class="pseudocode">
 \begin{algorithm} \caption{Dataset Aggregation (simplified)} \begin{algorithmic} \State Initialize $\mathcal{D}$ with expert demonstrations \State Fit $\pi$ on $\mathcal{D}$ \For{$i=1,\ldots,K$} \State Collect states $S_i$ by rolling out $\pi$ \State Query the expert for $\pi_E(x)$ at each $x \in S_i$ \State $\mathcal{D} \gets \mathcal{D} \cup \{(x,\pi_E(x)) \mid x\in S_i\}$ \State Refit $\pi$ on $\mathcal{D}$ \EndFor \end{algorithmic} \end{algorithm}
 </div>

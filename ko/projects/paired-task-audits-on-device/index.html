@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/projects/paired-task-audits-on-device/index.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/projects/paired-task-audits-on-device/index.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/projects/paired-task-audits-on-device/index.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -57,7 +57,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }
 </style>
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
-<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<link href="/contents/images/favicon.png" rel="icon" type="image/png">
 <script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
@@ -108,11 +108,11 @@ gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
 <script defer src="../../assets/js/torque-demo.js"></script><link rel="stylesheet" href="../../assets/css/styles.css">
 <meta property="og:title" content="Same Policy, Different Artifacts: Paired Task Audits for On-Device Neural Control">
 <meta property="og:description" content="NeurIPS 2026 ODI 워크숍 논문의 프로젝트 페이지입니다. INT8 label은 controller 하나를 가리키지 않으므로, 컴파일된 artifact를 실제 Edge TPU와 Hailo-8 가속기 위의 paired task outcome으로 판정합니다.">
-<meta property="og:image" content="https://kcsgoodboy.github.io/ko/projects/paired-task-audits-on-device/contents/images/persona.png">
+<meta property="og:image" content="https://kcsgoodboy.github.io/contents/images/persona.png.webp">
 <meta property="og:site_name" content="생각많은 소심남의 연구노트">
 <meta name="twitter:title" content="Same Policy, Different Artifacts: Paired Task Audits for On-Device Neural Control">
 <meta name="twitter:description" content="NeurIPS 2026 ODI 워크숍 논문의 프로젝트 페이지입니다. INT8 label은 controller 하나를 가리키지 않으므로, 컴파일된 artifact를 실제 Edge TPU와 Hailo-8 가속기 위의 paired task outcome으로 판정합니다.">
-<meta name="twitter:image" content="https://kcsgoodboy.github.io/ko/projects/paired-task-audits-on-device/contents/images/persona.png">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/contents/images/persona.png.webp">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="nav-fixed">
@@ -190,7 +190,7 @@ Same Policy, Different Artifacts: Paired Task Audits for On-Device Neural Contro
 <p>LG Electronics</p>
 </div>
 <div class="paper-links">
-<p><a class="paper-button" href="https://openreview.net/forum?id=gvQyNdXzRc"><i class="fas fa-file-alt"></i> 논문과 리뷰 (OpenReview)</a> <a class="paper-button" href="assets/odi2026_poster.pdf"><i class="fas fa-image"></i> 포스터 (PDF, 61 × 85 cm)</a> <a class="paper-button" href="https://github.com/goodboychan/odi-paired-task-audits"><i class="fab fa-github"></i> 코드와 기록 (Apache 2.0)</a> <a class="paper-button" href="https://huggingface.co/chans/odi-paired-task-audits"><i class="fas fa-cubes"></i> 정책과 컴파일 산출물 (Hugging Face)</a></p>
+<p><a class="paper-button" href="https://openreview.net/forum?id=gvQyNdXzRc"><i class="fas fa-file-alt"></i> 논문과 리뷰 (OpenReview)</a> <a class="paper-button" href="/projects/paired-task-audits-on-device/assets/odi2026_poster.pdf"><i class="fas fa-image"></i> 포스터 (PDF, 61 × 85 cm)</a> <a class="paper-button" href="https://github.com/goodboychan/odi-paired-task-audits"><i class="fab fa-github"></i> 코드와 기록 (Apache 2.0)</a> <a class="paper-button" href="https://huggingface.co/chans/odi-paired-task-audits"><i class="fas fa-cubes"></i> 정책과 컴파일 산출물 (Hugging Face)</a></p>
 </div>
 </div>
 <section id="요약" class="level2"><h2 class="anchored" data-anchor-id="요약">요약</h2>
@@ -200,7 +200,7 @@ Same Policy, Different Artifacts: Paired Task Audits for On-Device Neural Contro
 <div class="paper-teaser">
 <div class="paper-figure paper-figure-main">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/reach_fp32_vs_artifact.gif" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="같은 시작 상태를 기록된 action으로 재생한 장면. FP32 policy(왼쪽)는 goal에 도달하고, phase middle row로 calibration한 Hailo-8 artifact(오른쪽)는 goal에서 멀어집니다."><img src="assets/reach_fp32_vs_artifact.gif" class="paper-image img-fluid figure-img" alt="같은 시작 상태를 기록된 action으로 재생한 장면. FP32 policy(왼쪽)는 goal에 도달하고, phase middle row로 calibration한 Hailo-8 artifact(오른쪽)는 goal에서 멀어집니다."></a></p>
+<figure class="figure"><p><a href="/projects/paired-task-audits-on-device/assets/reach_fp32_vs_artifact.gif" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="같은 시작 상태를 기록된 action으로 재생한 장면. FP32 policy(왼쪽)는 goal에 도달하고, phase middle row로 calibration한 Hailo-8 artifact(오른쪽)는 goal에서 멀어집니다."><img src="/projects/paired-task-audits-on-device/assets/reach_fp32_vs_artifact.gif" class="paper-image img-fluid figure-img" alt="같은 시작 상태를 기록된 action으로 재생한 장면. FP32 policy(왼쪽)는 goal에 도달하고, phase middle row로 calibration한 Hailo-8 artifact(오른쪽)는 goal에서 멀어집니다."></a></p>
 <figcaption>같은 시작 상태를 기록된 action으로 재생한 장면. FP32 policy(왼쪽)는 goal에 도달하고, phase middle row로 calibration한 Hailo-8 artifact(오른쪽)는 goal에서 멀어집니다.</figcaption></figure>
 </div>
 <div class="paper-media-caption">
@@ -418,7 +418,7 @@ SAC FetchReach policy 하나, ONNX export 하나, toolchain–device 경로 하�
 </section><section id="실패한-artifact는-reach를-어떻게-바꾸는가" class="level2"><h2 class="anchored" data-anchor-id="실패한-artifact는-reach를-어떻게-바꾸는가">실패한 artifact는 reach를 어떻게 바꾸는가</h2>
 <div class="paper-figure">
 <div class="quarto-figure quarto-figure-center">
-<figure class="figure"><p><a href="assets/filmstrip.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="위 장면의 세 순간. 윗줄은 FP32 policy, 아랫줄은 Hailo-8 artifact. 각 프레임에 step과 goal까지의 거리를 적었습니다."><img src="assets/filmstrip.png" class="paper-image img-fluid figure-img" alt="위 장면의 세 순간. 윗줄은 FP32 policy, 아랫줄은 Hailo-8 artifact. 각 프레임에 step과 goal까지의 거리를 적었습니다."></a></p>
+<figure class="figure"><p><a href="/projects/paired-task-audits-on-device/assets/filmstrip.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="위 장면의 세 순간. 윗줄은 FP32 policy, 아랫줄은 Hailo-8 artifact. 각 프레임에 step과 goal까지의 거리를 적었습니다."><img src="/projects/paired-task-audits-on-device/assets/filmstrip.png" class="paper-image img-fluid figure-img" alt="위 장면의 세 순간. 윗줄은 FP32 policy, 아랫줄은 Hailo-8 artifact. 각 프레임에 step과 goal까지의 거리를 적었습니다."></a></p>
 <figcaption>위 장면의 세 순간. 윗줄은 FP32 policy, 아랫줄은 Hailo-8 artifact. 각 프레임에 step과 goal까지의 거리를 적었습니다.</figcaption></figure>
 </div>
 <div class="paper-media-caption">
