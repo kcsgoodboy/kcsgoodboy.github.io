@@ -291,7 +291,7 @@ window.Quarto = {
 <!-- main -->
 <main class="content quarto-banner-title-block" id="quarto-document-content"><section id="참고-자료" class="level3"><h3 class="anchored" data-anchor-id="참고-자료">참고 자료</h3>
 <ul>
-<li><a href="../../ko/posts/2026-12-24-Data_Leakage/post.html">이전 글 · Data Leakage</a></li>
+<li><a href="../2026-12-24_Data_Leakage/post.html">이전 글 · Data Leakage</a></li>
 <li><a href="#sec-demo">인터랙티브 데모</a></li>
 <li><a href="#sec-reading">관련 논문</a></li>
 </ul></section><section id="컵은-그대로-있는데" class="level2"><h2 class="anchored" data-anchor-id="컵은-그대로-있는데">컵은 그대로 있는데</h2>
@@ -299,7 +299,7 @@ window.Quarto = {
 <blockquote class="blockquote">
 <p>카메라로 컵의 위치를 확인한 시점과 gripper에 명령을 전달한 시점 사이에 로봇 팔이 이미 움직였다면, 조금 전 예측한 명령은 여전히 유효할까?</p>
 </blockquote>
-<p>처음 <a href="../../ko/posts/2026-12-23_Distribution_shift/post.html">Distribution Shift</a>에 대해 이야기할 때 사용했던 예제를 다시 가져와 보자. 지난번에는 거리를 정규화해서 사용했는데, 이번에는 mm 단위로 생각해 보자. 위에서 내려다본 카메라 영상에서 gripper의 중심이 컵의 중심보다 왼쪽으로 4 mm 정도 떨어져 있다면 expert는 얼마만큼 이동하라고 할까?</p>
+<p>처음 <a href="../2026-12-23_Distribution_shift/post.html">Distribution Shift</a>에 대해 이야기할 때 사용했던 예제를 다시 가져와 보자. 지난번에는 거리를 정규화해서 사용했는데, 이번에는 mm 단위로 생각해 보자. 위에서 내려다본 카메라 영상에서 gripper의 중심이 컵의 중심보다 왼쪽으로 4 mm 정도 떨어져 있다면 expert는 얼마만큼 이동하라고 할까?</p>
 <p>그때는 좌우로 벗어난 거리의 절반만큼 컵 쪽으로 이동하기로 했으니, 오른쪽으로 2 mm만큼 이동하면 된다. 이번에는 학습한 policy도 정확하게 오른쪽으로 2 mm만큼 이동하라고 예측했다.</p>
 <p>그런데 이 장면을 조금 앞에서부터 재생해 보면 어떨까? 사실 방금 우리가 보고 있던 장면은 로봇 팔이 왼쪽에서 오른쪽으로 이동하는 도중에 캡처한 한 프레임이다. 동영상을 잠시 멈춰 놓고 어느 쪽으로 이동할지 생각하는 동안 실제 로봇 팔도 같이 멈춰 있었을까?</p>
 </section><section id="추론하는-동안-얼마나-움직였을까" class="level2"><h2 class="anchored" data-anchor-id="추론하는-동안-얼마나-움직였을까">추론하는 동안 얼마나 움직였을까?</h2>
@@ -596,7 +596,7 @@ T_{\mathrm{inference}} \leq \frac{1{,}000}{f}-(12+5+4+3) \quad (\mathrm{ms}).
 <p>이제 이 두 가지 상황을 합쳐 보자. 카메라 영상과 “컵을 집어 줘”라는 문장을 Vision-Language-Action(VLA) 모델에 입력해서 로봇 팔의 다음 동작을 결정한다고 하자. 모델이 다음 동작을 계산하는 동안 로봇 팔은 직전에 전달받은 명령을 계속 수행하고 있다. 그렇다면 방금 계산을 마친 동작은 <strong>언제 촬영한 영상</strong>을 기준으로 한 것일까?</p>
 </section><section id="sec-reading" class="level2"><h2 class="anchored" data-anchor-id="sec-reading">Advanced Reading</h2>
 <p>처음에 동영상 재생을 잠시 멈춰 놓고 생각해 봤던 문제를 강화학습에서는 어떻게 다룰까? <a href="https://arxiv.org/abs/2004.06089">Thinking While Moving</a> <span class="citation" data-cites="xiao2020thinking">(<a href="#ref-xiao2020thinking" role="doc-biblioref">Xiao 기타 2020</a>)</span>에서는 로봇이 이전 action을 수행하는 동안 다음 action을 결정하는 상황을 다룬다. 처음에 본 한 장의 이미지에서 gripper가 컵의 왼쪽 4 mm 지점에 있었다고 하자. 직전에 왼쪽으로 이동하라는 명령을 내렸을 때와 오른쪽으로 이동하라는 명령을 내렸을 때, 다음 action을 결정하는 동안 어떤 차이가 생길까? 논문에서 이전 action과 다음 action을 선택하는 데 걸리는 시간을 왜 고려하는지 생각해 보면 좋을 것 같다.</p>
-<p>이전에 <a href="../../ko/projects/phail-two-policies/index.html">PhAIL 대회에 참여했을 때</a>도 robot policy를 평가하면서 비슷한 고민을 했다. 추론한 action이 로봇에 전달될 때까지 걸리는 시간이 매번 일정할까? 그 시간이 조금 길어지면 task를 수행하는 데 얼마나 영향을 줄까?</p>
+<p>이전에 <a href="../../projects/phail-two-policies/index.html">PhAIL 대회에 참여했을 때</a>도 robot policy를 평가하면서 비슷한 고민을 했다. 추론한 action이 로봇에 전달될 때까지 걸리는 시간이 매번 일정할까? 그 시간이 조금 길어지면 task를 수행하는 데 얼마나 영향을 줄까?</p>
 <p>두 번째 질문은 직접 확인해 볼 수 있었다. RoboLab 시뮬레이터에서 일부러 400 ms의 지연을 추가해 봤더니 subtask 점수가 0.507에서 0.378로 떨어졌다. 실물 로봇에 명령을 전달하는 데 400 ms가 걸렸다는 이야기가 아니다. 같은 policy를 조금 더 기다렸다가 실행하면 어떤 일이 생기는지 궁금해서 시뮬레이터에서 지연을 추가해 본 것이다.</p>
 <p>한편 카메라가 촬영하고 PC에서 이미지를 받기까지 걸린 12 ms는 실제로 어떻게 측정할 수 있을까? 로봇 조작을 위한 시연 데이터를 수집하는 방법을 소개한 <a href="https://umi-gripper.github.io/umi.pdf">Universal Manipulation Interface</a>(UMI) <span class="citation" data-cites="chi2024umi">(<a href="#ref-chi2024umi" role="doc-biblioref">Chi 기타 2024</a>)</span> 논문의 <strong>Appendix A</strong>에서는 모니터에 현재 시각을 QR code로 표시하고, 그 화면을 카메라로 촬영한다. PC에서 영상을 받은 시각과 영상 속 QR code에 적힌 시각을 비교하고 모니터 자체의 지연도 보정한다. 개인적으로는 본문에서 소개된 물체를 던지는 실험도 같이 읽어 보면 좋을 것 같다. 논문에 따르면 카메라 영상과 로봇의 상태를 같은 시점에 맞추고, 로봇 팔과 gripper가 각각 명령에 반응하는 시간차까지 보정했을 때는 물체 120개 중 105개를 정해진 바구니에 던져 넣었다. 같은 policy에서 이 보정을 해제했더니 69개로 줄었다. 팔을 똑같이 휘두르더라도 gripper를 언제 열어 주느냐에 따라 물체가 날아가는 방향이 달라지는 것을 생각해 보면 이해하기 쉽다.</p>
 <p>앞에서 만든 챗봇 예시도 다시 살펴보자. 첫 번째 token은 500 ms 만에 받았는데 다음 token을 하나씩 받을 때마다 1초씩 기다려야 한다면, 이 챗봇이 빠르다고 느낄까? LLM을 서비스할 때는 앞에서 이야기한 TTFT와 함께 첫 번째 token 이후에 출력 token 하나당 평균적으로 얼마나 걸리는지(Time per Output Token, <strong>TPOT</strong>)도 살펴본다.</p>
