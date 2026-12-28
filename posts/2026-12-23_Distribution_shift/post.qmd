@@ -83,7 +83,7 @@ What I find interesting here is that A still moves to the right. The correction 
 Set **Steps** to 20 and **Action bias** $\varepsilon$ to 0.01. Change only B’s feedback gain from $0.2$ to $0$ and then to $-0.5$. The vertical axis rescales automatically, so keep an eye on **B’s final position** below the plot.
 
 ```{=html}
-<div class="torque-demo" data-demo="/contents/files/distribution-shift.html" data-title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?"></div>
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/distribution-shift.html" data-title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?"></div>
 ```
 
 At zero gain, B moves $0.01$ on every step and reaches $0.2$ after 20 steps. At $-0.5$, the two curves overlap completely. The MSE on the demonstrations stays the same in all three cases.

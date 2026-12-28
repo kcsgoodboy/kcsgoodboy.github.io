@@ -1,0 +1,244 @@
+---
+title: "Latency — If Inference Takes 20 ms, Can We Control a Robot at 50 Hz?"
+subtitle: "From Tokens to Torque"
+description: "The camera saw the gripper to the left of the cup. Where is it when the command arrives? Let’s work out how much time we can spend on inference, both for a robot and for a chatbot’s first token."
+date: '2026-12-25'
+bibliography:
+  - ../../contents/references.bib
+lang: en
+categories:
+  - From Tokens to Torque
+  - Robotics
+  - Edge AI
+  - LLM Serving
+---
+
+### Resources
+
+- [Previous post · Data Leakage](/posts/2026-12-24-Data_Leakage/post.html)
+- [Interactive demo](#sec-demo)
+- [Related papers](#sec-reading)
+
+## The cup hasn’t moved
+
+I left you with a question at the end of the last post.
+
+> Suppose the arm has already moved between the instant the camera captures the cup and the instant the command reaches the gripper. Would we still want to send the same command?
+
+Let’s borrow the example from [Distribution Shift](/posts/2026-12-23_Distribution_shift/post.html). We used normalized distances then. This time, let’s use millimeters. In the overhead camera image, the center of the gripper is 4 mm to the left of the center of the cup. How far would our expert tell it to move?
+
+We agreed to close half the gap on each step. That gives us 2 mm to the right. This time, our policy predicts exactly what the expert would have done.
+
+What happens if we rewind the video a little and press play? We’ve picked a frame from the middle of a motion. The arm is already moving from left to right. We paused the video to think about which way to go. Did the arm pause with us?
+
+## How far does the gripper travel during inference?
+
+Suppose the previous command keeps the gripper moving to the right at a constant 100 mm/s. The cup stays put. If the policy takes 20 ms to predict an action, the gripper travels
+
+$$
+100\ \mathrm{mm/s}\times 0.020\ \mathrm{s}=2\ \mathrm{mm}.
+$$
+
+We started 4 mm to the left and have moved 2 mm to the right. That should leave us 2 mm short. Wouldn’t moving another 2 mm to the right land us right over the center of the cup?
+
+Let’s check one thing. **When we started the timer that gave us 20 ms, where was the camera image?**
+
+If I wanted to time the model, I’d probably resize the image and convert it into a tensor before starting the timer. The arm was moving between the exposure and the start of my measurement. And when I stopped the timer, the model’s output was still on my PC. It takes time to get that output to the robot, too.
+
+## Follow one frame
+
+Let’s have the PC process an image and send the prediction to the robot’s control board. The board converts it into a command the motor understands and sends it on. I’ve made up the timings for this example. This time, we’ll start the clock when the camera captures the frame.
+
+| What just happened? | Time spent | Time since capture | Gripper position |
+|:---|---:|---:|---:|
+| Camera captured the image | — | 0 ms | −4.0 mm |
+| PC received the image | 12 ms | 12 ms | −2.8 mm |
+| Preprocessing finished | 5 ms | 17 ms | −2.3 mm |
+| Inference finished | 20 ms | 37 ms | −0.3 mm |
+| Control board received the result | 4 ms | 41 ms | +0.1 mm |
+| Motor received the command | 3 ms | 44 ms | +0.4 mm |
+
+As before, the center of the cup is our origin, and positive means right. Let $x_0$ be the gripper’s position at capture, $v$ its velocity and $t$ the elapsed time in seconds. We can fill in the last column with $x(t)=x_0+vt$.
+
+Look at the row where inference ends. The gripper is still to the left of the cup. It crosses the center during the 4 ms it takes to send the result to the control board. What would the expert say if we asked again when the command reached the motor?
+
+$$
+\pi_E(-4)=+2\ \mathrm{mm}, \qquad
+\pi_E(+0.4)=-0.2\ \mathrm{mm}.
+$$
+
+![The dashed line marks the center of the cup in all three views.](images/gripper.en.svg){#fig-gripper width="100%" fig-alt="The gripper starts 4 mm left of center, is 0.3 mm left after inference, crosses at 40 ms and is 0.4 mm right at delivery."}
+
+A moment ago the expert wanted us to move right. Now the same expert wants us to move left. Nobody has touched the cup.
+
+For this example, **end-to-end latency** runs from image capture to command delivery at the motor. That gives us 44 ms. We haven’t measured how long the motor takes to respond. The $-0.2$ mm above is simply what the same rule would return at the new position. To stop a moving arm, we’d also need to account for its velocity and the time it takes to slow down.
+
+## If inference takes 20 ms, can we control the robot at 50 Hz?
+
+There are 1,000 ms in a second. At 20 ms per inference, we could run the model 50 times a second in principle. Suppose our program finishes all five steps for one frame before capturing the next. How many new commands can we deliver per second?
+
+Even with no other waiting, we get $1{,}000/44\simeq 22.7$. Let’s work backwards. If we want to run at 50 Hz, we have 20 ms per cycle. Suppose we want to deliver the command for each image by the time we capture the next one. How much of those 20 ms can we give the model?
+
+When we decide how much time the whole process can take and allocate that time across its steps, we’re setting a **latency budget**.
+
+This may sound familiar if you’ve worked on real-time systems. With [`SCHED_DEADLINE`](https://docs.kernel.org/scheduler/sched-deadline.html) on Linux, for example, we specify a task’s period, its deadline relative to the start of that period and how much CPU time it gets per period, called its runtime.
+
+Remember the 12 ms it took for the image to reach the PC? If the task slept the entire time it was waiting, it used 0 ms of CPU time during that wait. Do we still have our full 20 ms? We have 8 ms left, and the arm has already moved 1.2 mm.
+
+### Waiting for the first token
+
+Latency budgets come up in LLM serving, too. Think about the pause between pressing Send in a chat window and seeing the answer begin to appear. Where should we start and stop the timer?
+
+Let’s measure **time to first token (TTFT)** from the moment we send the request until we receive the first output token. If our goal is 500 ms, can the model spend all 500 ms on inference?
+
+Imagine building a chatbot that answers questions about internal documents. It retrieves relevant passages and sends them to the LLM along with the question. This is an example of retrieval-augmented generation (RAG).
+
+We followed one frame earlier. Let’s follow one question now. Once again, these are illustrative times, and we’ll assume the steps run in sequence.
+
+| Step | Time budget |
+|:---|---:|
+| Send the request to the server | 30 ms |
+| Retrieve relevant documents | 100 ms |
+| Assemble and tokenize the input | 20 ms |
+| Wait for earlier requests | 50 ms |
+| **Process the input and generate the first token** | **?** |
+| Deliver the first token to the user | 30 ms |
+
+That leaves the model $500-(30+100+20+50+30)=270$ ms. If it takes exactly 270 ms, do we meet our target? We do if everything else goes according to plan. Now suppose retrieval takes an extra 100 ms. The model still takes 270 ms. The user waits 600 ms.
+
+![Slower retrieval pushes the start of inference back by 100 ms.](images/ttft.en.svg){#fig-ttft width="100%" fig-alt="Retrieval increases from 100 to 200 ms. Model time stays at 270 ms and TTFT rises from 500 to 600 ms."}
+
+What if we still have to deliver the first token in 500 ms? With everything else held constant, we can now give the model only 170 ms.
+
+### How much time is left for inference?
+
+Back to the robot. At a target rate of $f$ Hz, one period $T$ lasts $1{,}000/f$ ms. We capture a frame at the beginning of each period and want to **deliver its command by the start of the next period**. Just as we allowed for retrieval and transport in the chatbot, we’ll subtract the time spent acquiring the image, preprocessing it, transferring the result and delivering the command.
+
+$$
+T_{\mathrm{inference}} \leq \frac{1{,}000}{f}-(12+5+4+3) \quad (\mathrm{ms}).
+$$ {#eq-budget}
+
+| Target rate | Period | Available for inference | Time left after 20 ms of inference |
+|---:|---:|---:|---:|
+| 20 Hz | 50.0 ms | 26.0 ms | 6.0 ms |
+| 30 Hz | 33.3 ms | About 9.3 ms | About −10.7 ms |
+| 50 Hz | 20.0 ms | Already 4.0 ms over | −24.0 ms |
+
+Hearing that inference takes 20 ms, I might first try a smaller model or a faster GPU. Let’s take that idea to its limit and set inference time to zero in @eq-budget. The other four steps still take 24 ms. As long as they take that long and run in sequence, even instantaneous inference misses the 50 Hz deadline.
+
+The row I find more interesting is the one for 20 Hz. If we had 6 ms to spare, how did the gripper get past the center of the cup?
+
+## Try changing the timings {#sec-demo}
+
+Leave the control rate at 20 Hz. Reduce inference time from 20 to 16 ms, then take off just 1 ms more. Which side of the cup is the gripper on when the command arrives?
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/latency.html" data-title="Latency — Where is the gripper when the command arrives?"></div>
+```
+
+At 100 mm/s it takes 40 ms to travel those first 4 mm. With 16 ms of inference and 24 ms for everything else, we’re right at the center. With 15 ms of inference, we’re still 0.1 mm short.
+
+Now reset the demo and change only the control rate from 20 to 30 Hz. Our slack drops from 6 ms to about $-10.7$ ms, but the gripper is still 0.4 mm to the right of the cup. Why?
+
+We changed **when the command was due**. None of the five steps got any faster. At 20 Hz we had 50 ms until the next capture. The gripper needed 40 ms to reach the center of the cup. Why would those two numbers have to agree?
+
+## But the log says 50 Hz
+
+Let’s change the program a little. While the GPU processes the first image, the camera can capture the second. While the board handles the first command, the GPU can run inference on the second image. Overlapping work across frames like this is called **pipelining**.
+
+Suppose we can capture a frame every 20 ms and the stages run independently, with no additional waiting. Each stage still takes as long as it did before.
+
+| Frame ID | Capture | Inference | Command delivery |
+|:---|---:|:---|---:|
+| 0 | 0 ms | 17–37 ms | 44 ms |
+| 1 | 20 ms | 37–57 ms | 64 ms |
+| 2 | 40 ms | 57–77 ms | 84 ms |
+
+If the board logged a timestamp every time it delivered a command, we’d see 44, 64 and 84 ms. Consecutive entries are 20 ms apart. We really are delivering commands at 50 Hz.
+
+When did we capture the image behind the command at 84 ms? Was it at 64 ms, when the previous command arrived? Follow the row for frame 2 back to the left. The camera captured it at 40 ms. That frame still took 44 ms to process.
+
+![Count back from 84 ms. The previous command arrived at 64 ms, but the camera captured this frame at 40 ms.](images/pipeline.en.svg){#fig-pipeline width="100%" fig-alt="Frames captured at 0, 20 and 40 ms produce commands at 44, 64 and 84 ms. Commands are 20 ms apart and each frame has 44 ms of latency."}
+
+Remember our original requirement? We wanted to deliver each command **by the next capture**. By the time the first command arrived at 44 ms, we’d already captured the third frame. We reached 50 Hz and missed the 20 ms deadline on all three frames.
+
+```python
+# (frame_id, capture_ms, inference_start_ms, inference_end_ms, command_ms)
+logs = [
+    (0,  0, 17, 37, 44),
+    (1, 20, 37, 57, 64),
+    (2, 40, 57, 77, 84),
+]
+
+inference = [end - start for _, _, start, end, _ in logs]
+latency = [cmd - capture for _, capture, _, _, cmd in logs]
+commands = [row[-1] for row in logs]
+interval = [b - a for a, b in zip(commands, commands[1:])]
+
+print(inference)  # [20, 20, 20]
+print(latency)    # [44, 44, 44]
+print(interval)   # [20, 20]
+```
+
+The first and third lines both print 20s. Look at what we subtracted to get them. Inference time comes from two timestamps in the same row. The command interval comes from two different rows. Which of the three quantities could we recover if we’d logged only the last column?
+
+::: {.callout-note title="When did we actually read the image?"}
+
+We’ve used a common clock throughout. If the PC records a timestamp as soon as it receives the image, that corresponds to 12 ms in the first table. Treat that as the capture time and a 44 ms process looks like it took 32 ms. Check what the camera timestamp represents and whether you can compare timestamps from the PC and the control board.
+
+:::
+
+## A is faster on average…
+
+Set the demo back to 20 Hz. The bottom table uses a separate example with 100 measurements of capture-to-command latency per system. Only the deadline changes with the control rate. The five stage durations above don’t change these measurements.
+
+A takes 30 ms on 98 trials and 90 ms on the other two. B always takes 38 ms. Which would you choose?
+
+| System | Mean | P99 | Misses at 20 Hz | Misses at 30 Hz |
+|:---|---:|---:|---:|---:|
+| A | 31.2 ms | 90 ms | 2 / 100 | 2 / 100 |
+| B | 38.0 ms | 38 ms | 0 / 100 | 100 / 100 |
+
+For **P99**, we sort the 100 observations and take the 99th. The first 98 for A are all 30 ms. The next one jumps to 90 ms. The demo uses the population standard deviation of these 100 latencies for Jitter. Miss is the fraction that exceeded the deadline.
+
+At 20 Hz, B met every deadline in this sample. Switch to 30 Hz and B misses all 100. We haven’t touched the model or the hardware.
+
+I’d look up the two frames that took 90 ms on A. Was the arm waiting in its starting pose? Was the gripper just about to close around the cup? At 100 mm/s, the gripper travels 3 mm in 30 ms and 9 mm in 90 ms. A count of two missed deadlines doesn’t tell us whether either grasp failed.
+
+## What about 100 ms?
+
+When document retrieval took an extra 100 ms, our chatbot delivered its first token in 600 ms. If the documents stayed the same, I’d probably be happy with the same answer arriving 100 ms later.
+
+Now give the robot **100 ms in total from capture to delivery**. At 100 mm/s, the gripper travels 10 mm. It started 4 mm to the left of center, so it ends up 6 mm to the right.
+
+What if it took **an extra 100 ms** on top of the original 44 ms? We were already 0.4 mm to the right. Another 10 mm puts us 10.4 mm past the center.
+
+Let’s put those two examples together. We give a vision-language-action (VLA) model an image and the instruction “Pick up the cup.” The arm keeps executing the previous command as the model works. When the new action is ready, **how long ago did we capture the image it’s based on?**
+
+## Advanced Reading {#sec-reading}
+
+How would we handle our paused video in reinforcement learning? [Thinking While Moving](https://arxiv.org/abs/2004.06089) [@xiao2020thinking] looks at robots that choose the next action while executing the previous one. Take the same frame with the gripper 4 mm left of center. What happens while we’re choosing the next action if the last command sent the gripper left? What if it sent the gripper right? Keep that in mind as you read about the previous action and the time spent selecting the next one.
+
+I had two similar questions while evaluating a robot policy for [our PhAIL competition entry](/projects/phail-two-policies/index.html). How consistent was the delay before an action reached the robot? And how much would a longer delay affect task performance?
+
+We could test the second question directly. When we deliberately added 400 ms of delay in the RoboLab simulator, the subtask score dropped from 0.507 to 0.378. Those 400 ms were a delay we introduced in simulation to see what would happen if the same policy had to wait longer before its actions took effect.
+
+How could we measure the 12 ms we allowed for the camera in our example? In **Appendix A** of [Universal Manipulation Interface](https://umi-gripper.github.io/umi.pdf) [@chi2024umi], the authors point the camera at a monitor showing a timestamp as a QR code. They compare the time encoded in the image with the time the PC received the frame and correct for the monitor’s own delay. I’d also read the tossing experiment. With observation and action timing aligned, the robot landed 105 of 120 objects in their intended bins. With the same policy and that compensation disabled, it landed 69. Think about how much the timing of the release matters when throwing something.
+
+Back to our chatbot. Suppose you get the first token in 500 ms and then wait a full second for every subsequent token. Would you call that fast? Alongside TTFT, we can measure the average time per output token (**TPOT**) after the first one.
+
+Imagine someone uploading a long document just as my answer starts streaming. On a shared GPU, processing their document can interrupt my answer. [DistServe](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin) [@zhong2024distserve], presented at OSDI 2024, assigns **prefill**, which processes the input, and **decoding**, which produces subsequent tokens, to different GPUs to meet separate TTFT and TPOT targets. That leaves a familiar question from our PC and control board. The GPU generating the next token needs the **KV cache** computed while processing the input. Follow the transfer in [Figure 6](https://www.usenix.org/system/files/osdi24-zhong-yinmin.pdf#page=9). Where would you account for that transfer in a latency budget?
+
+Finally, what if a single inference predicts a sequence of actions, or an **action chunk**? If we wait until the robot finishes the last action before computing the next chunk, what should it do while it waits? [Real-Time Execution of Action Chunking Flow Policies](https://papers.neurips.cc/paper_files/paper/2025/hash/300ccb2187dedd4edcc07f7e76d8e553-Abstract-Conference.html) [@black2025rtc], presented at NeurIPS 2025, introduces Real-Time Chunking (RTC). The policy prepares the next chunk while the robot is moving. It keeps the actions that will execute before the new result is ready and generates a continuation around them. That overlap should remind you of pipelining. Here we also have to make the next motion fit the one already underway.
+
+## Takeaways
+
+Back to the title. If inference takes 20 ms, can we control the robot at 50 Hz? One program delivered about 22.7 commands per second. The other delivered 50. Both used images captured 44 ms before delivery.
+
+Our chatbot took 270 ms to compute the first token in both examples, yet the user waited 500 ms once and 600 ms the next time. When someone tells me how many milliseconds inference took, I now want to ask when they started and stopped the timer.
+
+All I wanted at the beginning was a single frame just before the grasp. To decide whether the command made sense, I’d now like to see one more frame.
+
+I’d put the image the policy used next to the video frame closest to command delivery. When the model says “move right,” is the gripper still to the left of the cup in both images? If the camera samples too slowly to see when the gripper crosses the center, we could look at the joint positions from that part of the log.
+
+But as I print those positions, the readings vary a little even while the arm sits still. That’s easy to miss in a simulator that doesn’t model sensor noise. One simple thing to try is a moving average of the most recent readings. Every time a new reading comes in, do we have to add all those numbers again? We’ll pick that up in the next post.

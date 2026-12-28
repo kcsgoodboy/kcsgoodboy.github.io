@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 503" width="900" height="503" font-family="Noto Sans CJK KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif"><title>시점별 그리퍼 위치</title><desc>촬영 때 −4 mm, 추론 직후 −0.3 mm, 명령 전달 때 +0.4 mm.</desc>
+<rect x="0" y="0" width="900" height="503" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">시점별 그리퍼 위치</text>
+<text x="162" y="107" text-anchor="middle" font-size="21" font-weight="700" fill="#365ca8">카메라 촬영  ·  0 ms</text>
+<circle cx="217" cy="212" r="19" fill="none" stroke="#92abbb" stroke-width="8"/>
+<circle cx="162" cy="212" r="53" fill="#ffffff" stroke="#90aaba" stroke-width="6"/>
+<circle cx="162" cy="212" r="43" fill="#e6eff5" stroke="none" stroke-width="0"/>
+<line x1="162" y1="129" x2="162" y2="295" stroke="#142d42" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="162" cy="212" r="4" fill="#142d42" stroke="none" stroke-width="0"/>
+<rect x="58" y="136" width="56" height="14" rx="4" fill="#365ca8"/>
+<rect x="71" y="140" width="30" height="6" rx="2" fill="#ffffff"/>
+<rect x="58" y="274" width="56" height="14" rx="4" fill="#365ca8"/>
+<rect x="71" y="278" width="30" height="6" rx="2" fill="#ffffff"/>
+<line x1="86" y1="150" x2="86" y2="274" stroke="#365ca8" stroke-width="2.5" stroke-dasharray="none"/>
+<circle cx="86" cy="212" r="7" fill="#365ca8" stroke="#ffffff" stroke-width="2"/>
+<text x="162" y="333" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">−4.0 mm</text>
+<text x="450" y="107" text-anchor="middle" font-size="21" font-weight="700" fill="#007765">추론 종료  ·  37 ms</text>
+<line x1="306" y1="97" x2="306" y2="348" stroke="#c8d6e1" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="505" cy="212" r="19" fill="none" stroke="#92abbb" stroke-width="8"/>
+<circle cx="450" cy="212" r="53" fill="#ffffff" stroke="#90aaba" stroke-width="6"/>
+<circle cx="450" cy="212" r="43" fill="#e6eff5" stroke="none" stroke-width="0"/>
+<line x1="450" y1="129" x2="450" y2="295" stroke="#142d42" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="450" cy="212" r="4" fill="#142d42" stroke="none" stroke-width="0"/>
+<rect x="416.3" y="136" width="56" height="14" rx="4" fill="#007765"/>
+<rect x="429.3" y="140" width="30" height="6" rx="2" fill="#ffffff"/>
+<rect x="416.3" y="274" width="56" height="14" rx="4" fill="#007765"/>
+<rect x="429.3" y="278" width="30" height="6" rx="2" fill="#ffffff"/>
+<line x1="444.3" y1="150" x2="444.3" y2="274" stroke="#007765" stroke-width="2.5" stroke-dasharray="none"/>
+<circle cx="444.3" cy="212" r="7" fill="#007765" stroke="#ffffff" stroke-width="2"/>
+<text x="450" y="333" text-anchor="middle" font-size="27" font-weight="700" fill="#007765">−0.3 mm</text>
+<text x="738" y="107" text-anchor="middle" font-size="21" font-weight="700" fill="#b84b1d">명령 전달  ·  44 ms</text>
+<line x1="594" y1="97" x2="594" y2="348" stroke="#c8d6e1" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="793" cy="212" r="19" fill="none" stroke="#92abbb" stroke-width="8"/>
+<circle cx="738" cy="212" r="53" fill="#ffffff" stroke="#90aaba" stroke-width="6"/>
+<circle cx="738" cy="212" r="43" fill="#e6eff5" stroke="none" stroke-width="0"/>
+<line x1="738" y1="129" x2="738" y2="295" stroke="#142d42" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="738" cy="212" r="4" fill="#142d42" stroke="none" stroke-width="0"/>
+<rect x="717.6" y="136" width="56" height="14" rx="4" fill="#b84b1d"/>
+<rect x="730.6" y="140" width="30" height="6" rx="2" fill="#ffffff"/>
+<rect x="717.6" y="274" width="56" height="14" rx="4" fill="#b84b1d"/>
+<rect x="730.6" y="278" width="30" height="6" rx="2" fill="#ffffff"/>
+<line x1="745.6" y1="150" x2="745.6" y2="274" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<circle cx="745.6" cy="212" r="7" fill="#b84b1d" stroke="#ffffff" stroke-width="2"/>
+<text x="738" y="333" text-anchor="middle" font-size="27" font-weight="700" fill="#b84b1d">+0.4 mm</text>
+<line x1="34" y1="361" x2="866" y2="361" stroke="#c8d6e1" stroke-width="1.5" stroke-dasharray="none"/>
+<line x1="47" y1="395" x2="47" y2="422" stroke="#142d42" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="62" y="417" text-anchor="start" font-size="21" font-weight="400" fill="#466074">컵 중심</text>
+<circle cx="275" cy="408" r="6" fill="#007765" stroke="none" stroke-width="0"/>
+<text x="291" y="417" text-anchor="start" font-size="21" font-weight="400" fill="#466074">그리퍼 중심</text>
+<text x="850" y="417" text-anchor="end" font-size="21" font-weight="700" fill="#142d42">이동 속도  100 mm/s →</text>
+<text x="450" y="472" text-anchor="middle" font-size="23" font-weight="700" fill="#142d42">컵 중심 통과  40 ms  ·  명령 전달  44 ms  ·  시간차  4 ms</text>
+</svg>

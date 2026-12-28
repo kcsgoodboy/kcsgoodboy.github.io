@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 422" width="900" height="422" font-family="Noto Sans CJK KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif"><title>문서 검색 시간에 따른 첫 토큰 지연(TTFT)</title><desc>문서 검색이 100 ms 늘어 첫 토큰을 받기까지 600 ms가 걸린다.</desc>
+<rect x="0" y="0" width="900" height="422" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">문서 검색 시간에 따른 첫 토큰 지연(TTFT)</text>
+<rect x="40" y="87" width="20" height="20" rx="4" fill="#365ca8"/>
+<text x="70" y="105" text-anchor="start" font-size="21" font-weight="700" fill="#466074">문서 검색</text>
+<rect x="290" y="87" width="20" height="20" rx="4" fill="#007765"/>
+<text x="320" y="105" text-anchor="start" font-size="21" font-weight="700" fill="#466074">모델 계산</text>
+<rect x="525" y="87" width="20" height="20" rx="4" fill="#ccdce7"/>
+<text x="555" y="105" text-anchor="start" font-size="21" font-weight="700" fill="#466074">전송·입력 구성·대기</text>
+<text x="50" y="160" text-anchor="start" font-size="21" font-weight="700" fill="#142d42">기준값</text>
+<rect x="53.0" y="174" width="38.849999999999994" height="52" rx="0" fill="#ccdce7"/>
+<rect x="91.85" y="174" width="129.5" height="52" rx="0" fill="#365ca8"/>
+<text x="156.6" y="209" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">100 ms</text>
+<rect x="221.35" y="174" width="90.64999999999999" height="52" rx="0" fill="#ccdce7"/>
+<rect x="312.0" y="174" width="349.65" height="52" rx="0" fill="#007765"/>
+<text x="486.825" y="209" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">270 ms</text>
+<rect x="661.65" y="174" width="38.849999999999994" height="52" rx="0" fill="#ccdce7"/>
+<text x="700.5" y="160" text-anchor="end" font-size="23" font-weight="700" fill="#142d42">500 ms</text>
+<text x="50" y="280" text-anchor="start" font-size="21" font-weight="700" fill="#142d42">검색 시간 +100 ms</text>
+<rect x="53.0" y="294" width="38.849999999999994" height="52" rx="0" fill="#ccdce7"/>
+<rect x="91.85" y="294" width="259.0" height="52" rx="0" fill="#365ca8"/>
+<text x="221.35" y="329" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">200 ms</text>
+<rect x="350.84999999999997" y="294" width="90.64999999999999" height="52" rx="0" fill="#ccdce7"/>
+<rect x="441.5" y="294" width="349.65" height="52" rx="0" fill="#007765"/>
+<text x="616.3249999999999" y="329" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">270 ms</text>
+<rect x="791.15" y="294" width="38.849999999999994" height="52" rx="0" fill="#ccdce7"/>
+<text x="830.0" y="280" text-anchor="end" font-size="23" font-weight="700" fill="#b84b1d">600 ms</text>
+<line x1="700.5" y1="229" x2="700.5" y2="360" stroke="#b84b1d" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="700.5" y1="363" x2="830.0" y2="363" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="700.5" y1="355" x2="700.5" y2="371" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="830.0" y1="355" x2="830.0" y2="371" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<text x="765.25" y="396" text-anchor="middle" font-size="21" font-weight="700" fill="#b84b1d">+100 ms</text>
+<text x="50" y="395" text-anchor="start" font-size="21" font-weight="400" fill="#466074">전송·입력 구성·대기 합계  130 ms</text>
+</svg>

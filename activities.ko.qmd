@@ -38,6 +38,7 @@ library(distilltools)
 `r icon_link(icon = "fas fa-folder-open", text = "Project", url = "projects/phail-two-policies/", target = "_self")`
 `r icon_link(icon = "fab fa-github", text = "GitHub", url = "https://github.com/goodboychan/phail-two-policies")`
 `r icon_link(icon = "fab fa-youtube", text = "Video", url = "https://youtu.be/eXL1K3-mbcQ")`
+`r icon_link(icon = "fas fa-award", text = "Certificate", url = "contents/files/certificates/PAIC-2026-0021.pdf")`
 :::
 :::
 
@@ -52,7 +53,7 @@ library(distilltools)
 `r icon_link(icon = "fas fa-folder-open", text = "Project", url = "projects/neurips-2026-rl-reproductions/", target = "_self")`
 `r suppressMessages(icon_link(icon = "hf-icon", text = "HuggingFace Hub", url = "https://huggingface.co/collections/Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026"))`
 `r icon_link(icon = "fab fa-github", text = "GitHub", url = "https://github.com/goodboychan/hf-neurips-repro")`
-`r icon_link(icon = "fas fa-award", text = "Certificate", url = "contents/files/certificate_NR26-4UWA-PZX9.png")`
+`r icon_link(icon = "fas fa-award", text = "Certificate", url = "contents/files/certificates/certificate_NR26-4UWA-PZX9.png")`
 :::
 :::
 
@@ -143,7 +144,7 @@ library(distilltools)
 ::: {.activity-card data-cat="milestone"}
 **(2026. 08)** AutoML 2026에서 진행된 Competition인 [NAS Unseen-Data Challenge 2026](https://www.nascompetition.com/)에 참여하여 25위를 하였습니다.
 
-`r icon_link(icon = "fas fa-award", text = "Certificate", url = "contents/files/NAS_Certificate.pdf")`
+`r icon_link(icon = "fas fa-award", text = "Certificate", url = "contents/files/certificates/NAS_Certificate.pdf")`
 :::
 
 ::: {.activity-card data-cat="milestone"}
@@ -445,7 +446,7 @@ RAG나 에이전트 구현을 처음 접하는 사람을 위해 LLM과 라마인
 ::: {.activity-card data-cat="milestone"}
 **(2024. 09)** 서울대학교 컴퓨터공학부 학생회에서 주최하는 ComSee 행사에서 **"실물 환경에서의 데이터 기반 강화학습 적용 방안"**이란 주제로 기업 강연 및 채용설명회를 진행했습니다.
 
-`r icon_link(icon = "fas fa-file-pdf", text = "File", url = "contents/files/AI_ComSee_RWRL.pdf")`
+`r icon_link(icon = "fas fa-file-pdf", text = "File", url = "contents/files/slides/AI_ComSee_RWRL.pdf")`
 :::
 
 ::: {.activity-item .activity-photo data-cat="milestone"}
@@ -471,7 +472,7 @@ RAG나 에이전트 구현을 처음 접하는 사람을 위해 LLM과 라마인
 **(2022. 11)** LG전자에서 진행된 소프트웨어 개발자 컨퍼런스 (LG SDC)에서 **"실환경 데이터 기반 모델 성능 개선"**이란 주제로 발표를 진행했습니다.
 
 `r icon_link(icon = "fas fa-newspaper", text = "Link", url = "https://live.lge.co.kr/2211-lg-sdc-2022-post/")`
-`r icon_link(icon = "fas fa-file-pdf", text = "File", url = "contents/files/T2_D1_Kang_DDRL.pdf")`
+`r icon_link(icon = "fas fa-file-pdf", text = "File", url = "contents/files/slides/T2_D1_Kang_DDRL.pdf")`
 :::
 
 ::: {.activity-card .activity-milestone data-cat="milestone"}

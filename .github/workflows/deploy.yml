@@ -71,7 +71,7 @@ jobs:
       - name: Render book
         run: |
           rm -rf _site docs site_libs
-          Rscript -e 'babelquarto::render_website(site_url="https://kcsgoodboy.github.io/")'
+          Rscript tools/build_site.R
 
       - uses: actions/upload-pages-artifact@v5
         with:
