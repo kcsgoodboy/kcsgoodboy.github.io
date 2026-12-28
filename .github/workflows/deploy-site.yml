@@ -20,16 +20,24 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v5
 
-      - name: Add .nojekyll
-        run: touch _site/.nojekyll
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Optimize Pages assets
+        run: |
+          npm ci --prefix tools/pages
+          node tools/pages/optimize.mjs
+          python3 tools/pages/verify.py
+          touch _pages/.nojekyll
 
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./_site
+          publish_dir: ./_pages
           publish_branch: gh-pages
           keep_files: false
           commit_message: |
-            Deploy _site -> gh-pages
+            Deploy _pages -> gh-pages
             built from ${{ github.sha }}
