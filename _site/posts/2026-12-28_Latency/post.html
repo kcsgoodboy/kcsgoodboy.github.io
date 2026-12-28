@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
 <link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-28_Latency/post.html" />
-<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-28_Latency/post.ko.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-28_Latency/post.html" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.6">
@@ -292,7 +292,7 @@ window.Quarto = {
 <!-- main -->
 <main class="content quarto-banner-title-block" id="quarto-document-content"><section id="resources" class="level3"><h3 class="anchored" data-anchor-id="resources">Resources</h3>
 <ul>
-<li><a href="../../posts/2026-12-24-Data_Leakage/post.html">Previous post · Data Leakage</a></li>
+<li><a href="../2026-12-24_Data_Leakage/post.html">Previous post · Data Leakage</a></li>
 <li><a href="#sec-demo">Interactive demo</a></li>
 <li><a href="#sec-reading">Related papers</a></li>
 </ul></section><section id="the-cup-hasnt-moved" class="level2"><h2 class="anchored" data-anchor-id="the-cup-hasnt-moved">The cup hasn’t moved</h2>
@@ -300,7 +300,7 @@ window.Quarto = {
 <blockquote class="blockquote">
 <p>Suppose the arm has already moved between the instant the camera captures the cup and the instant the command reaches the gripper. Would we still want to send the same command?</p>
 </blockquote>
-<p>Let’s borrow the example from <a href="../../posts/2026-12-23_Distribution_shift/post.html">Distribution Shift</a>. We used normalized distances then. This time, let’s use millimeters. In the overhead camera image, the center of the gripper is 4 mm to the left of the center of the cup. How far would our expert tell it to move?</p>
+<p>Let’s borrow the example from <a href="../2026-12-23_Distribution_shift/post.html">Distribution Shift</a>. We used normalized distances then. This time, let’s use millimeters. In the overhead camera image, the center of the gripper is 4 mm to the left of the center of the cup. How far would our expert tell it to move?</p>
 <p>We agreed to close half the gap on each step. That gives us 2 mm to the right. This time, our policy predicts exactly what the expert would have done.</p>
 <p>What happens if we rewind the video a little and press play? We’ve picked a frame from the middle of a motion. The arm is already moving from left to right. We paused the video to think about which way to go. Did the arm pause with us?</p>
 </section><section id="how-far-does-the-gripper-travel-during-inference" class="level2"><h2 class="anchored" data-anchor-id="how-far-does-the-gripper-travel-during-inference">How far does the gripper travel during inference?</h2>

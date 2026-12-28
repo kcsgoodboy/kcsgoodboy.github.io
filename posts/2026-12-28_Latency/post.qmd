@@ -16,7 +16,7 @@ categories:
 
 ### Resources
 
-- [Previous post · Data Leakage](/posts/2026-12-24-Data_Leakage/post.html)
+- [Previous post · Data Leakage](../2026-12-24_Data_Leakage/post.html)
 - [Interactive demo](#sec-demo)
 - [Related papers](#sec-reading)
 
@@ -26,7 +26,7 @@ I left you with a question at the end of the last post.
 
 > Suppose the arm has already moved between the instant the camera captures the cup and the instant the command reaches the gripper. Would we still want to send the same command?
 
-Let’s borrow the example from [Distribution Shift](/posts/2026-12-23_Distribution_shift/post.html). We used normalized distances then. This time, let’s use millimeters. In the overhead camera image, the center of the gripper is 4 mm to the left of the center of the cup. How far would our expert tell it to move?
+Let’s borrow the example from [Distribution Shift](../2026-12-23_Distribution_shift/post.html). We used normalized distances then. This time, let’s use millimeters. In the overhead camera image, the center of the gripper is 4 mm to the left of the center of the cup. How far would our expert tell it to move?
 
 We agreed to close half the gap on each step. That gives us 2 mm to the right. This time, our policy predicts exactly what the expert would have done.
 
@@ -220,7 +220,7 @@ Let’s put those two examples together. We give a vision-language-action (VLA) 
 
 How would we handle our paused video in reinforcement learning? [Thinking While Moving](https://arxiv.org/abs/2004.06089) [@xiao2020thinking] looks at robots that choose the next action while executing the previous one. Take the same frame with the gripper 4 mm left of center. What happens while we’re choosing the next action if the last command sent the gripper left? What if it sent the gripper right? Keep that in mind as you read about the previous action and the time spent selecting the next one.
 
-I had two similar questions while evaluating a robot policy for [our PhAIL competition entry](/projects/phail-two-policies/index.html). How consistent was the delay before an action reached the robot? And how much would a longer delay affect task performance?
+I had two similar questions while evaluating a robot policy for [our PhAIL competition entry](../../projects/phail-two-policies/index.html). How consistent was the delay before an action reached the robot? And how much would a longer delay affect task performance?
 
 We could test the second question directly. When we deliberately added 400 ms of delay in the RoboLab simulator, the subtask score dropped from 0.507 to 0.378. Those 400 ms were a delay we introduced in simulation to see what would happen if the same policy had to wait longer before its actions took effect.
 
