@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-28_Group_Reward_Advantage/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-28_Group_Reward_Advantage/post.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="dcterms.date" content="2026-12-28">
+<meta name="description" content="From RL to Agentic RL">
+<title>Group Reward &amp; Advantage – Chan’s Research Note</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="../../assets/js/torque-demo.js"></script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Group Reward &amp; Advantage – Chan’s Research Note">
+<meta property="og:description" content="From RL to Agentic RL">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-28_Group_Reward_Advantage/images/lab.png">
+<meta property="og:site_name" content="Chan's Research Note">
+<meta property="og:image:height" content="770">
+<meta property="og:image:width" content="1400">
+<meta name="twitter:title" content="Group Reward &amp; Advantage – Chan’s Research Note">
+<meta name="twitter:description" content="From RL to Agentic RL">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-28_Group_Reward_Advantage/images/lab.png">
+<meta name="twitter:image-height" content="770">
+<meta name="twitter:image-width" content="1400">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chan’s Research Note</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> English</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/ko/posts/2026-12-28_Group_Reward_Advantage/post.html" id="language-link-ko">한국어</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">Activities</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Group Reward &amp; Advantage</h1>
+                  <div>
+        <div class="description">
+          From RL to Agentic RL
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">Hands-on Lab</div>
+                <div class="quarto-category">Reinforcement Learning</div>
+                <div class="quarto-category">LLM</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliation</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 28, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#resources" id="toc-resources" class="nav-link active" data-scroll-target="#resources">Resources</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction">Introduction</a></li>
+  <li>
+<a href="#step-1.-where-should-we-run-the-experiment" id="toc-step-1.-where-should-we-run-the-experiment" class="nav-link" data-scroll-target="#step-1.-where-should-we-run-the-experiment">Step 1. Where should we run the experiment?</a>
+  <ul class="collapse">
+<li><a href="#running-the-model-on-a-dgx" id="toc-running-the-model-on-a-dgx" class="nav-link" data-scroll-target="#running-the-model-on-a-dgx">Running the model on a DGX</a></li>
+  </ul>
+</li>
+  <li><a href="#sec-choice" id="toc-sec-choice" class="nav-link" data-scroll-target="#sec-choice">Step 2. An episode that ends after one choice</a></li>
+  <li>
+<a href="#step-3.-sample-several-answers-to-the-same-question" id="toc-step-3.-sample-several-answers-to-the-same-question" class="nav-link" data-scroll-target="#step-3.-sample-several-answers-to-the-same-question">Step 3. Sample several answers to the same question</a>
+  <ul class="collapse">
+<li><a href="#sec-mixed" id="toc-sec-mixed" class="nav-link" data-scroll-target="#sec-mixed">How many draws does it take to get a mix of answers?</a></li>
+  </ul>
+</li>
+  <li><a href="#step-4.-which-answer-will-the-model-pick-more-often-next-time" id="toc-step-4.-which-answer-will-the-model-pick-more-often-next-time" class="nav-link" data-scroll-target="#step-4.-which-answer-will-the-model-pick-more-often-next-time">Step 4. Which answer will the model pick more often next time?</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  <li><a href="#bibliography" id="toc-bibliography" class="nav-link" data-scroll-target="#bibliography">References</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="resources" class="level3"><h3 class="anchored" data-anchor-id="resources">Resources</h3>
+<p><a href="https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/01-group-rewards.ipynb" class="no-lightbox"><img src="https://colab.research.google.com/assets/colab-badge.svg" class="img-fluid" alt="Open in Colab"></a> · <a href="https://github.com/goodboychan/from-rl-to-agentic-rl/tree/main/labs/01-group-rewards">Lab code</a> · <a href="#sec-mixed">Interactive demo</a></p>
+</section><section id="introduction" class="level2"><h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Let’s show a language model two numbers, (A) 18 and (B) 39, and ask which is larger. It earns one point for B and zero for A. We ask the same question eight times, and the model picks B every time. Shouldn’t that make it at least a little more likely to pick B next time?</p>
+<p>With the update rule we’ll use in this lab, <strong>this question contributes zero learning signal</strong> whether the model gets all eight answers right or all eight wrong. How can such different scores lead to the same result?</p>
+<p>I used to train reinforcement learning policies to control physical devices and then optimize the models for the hardware they ran on. When I first heard about using RL to train language models, I tried to map it onto that work. On a device, the policy looked at the current state and chose a control command. What does a language model observe? What does it choose, and how do we score that choice?</p>
+<p>To find out, I ran a small experiment with <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B-Instruct</a>, a model that had already gone through instruction tuning. Let’s follow one decision from the moment the model picks A or B to the point where its score influences the next choice.</p>
+</section><section id="step-1.-where-should-we-run-the-experiment" class="level2"><h2 class="anchored" data-anchor-id="step-1.-where-should-we-run-the-experiment">Step 1. Where should we run the experiment?</h2>
+<p>Click <strong>Open in Colab</strong> above and choose <strong>Run all</strong> on a CPU runtime. The first code cell uses a different pair of numbers, A = 43 and B = 64. Change <code>answers</code> from <code>BABABABA</code> to <code>BBBBBBBB</code> and rerun the cell. What happens to the green bars? If you’d like to work through the rewards first, skip to <a href="#sec-choice">Step 2</a>.</p>
+<section id="running-the-model-on-a-dgx" class="level3"><h3 class="anchored" data-anchor-id="running-the-model-on-a-dgx">Running the model on a DGX</h3>
+<p>The Colab exercise gives us everything we need to answer the opening question. If you’re curious about which answers the model picks before training, try the code I put on GitHub. You’ll need a GPU that supports CUDA and BF16, along with a compatible build of PyTorch. If your virtual environment doesn’t have Transformers yet, run <code>python -m pip install "transformers==4.57.6"</code> before the commands below.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/goodboychan/from-rl-to-agentic-rl.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> from-rl-to-agentic-rl/labs/01-group-rewards</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-m</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nvidia-smi</span> <span class="at">-L</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">'import torch, transformers; print(torch.__version__, transformers.__version__); print(torch.cuda.get_device_name())'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>My machine runs on ARM64 (aarch64) and has an NVIDIA GB10 GPU. The virtual environment had PyTorch 2.15.0+cu132 and Transformers 4.57.6.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> download.sh</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> lab.py <span class="at">--steps</span> 0 <span class="at">--out</span> baseline</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The download script pins the model revision and checks the SHA-256 hash of the weights file, which is about 988 MB. The last command evaluates the model without training it. If the output directory already exists, choose a new name.</p>
+</section></section><section id="sec-choice" class="level2"><h2 class="anchored" data-anchor-id="sec-choice">Step 2. An episode that ends after one choice</h2>
+<p>Here’s how I phrased the opening question for the model.</p>
+<pre class="text"><code>Which number is larger? A: 18 B: 39. Answer only A or B.</code></pre>
+<p>Think back to the device controller. Here the prompt is the <strong>observation</strong>, and choosing A or B as the next token is the <strong>action</strong>. The model earns one point for B or zero for A. Either way, the episode ends right there. A problem where we observe a context, make one choice and immediately receive a reward is called a <em>contextual bandit</em>.</p>
+<style>
+.gr-fig{background:#f6f9fc;color:#15324a;border:1px solid #ccdae4;border-radius:12px;padding:clamp(10px,2vw,20px);font:15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;text-align:center}
+.gr-fig .lane{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}
+.gr-fig .node{background:#e3ebf5;border-radius:7px;padding:10px 4px;flex:1}
+.gr-fig .learn{background:#d5f0e8;color:#005d4d}
+.gr-fig .lane b{display:block}
+.gr-fig small{font-size:.87em}
+.gr-fig .band{display:flex;margin:12px 0;overflow:hidden;border-radius:7px;color:white;font-weight:bold}
+.gr-fig .band span{padding:9px 0;background:#355787}
+.gr-fig .band span+span{flex:1;background:#00725e}
+.gr-fig .answers{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px 0}
+.gr-fig .answers span{border-radius:6px;padding:5px 0;font-weight:600;background:#fbe6db;color:#883613}
+.gr-fig .answers .yes{background:#d5f0e8;color:#005d4d}
+.gr-fig .case{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin-top:12px}
+.gr-fig .case:first-child{margin-top:0}
+@media(max-width:480px){.gr-fig{font-size:13px}.gr-fig .lane{gap:3px}.gr-fig .node{padding:8px 2px}}
+</style>
+<div class="gr-fig">
+  <b>RL with multiple steps</b>
+  <div class="lane">
+<div class="node">
+<b>Observation</b>Position</div>→<div class="node learn">
+<b>Policy</b>Pick a direction</div>→<div class="node">
+<b>Environment</b>Move and score</div>
+</div>
+  <small>↶ Receive a reward, observe the new position and act again.</small>
+  <hr>
+<b>Our one-token policy</b>
+  <div class="lane">
+<div class="node">
+<b>Prompt</b>A 18 · B 39</div>→<div class="node learn">
+<b>Model</b>Pick B</div>→<div class="node">
+<b>Verifier</b>Reward 1</div>
+</div>
+  <small>The episode ends here. Answering the same question again starts a new episode.</small>
+</div>
+<p><em>Figure 1. Even with a single decision, we can identify the policy, the action and the reward.</em></p>
+<p>When a language model writes a sentence, the tokens it has already generated become part of the input for its next choice. In this experiment we stop and score the first token. To get eight answers, we start over with the same prompt eight times. Generating one eight-token answer would be a different experiment.</p>
+<p>Asking for “only A or B” doesn’t guarantee that the model will follow the instruction. I took the final hidden state and multiplied it by just the two rows of the output projection for A and B. Applying softmax to these two scores gives us probabilities that sum to one.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>logits <span class="op">=</span> hidden.<span class="bu">float</span>() <span class="op">@</span> head.T</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>logp <span class="op">=</span> logits.log_softmax(<span class="op">-</span><span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>If <span class="math inline">\(z_A\)</span> and <span class="math inline">\(z_B\)</span> are the scores for A and B, the probability of drawing answer <span class="math inline">\(a\)</span> for question <span class="math inline">\(s\)</span> is</p>
+<p><span class="math display">\[
+\pi_\theta(a\mid s) = \frac{\exp(z_a)}{\exp(z_A)+\exp(z_B)},\qquad a\in\{A,B\}.
+\]</span></p>
+<div class="gr-fig">
+<div class="lane">
+<div class="node">
+<b>Tokenizer</b>Token IDs</div>→<div class="node">
+<b>Qwen2.5</b>Final hidden state</div>→<div class="node">
+<b>Output layer</b>Scores for A and B</div>
+</div>
+<b>logit A = 1.2, B = 2.4</b> ↓ softmax
+<div class="band">
+<span style="width:23.15%">A 23.1%</span><span>B 76.9%</span>
+</div>
+<div class="lane">
+<div class="node learn">
+<b>Draw once</b>We get B</div>→<div class="node">
+<b>Score the answer</b>39 is larger, so B earns 1 point</div>
+</div>
+</div>
+<p><em>Figure 2. The logits here are illustrative. We’ll use them to see how a score becomes a probability.</em></p>
+<p>If we always take the more likely answer in Figure 2, we’ll get B eight times in a row. If we sample from the distribution instead, A has about a 23% chance on each draw. That choice of sampling method can change what the model learns from the question.</p>
+<p>There’s a catch. We got 76.9% for B by taking just the scores for A and B and making the two probabilities sum to one. We can’t conclude that B would be the first token 76.9% of the time if the model could generate any response it wanted.</p>
+</section><section id="step-3.-sample-several-answers-to-the-same-question" class="level2"><h2 class="anchored" data-anchor-id="step-3.-sample-several-answers-to-the-same-question">Step 3. Sample several answers to the same question</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>actions <span class="op">=</span> torch.multinomial(logp.detach().exp(), <span class="dv">8</span>, replacement<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>reward <span class="op">=</span> (actions <span class="op">==</span> y[:, <span class="va">None</span>]).<span class="bu">float</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>We calculate the probabilities of A and B once, then sample eight times with replacement. Since each answer is a single token, one forward pass is enough. The code represents A as 0 and B as 1. Comparing each draw with the correct label <code>y</code> gives us the reward.</p>
+<p>Let’s work through one possible set of eight draws for a question where B is correct.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th>Draw</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Answer</td>
+<td>B</td>
+<td>A</td>
+<td>B</td>
+<td>A</td>
+<td>B</td>
+<td>A</td>
+<td>B</td>
+<td>A</td>
+</tr>
+<tr class="even">
+<td>Reward</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Advantage</td>
+<td>+1</td>
+<td>−1</td>
+<td>+1</td>
+<td>−1</td>
+<td>+1</td>
+<td>−1</td>
+<td>+1</td>
+<td>−1</td>
+</tr>
+</tbody>
+</table>
+<p>Each of the four Bs earned one point. So why does the last row show −1 for A when the reward for A was zero?</p>
+<p>In <a href="../2026-01-28_Actor_Critic_Methods/post.html">Actor-Critic Methods</a>, I explained advantage with a question. <strong>How much better did I do than usual?</strong> Here we use the mean reward of the eight answers to this particular question as our point of comparison.</p>
+<p>The mean in the table is 0.5. B scores 0.5 above it, and A scores 0.5 below it. Divide those differences by the group’s standard deviation, also 0.5, and we get approximately +1 and −1. The code stores these standardized scores in <code>adv</code>.</p>
+<p><span class="math display">\[
+\hat A_i=\frac{r_i-\mu_r}{\sigma_r+\epsilon},\qquad \epsilon=10^{-6}.
+\]</span></p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>adv <span class="op">=</span> (reward <span class="op">-</span> reward.mean(<span class="dv">1</span>, keepdim<span class="op">=</span><span class="va">True</span>)) <span class="op">/</span> (</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    reward.std(<span class="dv">1</span>, unbiased<span class="op">=</span><span class="va">False</span>, keepdim<span class="op">=</span><span class="va">True</span>) <span class="op">+</span> <span class="fl">1e-6</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>What happens if we draw B eight times? Each answer earns one point, and the mean is also one. Subtract the mean and all eight differences are zero. If we draw A every time, both the individual rewards and their mean are zero. Again, there’s no difference.</p>
+<p>The standard deviation is zero in both cases. We add a small constant (<code>1e-6</code>) to the denominator to avoid dividing by zero. The numerator stays zero. With this rule, <strong>we need both correct and incorrect answers to the same question</strong> to get nonzero advantages.</p>
+<div class="gr-fig">
+<div class="case">
+<b>Mixed answers</b><small>Mean 0.5 · SD 0.5</small>
+</div>
+<div class="answers">
+<span class="yes">B<br>＋1</span><span class="no">A<br>−1</span><span class="yes">B<br>＋1</span><span class="no">A<br>−1</span><span class="yes">B<br>＋1</span><span class="no">A<br>−1</span><span class="yes">B<br>＋1</span><span class="no">A<br>−1</span>
+</div>
+<div class="case">
+<b>All correct</b><small>Mean 1 · SD 0</small>
+</div>
+<div class="answers">
+<span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span>
+</div>
+<div class="case">
+<b>All incorrect</b><small>Mean 0 · SD 0</small>
+</div>
+<div class="answers">
+<span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span>
+</div>
+</div>
+<p><em>Figure 3. Each box shows the answer above its advantage. B is correct. The all-correct and all-incorrect groups have identical advantages.</em></p>
+<section id="sec-mixed" class="level3"><h3 class="anchored" data-anchor-id="sec-mixed">How many draws does it take to get a mix of answers?</h3>
+<p>At this point I started wondering why we’d picked eight draws in the first place. If the model already gets almost every question right, how likely are we to see even one wrong answer in eight tries?</p>
+<p>Let <span class="math inline">\(p\)</span> be the probability of a correct answer on one draw, and let <span class="math inline">\(G\)</span> be the number of independent draws for the same question. The probability of getting every answer right is <span class="math inline">\(p^G\)</span>. The probability of getting every answer wrong is <span class="math inline">\((1-p)^G\)</span>. Subtract both from one to get <strong>the probability that the group contains both correct and incorrect answers</strong>.</p>
+<p><span class="math display">\[
+P(\text{mixed}) = 1-p^G-(1-p)^G.
+\]</span></p>
+<p>Try switching between <strong>99% · 8 draws</strong> and <strong>99% · 16 draws</strong> below. The horizontal axis shows the probability of a correct answer on one draw. The vertical axis shows the probability of a mixed group. The dashed line gives you a reference for two draws.</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/group-rewards.html" data-title="How does group size affect the probability of mixed rewards?"></div>
+<p><em>Figure 4. The dot marks your current settings. Move the sliders and watch the bar below the plot split the groups into three possible outcomes.</em></p>
+<p>If the model has a 99% chance of answering correctly, only about <strong>7.73%</strong> of groups contain both outcomes after eight draws. With sixteen draws, that rises to <strong>14.85%</strong>. If the chance of a correct answer is 50%, eight draws already give us a <strong>99.22%</strong> chance of a mixed group. With just one draw, that chance is always zero.</p>
+<p>Does doubling the number of draws to sixteen mean we can expect nearly twice the improvement in performance? The formula only tells us how often we’ll see a mixed group. We still have to measure how much the model changes.</p>
+</section></section><section id="step-4.-which-answer-will-the-model-pick-more-often-next-time" class="level2"><h2 class="anchored" data-anchor-id="step-4.-which-answer-will-the-model-pick-more-often-next-time">Step 4. Which answer will the model pick more often next time?</h2>
+<p>Look at just the first two draws in the table. B gets +1 and A gets −1. Add the two advantages and we’re back to zero. Do the two advantages cancel out?</p>
+<p>The key is <strong>which answer earned each score</strong>. The +1 for B pushes the probability of B up. The −1 for A pushes the probability of A down. With only two choices, both push the model toward picking B more often.</p>
+<p>Here’s the line of code that puts the two together.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> <span class="op">-</span>(adv <span class="op">*</span> logp.gather(<span class="dv">1</span>, actions)).mean()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>logp</code> holds the log probabilities of A and B. For each draw, <code>gather</code> looks up the log probability of the answer we actually sampled. We multiply each of those values by its own advantage (<code>adv</code>) before taking the mean. The minus sign lets us train by minimizing <code>loss</code>.</p>
+<p>Now suppose all eight draws were B. Every entry in <code>adv</code> is already zero before we multiply. This question contributes nothing to the gradient. Its answer can still change if training on other questions updates the shared weights.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A closer look at GRPO and LoRA
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>So far we’ve focused on <strong>how to score each answer</strong>. I borrowed the idea of comparing answers to the same question from Group Relative Policy Optimization (GRPO), introduced in <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath</a> <span class="citation" data-cites="shao2024deepseekmath">(<a href="#ref-shao2024deepseekmath" role="doc-biblioref">Shao et al. 2024</a>)</span>. In this lab we use each group for a single update and omit probability ratio clipping and the KL penalty against a reference model.</p>
+<p>We also need to decide <strong>which parts of the model to update</strong>. I kept the original weights fixed and used <a href="https://arxiv.org/abs/2106.09685">LoRA</a> to learn a small correction to the output of each selected layer <span class="citation" data-cites="hu2021lora">(<a href="#ref-hu2021lora" role="doc-biblioref">Hu et al. 2021</a>)</span>.</p>
+<div class="gr-fig">
+<b>Query and value projections in the last eight blocks</b>
+<div class="lane">
+<div>Input<br><b>x</b>
+</div>→<div style="flex:1">
+<div class="node">
+<b>Frozen weights</b>W₀ x</div>
+<div class="node learn" style="margin-top:7px">
+<b>Trainable LoRA path</b>Project down to 8 dimensions (A), then back up (B)</div>
+</div>→<div>
+<b>Sum</b>W₀ x + B A x</div>
+</div>
+</div>
+<p><em>Figure 5. Both paths receive the same input. We add their outputs and train only the two matrices on the lower path.</em></p>
+<p>Follow the lower path through the <a href="https://github.com/goodboychan/from-rl-to-agentic-rl/blob/main/labs/01-group-rewards/lab.py"><code>LoRA</code> class in the lab code</a>. The <code>down</code> layer reduces the input to eight dimensions, and <code>up</code> restores the original output size. A and B in this diagram label the two matrices. They’re unrelated to the answer choices.</p>
+<p>We initialize the weights of <code>up</code> to zero, so the correction starts at zero too. Before the first update, adding this path leaves the model’s output unchanged.</p>
+</div>
+</div>
+</div>
+</section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>Think back to 18 and 39. How many points did the model earn each time it picked B? One point on every draw. Now ask which of those eight answers did better than the others. There’s no way to single one out. That’s the difference between reward and advantage in this experiment.</p>
+<p>Go back to the <a href="https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/01-group-rewards.ipynb">first code cell in Colab</a>. In <code>answers</code>, change just the last letter of <code>BBBBBBBB</code> to A and rerun the cell. Only one answer is wrong, yet green bars appear over all seven Bs you left untouched. Each B still earns one point. What changed was the group mean. It fell from 1 to 0.875, so a score of one is now above average.</p>
+<p>There’s one more thing I’d like to check. When the model picked B, did it actually recognize that 39 was larger than 18? If I swap the numbers and ask about <strong>(A) 39 and (B) 18</strong>, will it pick A this time?</p>
+<p>In the next post, I’ll show the model each pair of numbers in both orders and track two things as it trains. How often does it get the answer right, and how often does it pick A?</p>
+
+
+</section><section id="bibliography" class="level1 unnumbered"></section><div id="quarto-appendix" class="default">
+<section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-hu2021lora" class="csl-entry" role="listitem">
+Hu, Edward J, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, and Weizhu Chen. 2021. <span>“Lora: Low-Rank Adaptation of Large Language Models.”</span> <em>arXiv Preprint arXiv:2106.09685</em>.
+</div>
+<div id="ref-shao2024deepseekmath" class="csl-entry" role="listitem">
+Shao, Zhihong, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, et al. 2024. <span>“Deepseekmath: Pushing the Limits of Mathematical Reasoning in Open Language Models.”</span> <em>arXiv Preprint arXiv:2402.03300</em>.
+</div>
+</div></section><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section>
+</div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer>
+</body>
+</html>
