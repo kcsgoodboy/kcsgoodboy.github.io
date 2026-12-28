@@ -3,6 +3,7 @@ title: "Latency — If Inference Takes 20 ms, Can We Control a Robot at 50 Hz?"
 subtitle: "From Tokens to Torque"
 description: "The camera saw the gripper to the left of the cup. Where is it when the command arrives? Let’s work out how much time we can spend on inference, both for a robot and for a chatbot’s first token."
 date: '2026-12-25'
+image: ./images/latency.png
 bibliography:
   - ../../contents/references.bib
 lang: en
