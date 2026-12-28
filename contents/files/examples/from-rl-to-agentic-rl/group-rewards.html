@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probability of mixed rewards</title>
+<style>
+:root{color-scheme:light dark;--ink:#15324a;--sea:#00725e;--blue:#2c55a0;--paper:#f6f9fc;--line:#ccdae4;--bg:#fff}
+@media(prefers-color-scheme:dark){:root{--ink:#ecf5fc;--sea:#60e1c6;--blue:#a9c8ff;--paper:#142434;--line:#41556b;--bg:#101d29}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg)}
+body.solo{padding:clamp(8px,4vw,42px) 8px}
+main{max-width:820px;margin:auto}
+
+#gr-demo{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,3vw,26px);color:var(--ink);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;}
+#gr-demo .gr-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 24px}
+#gr-demo label{display:block;font-weight:650;font-size:15px}
+#gr-demo output{float:right;color:var(--sea);font-weight:750;padding:0}
+#gr-demo input{display:block;width:100%;margin:12px 0;accent-color:var(--sea);cursor:pointer}
+#gr-demo .gr-buttons{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}
+#gr-demo button{background:var(--paper);border:1px solid #aec1d1;border-radius:7px;padding:9px 10px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+#gr-demo button:hover,#gr-demo button:focus-visible{border-color:var(--sea)}
+#gr-demo .gr-readout{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--line);padding:10px 0}
+#gr-demo strong{font-size:1.7em;color:var(--sea)}
+#gr-demo svg{display:block;width:100%;height:238px;overflow:visible}
+#gr-demo .gr-key{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;font-size:14px}
+#gr-demo .gr-key span:first-child{color:var(--sea);font-weight:bold}
+#gr-demo .gr-key span:last-child{color:var(--blue)}
+#gr-demo .gr-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:20px 0 8px}
+#gr-demo .gr-bar i{background:#5b7896}
+#gr-demo .gr-bar i:nth-child(2){background:var(--sea)}
+#gr-demo .gr-bar i:last-child{background:#c16432}
+#gr-demo .gr-parts{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px}
+</style>
+</head><body><main>
+<div id="gr-demo" role="group" aria-label="Probability of mixed rewards">
+  <div class="gr-controls">
+    <label>Correct draw (p) <output id="gr-p-out" for="gr-p">99%</output>
+      <input type="range" id="gr-p" min="0" max="100" value="99" step="1"></label>
+    <label>Group size (G) <output id="gr-g-out" for="gr-g">8</output>
+      <input type="range" id="gr-g" min="1" max="32" value="8" step="1"></label>
+  </div>
+  <div class="gr-buttons">
+    <button type="button" data-p="50" data-g="8">50% · 8 draws</button>
+    <button type="button" data-p="99" data-g="8">99% · 8 draws</button>
+    <button type="button" data-p="99" data-g="16">99% · 16 draws</button>
+    <button type="button" data-g="1">One draw</button>
+  </div>
+  <div class="gr-readout" aria-live="polite">Probability of mixed rewards <strong id="gr-value">7.73%</strong></div>
+  <svg role="img" aria-label="X axis: probability of a correct draw. Y axis: probability of a mixed group."></svg>
+  <div class="gr-key"><span id="gr-key">━ Selected</span><span>┄ Reference G = 2</span></div>
+  <div class="gr-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="gr-parts"><span>All correct <b></b></span><span>Mixed <b></b></span><span>All wrong <b></b></span></div>
+</div>
+<script>
+(() => {
+  const ko = new URLSearchParams(location.search).get('lang') === 'ko';
+  document.documentElement.lang=ko?'ko':'en';
+  if(window.self===window.top) document.body.classList.add('solo');
+  const root=document.getElementById('gr-demo');
+  const get=id=>root.querySelector('#gr-'+id);
+  const svg=root.querySelector('svg'), pInput=get('p'), gInput=get('g');
+  if(ko){
+    document.title='정답과 오답이 섞일 확률';
+    root.setAttribute('aria-label', document.title);
+    svg.setAttribute('aria-label','가로축은 한 번에 맞힐 확률, 세로축은 정답과 오답이 섞일 확률입니다.');
+    const localize=(selector,labels)=>root.querySelectorAll(selector).forEach((el,i)=>el.firstChild.nodeValue=labels[i]);
+    localize('label',['한 번에 맞힐 확률 p ','그룹 크기 G ']);
+    localize('button',['반반 · 8회','99% · 8회','99% · 16회','한 번만 뽑기']);
+    localize('.gr-readout',['정답과 오답이 섞일 확률 ']);
+    localize('.gr-key span',['','┄ 비교 기준 G = 2']);
+    localize('.gr-parts span',['전부 정답 ','섞임 ','전부 오답 ']);
+  }
+  const mixed=(p,g)=>g===1?0:Math.max(0,1-p**g-(1-p)**g);
+  const pct=x=>x>0 && x<0.00005?'<0.01%':x<1 && x>0.99995?'>99.99%':(100*x).toFixed(2)+'%';
+  function draw(){
+    const p=Number(pInput.value)/100,g=Number(gInput.value),v=mixed(p,g);
+    get('p-out').value=pInput.value+'%';
+    get('g-out').value=String(g);
+    get('value').textContent=pct(v);
+    get('key').textContent=(ko?'━ 선택한 그룹 G = ':'━ Selected G = ')+g;
+    [p**g,v,(1-p)**g].forEach((f,i)=>{
+      root.querySelectorAll('.gr-parts b')[i].textContent=pct(f);
+      root.querySelectorAll('.gr-bar i')[i].style.width=(100*f)+'%';
+    });
+    const w=Math.max(svg.clientWidth,240),x=t=>43+(w-65)*t,y=t=>201-185*t;
+    svg.setAttribute('viewBox','0 0 '+w+' 238');
+    svg.replaceChildren();
+    function add(tag,attrs,label){
+      const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [k,val] of Object.entries(attrs)) el.setAttribute(k,val);
+      if(label) el.textContent=label;
+      svg.appendChild(el);
+    }
+    for(const t of [0,.25,.5,.75,1]){
+      add('line',{x1:x(0),x2:x(1),y1:y(t),y2:y(t),stroke:'var(--line)'});
+      const text={'font-size':12,fill:'var(--ink)'};
+      add('text',{...text,x:36,y:y(t)+4,'text-anchor':'end'},100*t+'%');
+      add('text',{...text,x:x(t),y:224,'text-anchor':'middle'},100*t+'%');
+    }
+    for(const [size,color,dash] of [[2,'var(--blue)','5 4'],[g,'var(--sea)','none']]){
+      const points=Array.from({length:401},(_,i)=>x(i/400)+','+y(mixed(i/400,size)));
+      add('polyline',{points:points.join(' '),stroke:color,fill:'none','stroke-width':dash==='none'?3:2,'stroke-dasharray':dash});
+    }
+    add('line',{x1:x(p),x2:x(p),y1:y(0),y2:y(v),stroke:'var(--ink)','stroke-dasharray':'3 3'});
+    add('circle',{cx:x(p),cy:y(v),r:6,fill:'var(--sea)',stroke:'white','stroke-width':2});
+  }
+  root.addEventListener('input',draw);
+  root.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.p) pInput.value=b.dataset.p;
+    gInput.value=b.dataset.g;
+    draw();
+  }));
+  new ResizeObserver(draw).observe(svg);
+  draw();
+})();
+</script>
+</main></body></html>

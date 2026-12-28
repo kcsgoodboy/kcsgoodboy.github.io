@@ -1,0 +1,240 @@
+---
+title: "Group Reward & Advantage"
+description: "From RL to Agentic RL"
+date: '2026-12-28'
+image: ./images/lab.png
+bibliography: ../../contents/references.bib
+reference-section-title: References
+lang: en
+categories:
+  - Hands-on Lab
+  - Reinforcement Learning
+  - LLM
+---
+
+### Resources
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/01-group-rewards.ipynb){.no-lightbox} · [Lab code](https://github.com/goodboychan/from-rl-to-agentic-rl/tree/main/labs/01-group-rewards) · [Interactive demo](#sec-mixed)
+
+## Introduction
+
+Let’s show a language model two numbers, (A) 18 and (B) 39, and ask which is larger. It earns one point for B and zero for A. We ask the same question eight times, and the model picks B every time. Shouldn’t that make it at least a little more likely to pick B next time?
+
+With the update rule we’ll use in this lab, **this question contributes zero learning signal** whether the model gets all eight answers right or all eight wrong. How can such different scores lead to the same result?
+
+I used to train reinforcement learning policies to control physical devices and then optimize the models for the hardware they ran on. When I first heard about using RL to train language models, I tried to map it onto that work. On a device, the policy looked at the current state and chose a control command. What does a language model observe? What does it choose, and how do we score that choice?
+
+To find out, I ran a small experiment with [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct), a model that had already gone through instruction tuning. Let’s follow one decision from the moment the model picks A or B to the point where its score influences the next choice.
+
+## Step 1. Where should we run the experiment?
+
+Click **Open in Colab** above and choose **Run all** on a CPU runtime. The first code cell uses a different pair of numbers, A = 43 and B = 64. Change `answers` from `BABABABA` to `BBBBBBBB` and rerun the cell. What happens to the green bars? If you’d like to work through the rewards first, skip to [Step 2](#sec-choice).
+
+### Running the model on a DGX
+
+The Colab exercise gives us everything we need to answer the opening question. If you’re curious about which answers the model picks before training, try the code I put on GitHub. You’ll need a GPU that supports CUDA and BF16, along with a compatible build of PyTorch. If your virtual environment doesn’t have Transformers yet, run `python -m pip install "transformers==4.57.6"` before the commands below.
+
+```bash
+git clone https://github.com/goodboychan/from-rl-to-agentic-rl.git
+cd from-rl-to-agentic-rl/labs/01-group-rewards
+uname -m
+nvidia-smi -L
+python -c 'import torch, transformers; print(torch.__version__, transformers.__version__); print(torch.cuda.get_device_name())'
+```
+
+My machine runs on ARM64 (aarch64) and has an NVIDIA GB10 GPU. The virtual environment had PyTorch 2.15.0+cu132 and Transformers 4.57.6.
+
+```bash
+bash download.sh
+python lab.py --steps 0 --out baseline
+```
+
+The download script pins the model revision and checks the SHA-256 hash of the weights file, which is about 988 MB. The last command evaluates the model without training it. If the output directory already exists, choose a new name.
+
+## Step 2. An episode that ends after one choice {#sec-choice}
+
+Here’s how I phrased the opening question for the model.
+
+```text
+Which number is larger? A: 18 B: 39. Answer only A or B.
+```
+
+Think back to the device controller. Here the prompt is the **observation**, and choosing A or B as the next token is the **action**. The model earns one point for B or zero for A. Either way, the episode ends right there. A problem where we observe a context, make one choice and immediately receive a reward is called a *contextual bandit*.
+
+```{=html}
+<style>
+.gr-fig{background:#f6f9fc;color:#15324a;border:1px solid #ccdae4;border-radius:12px;padding:clamp(10px,2vw,20px);font:15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;text-align:center}
+.gr-fig .lane{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}
+.gr-fig .node{background:#e3ebf5;border-radius:7px;padding:10px 4px;flex:1}
+.gr-fig .learn{background:#d5f0e8;color:#005d4d}
+.gr-fig .lane b{display:block}
+.gr-fig small{font-size:.87em}
+.gr-fig .band{display:flex;margin:12px 0;overflow:hidden;border-radius:7px;color:white;font-weight:bold}
+.gr-fig .band span{padding:9px 0;background:#355787}
+.gr-fig .band span+span{flex:1;background:#00725e}
+.gr-fig .answers{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px 0}
+.gr-fig .answers span{border-radius:6px;padding:5px 0;font-weight:600;background:#fbe6db;color:#883613}
+.gr-fig .answers .yes{background:#d5f0e8;color:#005d4d}
+.gr-fig .case{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin-top:12px}
+.gr-fig .case:first-child{margin-top:0}
+@media(max-width:480px){.gr-fig{font-size:13px}.gr-fig .lane{gap:3px}.gr-fig .node{padding:8px 2px}}
+</style>
+<div class="gr-fig">
+  <b>RL with multiple steps</b>
+  <div class="lane"><div class="node"><b>Observation</b>Position</div>→<div class="node learn"><b>Policy</b>Pick a direction</div>→<div class="node"><b>Environment</b>Move and score</div></div>
+  <small>↶ Receive a reward, observe the new position and act again.</small>
+  <hr>
+  <b>Our one-token policy</b>
+  <div class="lane"><div class="node"><b>Prompt</b>A 18 · B 39</div>→<div class="node learn"><b>Model</b>Pick B</div>→<div class="node"><b>Verifier</b>Reward 1</div></div>
+  <small>The episode ends here. Answering the same question again starts a new episode.</small>
+</div>
+```
+
+*Figure 1. Even with a single decision, we can identify the policy, the action and the reward.*
+
+When a language model writes a sentence, the tokens it has already generated become part of the input for its next choice. In this experiment we stop and score the first token. To get eight answers, we start over with the same prompt eight times. Generating one eight-token answer would be a different experiment.
+
+Asking for “only A or B” doesn’t guarantee that the model will follow the instruction. I took the final hidden state and multiplied it by just the two rows of the output projection for A and B. Applying softmax to these two scores gives us probabilities that sum to one.
+
+```python
+logits = hidden.float() @ head.T
+logp = logits.log_softmax(-1)
+```
+
+If $z_A$ and $z_B$ are the scores for A and B, the probability of drawing answer $a$ for question $s$ is
+
+$$
+\pi_\theta(a\mid s) = \frac{\exp(z_a)}{\exp(z_A)+\exp(z_B)},\qquad a\in\{A,B\}.
+$$
+
+```{=html}
+<div class="gr-fig">
+<div class="lane"><div class="node"><b>Tokenizer</b>Token IDs</div>→<div class="node"><b>Qwen2.5</b>Final hidden state</div>→<div class="node"><b>Output layer</b>Scores for A and B</div></div>
+<b>logit A = 1.2, B = 2.4</b> ↓ softmax
+<div class="band"><span style="width:23.15%">A 23.1%</span><span>B 76.9%</span></div>
+<div class="lane"><div class="node learn"><b>Draw once</b>We get B</div>→<div class="node"><b>Score the answer</b>39 is larger, so B earns 1 point</div></div>
+</div>
+```
+
+*Figure 2. The logits here are illustrative. We’ll use them to see how a score becomes a probability.*
+
+If we always take the more likely answer in Figure 2, we’ll get B eight times in a row. If we sample from the distribution instead, A has about a 23% chance on each draw. That choice of sampling method can change what the model learns from the question.
+
+There’s a catch. We got 76.9% for B by taking just the scores for A and B and making the two probabilities sum to one. We can’t conclude that B would be the first token 76.9% of the time if the model could generate any response it wanted.
+
+## Step 3. Sample several answers to the same question
+
+```python
+actions = torch.multinomial(logp.detach().exp(), 8, replacement=True)
+reward = (actions == y[:, None]).float()
+```
+
+We calculate the probabilities of A and B once, then sample eight times with replacement. Since each answer is a single token, one forward pass is enough. The code represents A as 0 and B as 1. Comparing each draw with the correct label `y` gives us the reward.
+
+Let’s work through one possible set of eight draws for a question where B is correct.
+
+|Draw|1|2|3|4|5|6|7|8|
+|---|---|---|---|---|---|---|---|---|
+|Answer|B|A|B|A|B|A|B|A|
+|Reward|1|0|1|0|1|0|1|0|
+|Advantage|+1|−1|+1|−1|+1|−1|+1|−1|
+
+Each of the four Bs earned one point. So why does the last row show −1 for A when the reward for A was zero?
+
+In [Actor-Critic Methods](../2026-01-28_Actor_Critic_Methods/post.html), I explained advantage with a question. **How much better did I do than usual?** Here we use the mean reward of the eight answers to this particular question as our point of comparison.
+
+The mean in the table is 0.5. B scores 0.5 above it, and A scores 0.5 below it. Divide those differences by the group’s standard deviation, also 0.5, and we get approximately +1 and −1. The code stores these standardized scores in `adv`.
+
+$$
+\hat A_i=\frac{r_i-\mu_r}{\sigma_r+\epsilon},\qquad \epsilon=10^{-6}.
+$$
+
+```python
+adv = (reward - reward.mean(1, keepdim=True)) / (
+    reward.std(1, unbiased=False, keepdim=True) + 1e-6
+)
+```
+
+What happens if we draw B eight times? Each answer earns one point, and the mean is also one. Subtract the mean and all eight differences are zero. If we draw A every time, both the individual rewards and their mean are zero. Again, there’s no difference.
+
+The standard deviation is zero in both cases. We add a small constant (`1e-6`) to the denominator to avoid dividing by zero. The numerator stays zero. With this rule, **we need both correct and incorrect answers to the same question** to get nonzero advantages.
+
+```{=html}
+<div class="gr-fig"><div class="case"><b>Mixed answers</b><small>Mean 0.5 · SD 0.5</small></div><div class="answers"><span class="yes">B<br>＋1</span><span class="no">A<br>−1</span><span class="yes">B<br>＋1</span><span class="no">A<br>−1</span><span class="yes">B<br>＋1</span><span class="no">A<br>−1</span><span class="yes">B<br>＋1</span><span class="no">A<br>−1</span></div>
+<div class="case"><b>All correct</b><small>Mean 1 · SD 0</small></div><div class="answers"><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span><span class="yes">B<br>0</span></div>
+<div class="case"><b>All incorrect</b><small>Mean 0 · SD 0</small></div><div class="answers"><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span><span class="no">A<br>0</span></div>
+</div>
+```
+
+*Figure 3. Each box shows the answer above its advantage. B is correct. The all-correct and all-incorrect groups have identical advantages.*
+
+### How many draws does it take to get a mix of answers? {#sec-mixed}
+
+At this point I started wondering why we’d picked eight draws in the first place. If the model already gets almost every question right, how likely are we to see even one wrong answer in eight tries?
+
+Let $p$ be the probability of a correct answer on one draw, and let $G$ be the number of independent draws for the same question. The probability of getting every answer right is $p^G$. The probability of getting every answer wrong is $(1-p)^G$. Subtract both from one to get **the probability that the group contains both correct and incorrect answers**.
+
+$$
+P(\text{mixed}) = 1-p^G-(1-p)^G.
+$$
+
+Try switching between **99% · 8 draws** and **99% · 16 draws** below. The horizontal axis shows the probability of a correct answer on one draw. The vertical axis shows the probability of a mixed group. The dashed line gives you a reference for two draws.
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/group-rewards.html" data-title="How does group size affect the probability of mixed rewards?"></div>
+```
+
+*Figure 4. The dot marks your current settings. Move the sliders and watch the bar below the plot split the groups into three possible outcomes.*
+
+If the model has a 99% chance of answering correctly, only about **7.73%** of groups contain both outcomes after eight draws. With sixteen draws, that rises to **14.85%**. If the chance of a correct answer is 50%, eight draws already give us a **99.22%** chance of a mixed group. With just one draw, that chance is always zero.
+
+Does doubling the number of draws to sixteen mean we can expect nearly twice the improvement in performance? The formula only tells us how often we’ll see a mixed group. We still have to measure how much the model changes.
+
+## Step 4. Which answer will the model pick more often next time?
+
+Look at just the first two draws in the table. B gets +1 and A gets −1. Add the two advantages and we’re back to zero. Do the two advantages cancel out?
+
+The key is **which answer earned each score**. The +1 for B pushes the probability of B up. The −1 for A pushes the probability of A down. With only two choices, both push the model toward picking B more often.
+
+Here’s the line of code that puts the two together.
+
+```python
+loss = -(adv * logp.gather(1, actions)).mean()
+```
+
+`logp` holds the log probabilities of A and B. For each draw, `gather` looks up the log probability of the answer we actually sampled. We multiply each of those values by its own advantage (`adv`) before taking the mean. The minus sign lets us train by minimizing `loss`.
+
+Now suppose all eight draws were B. Every entry in `adv` is already zero before we multiply. This question contributes nothing to the gradient. Its answer can still change if training on other questions updates the shared weights.
+
+::: {.callout-note collapse="true"}
+## A closer look at GRPO and LoRA
+
+So far we’ve focused on **how to score each answer**. I borrowed the idea of comparing answers to the same question from Group Relative Policy Optimization (GRPO), introduced in [DeepSeekMath](https://arxiv.org/abs/2402.03300) [@shao2024deepseekmath]. In this lab we use each group for a single update and omit probability ratio clipping and the KL penalty against a reference model.
+
+We also need to decide **which parts of the model to update**. I kept the original weights fixed and used [LoRA](https://arxiv.org/abs/2106.09685) to learn a small correction to the output of each selected layer [@hu2021lora].
+
+```{=html}
+<div class="gr-fig">
+<b>Query and value projections in the last eight blocks</b>
+<div class="lane"><div>Input<br><b>x</b></div>→<div style="flex:1">
+<div class="node"><b>Frozen weights</b>W₀ x</div>
+<div class="node learn" style="margin-top:7px"><b>Trainable LoRA path</b>Project down to 8 dimensions (A), then back up (B)</div>
+</div>→<div><b>Sum</b>W₀ x + B A x</div></div></div>
+```
+
+*Figure 5. Both paths receive the same input. We add their outputs and train only the two matrices on the lower path.*
+
+Follow the lower path through the [`LoRA` class in the lab code](https://github.com/goodboychan/from-rl-to-agentic-rl/blob/main/labs/01-group-rewards/lab.py). The `down` layer reduces the input to eight dimensions, and `up` restores the original output size. A and B in this diagram label the two matrices. They’re unrelated to the answer choices.
+
+We initialize the weights of `up` to zero, so the correction starts at zero too. Before the first update, adding this path leaves the model’s output unchanged.
+:::
+
+## Takeaways
+
+Think back to 18 and 39. How many points did the model earn each time it picked B? One point on every draw. Now ask which of those eight answers did better than the others. There’s no way to single one out. That’s the difference between reward and advantage in this experiment.
+
+Go back to the [first code cell in Colab](https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/01-group-rewards.ipynb). In `answers`, change just the last letter of `BBBBBBBB` to A and rerun the cell. Only one answer is wrong, yet green bars appear over all seven Bs you left untouched. Each B still earns one point. What changed was the group mean. It fell from 1 to 0.875, so a score of one is now above average.
+
+There’s one more thing I’d like to check. When the model picked B, did it actually recognize that 39 was larger than 18? If I swap the numbers and ask about **(A) 39 and (B) 18**, will it pick A this time?
+
+In the next post, I’ll show the model each pair of numbers in both orders and track two things as it trains. How often does it get the answer right, and how often does it pick A?
