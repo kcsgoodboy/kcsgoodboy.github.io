@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 485" width="900" height="485" font-family="Noto Sans CJK KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif"><title>Command interval 20 ms · Frame latency 44 ms</title><desc>Frame 2 was captured at 40 ms. Its command arrives at 84 ms.</desc>
+<rect x="0" y="0" width="900" height="485" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">Command interval 20 ms · Frame latency 44 ms</text>
+<rect x="43" y="89" width="20" height="20" rx="4" fill="#365ca8"/>
+<text x="73" y="107" text-anchor="start" font-size="21" font-weight="700" fill="#466074">Input  17 ms</text>
+<rect x="328" y="89" width="20" height="20" rx="4" fill="#007765"/>
+<text x="358" y="107" text-anchor="start" font-size="21" font-weight="700" fill="#466074">Inference  20 ms</text>
+<rect x="578" y="89" width="20" height="20" rx="4" fill="#b84b1d"/>
+<text x="608" y="107" text-anchor="start" font-size="21" font-weight="700" fill="#466074">Delivery  7 ms</text>
+<line x1="130.0" y1="157" x2="130.0" y2="352" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="130.0" y="148" text-anchor="middle" font-size="20" font-weight="400" fill="#466074">0</text>
+<line x1="299.0" y1="157" x2="299.0" y2="352" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="299.0" y="148" text-anchor="middle" font-size="20" font-weight="400" fill="#466074">20</text>
+<line x1="468.0" y1="157" x2="468.0" y2="352" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="468.0" y="148" text-anchor="middle" font-size="20" font-weight="400" fill="#466074">40</text>
+<line x1="637.0" y1="157" x2="637.0" y2="352" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="637.0" y="148" text-anchor="middle" font-size="20" font-weight="400" fill="#466074">60</text>
+<line x1="806.0" y1="157" x2="806.0" y2="352" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="806.0" y="148" text-anchor="middle" font-size="20" font-weight="400" fill="#466074">80</text>
+<text x="872" y="148" text-anchor="end" font-size="19" font-weight="400" fill="#466074">ms</text>
+<line x1="501.79999999999995" y1="210" x2="501.79999999999995" y2="367" stroke="#b84b1d" stroke-width="1.8" stroke-dasharray="4 5"/>
+<line x1="670.8" y1="276" x2="670.8" y2="367" stroke="#b84b1d" stroke-width="1.8" stroke-dasharray="4 5"/>
+<line x1="839.8" y1="342" x2="839.8" y2="367" stroke="#b84b1d" stroke-width="1.8" stroke-dasharray="4 5"/>
+<text x="29" y="198" text-anchor="start" font-size="21" font-weight="700" fill="#142d42">Frame 0</text>
+<rect x="130.0" y="169" width="143.64999999999998" height="41" rx="0" fill="#365ca8"/>
+<rect x="273.65" y="169" width="169.0" height="41" rx="0" fill="#007765"/>
+<rect x="442.65" y="169" width="59.14999999999999" height="41" rx="0" fill="#b84b1d"/>
+<text x="358.15" y="197" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">17–37</text>
+<line x1="501.79999999999995" y1="165" x2="501.79999999999995" y2="214" stroke="#142d42" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="509.79999999999995" y="197" text-anchor="start" font-size="21" font-weight="700" fill="#142d42">44</text>
+<text x="29" y="264" text-anchor="start" font-size="21" font-weight="700" fill="#142d42">Frame 1</text>
+<rect x="299.0" y="235" width="143.64999999999998" height="41" rx="0" fill="#365ca8"/>
+<rect x="442.65" y="235" width="169.0" height="41" rx="0" fill="#007765"/>
+<rect x="611.65" y="235" width="59.14999999999999" height="41" rx="0" fill="#b84b1d"/>
+<text x="527.15" y="263" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">37–57</text>
+<line x1="670.8" y1="231" x2="670.8" y2="280" stroke="#142d42" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="678.8" y="263" text-anchor="start" font-size="21" font-weight="700" fill="#142d42">64</text>
+<text x="29" y="330" text-anchor="start" font-size="21" font-weight="700" fill="#142d42">Frame 2</text>
+<rect x="468.0" y="301" width="143.64999999999998" height="41" rx="0" fill="#365ca8"/>
+<rect x="611.65" y="301" width="169.0" height="41" rx="0" fill="#007765"/>
+<rect x="780.65" y="301" width="59.14999999999999" height="41" rx="0" fill="#b84b1d"/>
+<text x="696.15" y="329" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">57–77</text>
+<line x1="839.8" y1="297" x2="839.8" y2="346" stroke="#142d42" stroke-width="2.6" stroke-dasharray="none"/>
+<text x="847.8" y="329" text-anchor="start" font-size="21" font-weight="700" fill="#142d42">84</text>
+<line x1="501.79999999999995" y1="367" x2="670.8" y2="367" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="501.79999999999995" y1="359" x2="501.79999999999995" y2="375" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="670.8" y1="359" x2="670.8" y2="375" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<text x="586.3" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#b84b1d">20 ms</text>
+<line x1="670.8" y1="367" x2="839.8" y2="367" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="670.8" y1="359" x2="670.8" y2="375" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="839.8" y1="359" x2="839.8" y2="375" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<text x="755.3" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#b84b1d">20 ms</text>
+<text x="30" y="384" text-anchor="start" font-size="22" font-weight="700" fill="#b84b1d">Command interval</text>
+<line x1="468.0" y1="342" x2="468.0" y2="427" stroke="#007765" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="839.8" y1="370" x2="839.8" y2="427" stroke="#007765" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="468.0" y1="427" x2="839.8" y2="427" stroke="#007765" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="468.0" y1="419" x2="468.0" y2="435" stroke="#007765" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="839.8" y1="419" x2="839.8" y2="435" stroke="#007765" stroke-width="2.5" stroke-dasharray="none"/>
+<text x="30" y="458" text-anchor="start" font-size="22" font-weight="700" fill="#007765">Frame 2  ·  Capture → delivery</text>
+<text x="653.9" y="459" text-anchor="middle" font-size="23" font-weight="700" fill="#007765">84 − 40 = 44 ms</text>
+</svg>

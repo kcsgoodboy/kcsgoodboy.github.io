@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-28_Latency/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-28_Latency/post.ko.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="dcterms.date" content="2026-12-25">
+<meta name="description" content="The camera saw the gripper to the left of the cup. Where is it when the command arrives? Let’s work out how much time we can spend on inference, both for a robot and for a chatbot’s first token.">
+<title>Latency — If Inference Takes 20 ms, Can We Control a Robot at 50 Hz? – Chan’s Research Note</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="../../assets/js/torque-demo.js"></script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Latency — If Inference Takes 20 ms, Can We Control a Robot at 50 Hz? – Chan’s Research Note">
+<meta property="og:description" content="The camera saw the gripper to the left of the cup. Where is it when the command arrives? Let’s work out how much time we can spend on inference, both for a robot and for a chatbot’s first token.">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-28_Latency/images/gripper.en.svg">
+<meta property="og:site_name" content="Chan's Research Note">
+<meta property="og:image:alt" content="The gripper starts 4 mm left of center, is 0.3 mm left after inference, crosses at 40 ms and is 0.4 mm right at delivery.">
+<meta name="twitter:title" content="Latency — If Inference Takes 20 ms, Can We Control a Robot at 50 Hz? – Chan’s Research Note">
+<meta name="twitter:description" content="The camera saw the gripper to the left of the cup. Where is it when the command arrives? Let’s work out how much time we can spend on inference, both for a robot and for a chatbot’s first token.">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-28_Latency/images/gripper.en.svg">
+<meta name="twitter:image:alt" content="The gripper starts 4 mm left of center, is 0.3 mm left after inference, crosses at 40 ms and is 0.4 mm right at delivery.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chan’s Research Note</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> English</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/ko/posts/2026-12-28_Latency/post.html" id="language-link-ko">한국어</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">Activities</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Latency — If Inference Takes 20 ms, Can We Control a Robot at 50 Hz?</h1>
+            <p class="subtitle lead">From Tokens to Torque</p>
+                  <div>
+        <div class="description">
+          The camera saw the gripper to the left of the cup. Where is it when the command arrives? Let’s work out how much time we can spend on inference, both for a robot and for a chatbot’s first token.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">From Tokens to Torque</div>
+                <div class="quarto-category">Robotics</div>
+                <div class="quarto-category">Edge AI</div>
+                <div class="quarto-category">LLM Serving</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliation</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 25, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#resources" id="toc-resources" class="nav-link active" data-scroll-target="#resources">Resources</a></li>
+  <li><a href="#the-cup-hasnt-moved" id="toc-the-cup-hasnt-moved" class="nav-link" data-scroll-target="#the-cup-hasnt-moved">The cup hasn’t moved</a></li>
+  <li><a href="#how-far-does-the-gripper-travel-during-inference" id="toc-how-far-does-the-gripper-travel-during-inference" class="nav-link" data-scroll-target="#how-far-does-the-gripper-travel-during-inference">How far does the gripper travel during inference?</a></li>
+  <li><a href="#follow-one-frame" id="toc-follow-one-frame" class="nav-link" data-scroll-target="#follow-one-frame">Follow one frame</a></li>
+  <li>
+<a href="#if-inference-takes-20-ms-can-we-control-the-robot-at-50-hz" id="toc-if-inference-takes-20-ms-can-we-control-the-robot-at-50-hz" class="nav-link" data-scroll-target="#if-inference-takes-20-ms-can-we-control-the-robot-at-50-hz">If inference takes 20 ms, can we control the robot at 50 Hz?</a>
+  <ul class="collapse">
+<li><a href="#waiting-for-the-first-token" id="toc-waiting-for-the-first-token" class="nav-link" data-scroll-target="#waiting-for-the-first-token">Waiting for the first token</a></li>
+  <li><a href="#how-much-time-is-left-for-inference" id="toc-how-much-time-is-left-for-inference" class="nav-link" data-scroll-target="#how-much-time-is-left-for-inference">How much time is left for inference?</a></li>
+  </ul>
+</li>
+  <li><a href="#sec-demo" id="toc-sec-demo" class="nav-link" data-scroll-target="#sec-demo">Try changing the timings</a></li>
+  <li><a href="#but-the-log-says-50-hz" id="toc-but-the-log-says-50-hz" class="nav-link" data-scroll-target="#but-the-log-says-50-hz">But the log says 50 Hz</a></li>
+  <li><a href="#a-is-faster-on-average" id="toc-a-is-faster-on-average" class="nav-link" data-scroll-target="#a-is-faster-on-average">A is faster on average…</a></li>
+  <li><a href="#what-about-100-ms" id="toc-what-about-100-ms" class="nav-link" data-scroll-target="#what-about-100-ms">What about 100 ms?</a></li>
+  <li><a href="#sec-reading" id="toc-sec-reading" class="nav-link" data-scroll-target="#sec-reading">Advanced Reading</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="resources" class="level3"><h3 class="anchored" data-anchor-id="resources">Resources</h3>
+<ul>
+<li><a href="../../posts/2026-12-24-Data_Leakage/post.html">Previous post · Data Leakage</a></li>
+<li><a href="#sec-demo">Interactive demo</a></li>
+<li><a href="#sec-reading">Related papers</a></li>
+</ul></section><section id="the-cup-hasnt-moved" class="level2"><h2 class="anchored" data-anchor-id="the-cup-hasnt-moved">The cup hasn’t moved</h2>
+<p>I left you with a question at the end of the last post.</p>
+<blockquote class="blockquote">
+<p>Suppose the arm has already moved between the instant the camera captures the cup and the instant the command reaches the gripper. Would we still want to send the same command?</p>
+</blockquote>
+<p>Let’s borrow the example from <a href="../../posts/2026-12-23_Distribution_shift/post.html">Distribution Shift</a>. We used normalized distances then. This time, let’s use millimeters. In the overhead camera image, the center of the gripper is 4 mm to the left of the center of the cup. How far would our expert tell it to move?</p>
+<p>We agreed to close half the gap on each step. That gives us 2 mm to the right. This time, our policy predicts exactly what the expert would have done.</p>
+<p>What happens if we rewind the video a little and press play? We’ve picked a frame from the middle of a motion. The arm is already moving from left to right. We paused the video to think about which way to go. Did the arm pause with us?</p>
+</section><section id="how-far-does-the-gripper-travel-during-inference" class="level2"><h2 class="anchored" data-anchor-id="how-far-does-the-gripper-travel-during-inference">How far does the gripper travel during inference?</h2>
+<p>Suppose the previous command keeps the gripper moving to the right at a constant 100 mm/s. The cup stays put. If the policy takes 20 ms to predict an action, the gripper travels</p>
+<p><span class="math display">\[
+100\ \mathrm{mm/s}\times 0.020\ \mathrm{s}=2\ \mathrm{mm}.
+\]</span></p>
+<p>We started 4 mm to the left and have moved 2 mm to the right. That should leave us 2 mm short. Wouldn’t moving another 2 mm to the right land us right over the center of the cup?</p>
+<p>Let’s check one thing. <strong>When we started the timer that gave us 20 ms, where was the camera image?</strong></p>
+<p>If I wanted to time the model, I’d probably resize the image and convert it into a tensor before starting the timer. The arm was moving between the exposure and the start of my measurement. And when I stopped the timer, the model’s output was still on my PC. It takes time to get that output to the robot, too.</p>
+</section><section id="follow-one-frame" class="level2"><h2 class="anchored" data-anchor-id="follow-one-frame">Follow one frame</h2>
+<p>Let’s have the PC process an image and send the prediction to the robot’s control board. The board converts it into a command the motor understands and sends it on. I’ve made up the timings for this example. This time, we’ll start the clock when the camera captures the frame.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">What just happened?</th>
+<th style="text-align: right;">Time spent</th>
+<th style="text-align: right;">Time since capture</th>
+<th style="text-align: right;">Gripper position</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Camera captured the image</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0 ms</td>
+<td style="text-align: right;">−4.0 mm</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PC received the image</td>
+<td style="text-align: right;">12 ms</td>
+<td style="text-align: right;">12 ms</td>
+<td style="text-align: right;">−2.8 mm</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Preprocessing finished</td>
+<td style="text-align: right;">5 ms</td>
+<td style="text-align: right;">17 ms</td>
+<td style="text-align: right;">−2.3 mm</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inference finished</td>
+<td style="text-align: right;">20 ms</td>
+<td style="text-align: right;">37 ms</td>
+<td style="text-align: right;">−0.3 mm</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Control board received the result</td>
+<td style="text-align: right;">4 ms</td>
+<td style="text-align: right;">41 ms</td>
+<td style="text-align: right;">+0.1 mm</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Motor received the command</td>
+<td style="text-align: right;">3 ms</td>
+<td style="text-align: right;">44 ms</td>
+<td style="text-align: right;">+0.4 mm</td>
+</tr>
+</tbody>
+</table>
+<p>As before, the center of the cup is our origin, and positive means right. Let <span class="math inline">\(x_0\)</span> be the gripper’s position at capture, <span class="math inline">\(v\)</span> its velocity and <span class="math inline">\(t\)</span> the elapsed time in seconds. We can fill in the last column with <span class="math inline">\(x(t)=x_0+vt\)</span>.</p>
+<p>Look at the row where inference ends. The gripper is still to the left of the cup. It crosses the center during the 4 ms it takes to send the result to the control board. What would the expert say if we asked again when the command reached the motor?</p>
+<p><span class="math display">\[
+\pi_E(-4)=+2\ \mathrm{mm}, \qquad
+\pi_E(+0.4)=-0.2\ \mathrm{mm}.
+\]</span></p>
+<div id="fig-gripper" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The gripper starts 4 mm left of center, is 0.3 mm left after inference, crosses at 40 ms and is 0.4 mm right at delivery.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-gripper-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/gripper.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1: The dashed line marks the center of the cup in all three views."><img src="images/gripper.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="The gripper starts 4 mm left of center, is 0.3 mm left after inference, crosses at 40 ms and is 0.4 mm right at delivery."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gripper-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: The dashed line marks the center of the cup in all three views.
+</figcaption></figure>
+</div>
+<p>A moment ago the expert wanted us to move right. Now the same expert wants us to move left. Nobody has touched the cup.</p>
+<p>For this example, <strong>end-to-end latency</strong> runs from image capture to command delivery at the motor. That gives us 44 ms. We haven’t measured how long the motor takes to respond. The <span class="math inline">\(-0.2\)</span> mm above is simply what the same rule would return at the new position. To stop a moving arm, we’d also need to account for its velocity and the time it takes to slow down.</p>
+</section><section id="if-inference-takes-20-ms-can-we-control-the-robot-at-50-hz" class="level2"><h2 class="anchored" data-anchor-id="if-inference-takes-20-ms-can-we-control-the-robot-at-50-hz">If inference takes 20 ms, can we control the robot at 50 Hz?</h2>
+<p>There are 1,000 ms in a second. At 20 ms per inference, we could run the model 50 times a second in principle. Suppose our program finishes all five steps for one frame before capturing the next. How many new commands can we deliver per second?</p>
+<p>Even with no other waiting, we get <span class="math inline">\(1{,}000/44\simeq 22.7\)</span>. Let’s work backwards. If we want to run at 50 Hz, we have 20 ms per cycle. Suppose we want to deliver the command for each image by the time we capture the next one. How much of those 20 ms can we give the model?</p>
+<p>When we decide how much time the whole process can take and allocate that time across its steps, we’re setting a <strong>latency budget</strong>.</p>
+<p>This may sound familiar if you’ve worked on real-time systems. With <a href="https://docs.kernel.org/scheduler/sched-deadline.html"><code>SCHED_DEADLINE</code></a> on Linux, for example, we specify a task’s period, its deadline relative to the start of that period and how much CPU time it gets per period, called its runtime.</p>
+<p>Remember the 12 ms it took for the image to reach the PC? If the task slept the entire time it was waiting, it used 0 ms of CPU time during that wait. Do we still have our full 20 ms? We have 8 ms left, and the arm has already moved 1.2 mm.</p>
+<section id="waiting-for-the-first-token" class="level3"><h3 class="anchored" data-anchor-id="waiting-for-the-first-token">Waiting for the first token</h3>
+<p>Latency budgets come up in LLM serving, too. Think about the pause between pressing Send in a chat window and seeing the answer begin to appear. Where should we start and stop the timer?</p>
+<p>Let’s measure <strong>time to first token (TTFT)</strong> from the moment we send the request until we receive the first output token. If our goal is 500 ms, can the model spend all 500 ms on inference?</p>
+<p>Imagine building a chatbot that answers questions about internal documents. It retrieves relevant passages and sends them to the LLM along with the question. This is an example of retrieval-augmented generation (RAG).</p>
+<p>We followed one frame earlier. Let’s follow one question now. Once again, these are illustrative times, and we’ll assume the steps run in sequence.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Step</th>
+<th style="text-align: right;">Time budget</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Send the request to the server</td>
+<td style="text-align: right;">30 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Retrieve relevant documents</td>
+<td style="text-align: right;">100 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Assemble and tokenize the input</td>
+<td style="text-align: right;">20 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wait for earlier requests</td>
+<td style="text-align: right;">50 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Process the input and generate the first token</strong></td>
+<td style="text-align: right;"><strong>?</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Deliver the first token to the user</td>
+<td style="text-align: right;">30 ms</td>
+</tr>
+</tbody>
+</table>
+<p>That leaves the model <span class="math inline">\(500-(30+100+20+50+30)=270\)</span> ms. If it takes exactly 270 ms, do we meet our target? We do if everything else goes according to plan. Now suppose retrieval takes an extra 100 ms. The model still takes 270 ms. The user waits 600 ms.</p>
+<div id="fig-ttft" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Retrieval increases from 100 to 200 ms. Model time stays at 270 ms and TTFT rises from 500 to 600 ms.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-ttft-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/ttft.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2: Slower retrieval pushes the start of inference back by 100 ms."><img src="images/ttft.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="Retrieval increases from 100 to 200 ms. Model time stays at 270 ms and TTFT rises from 500 to 600 ms."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ttft-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 2: Slower retrieval pushes the start of inference back by 100 ms.
+</figcaption></figure>
+</div>
+<p>What if we still have to deliver the first token in 500 ms? With everything else held constant, we can now give the model only 170 ms.</p>
+</section><section id="how-much-time-is-left-for-inference" class="level3"><h3 class="anchored" data-anchor-id="how-much-time-is-left-for-inference">How much time is left for inference?</h3>
+<p>Back to the robot. At a target rate of <span class="math inline">\(f\)</span> Hz, one period <span class="math inline">\(T\)</span> lasts <span class="math inline">\(1{,}000/f\)</span> ms. We capture a frame at the beginning of each period and want to <strong>deliver its command by the start of the next period</strong>. Just as we allowed for retrieval and transport in the chatbot, we’ll subtract the time spent acquiring the image, preprocessing it, transferring the result and delivering the command.</p>
+<p><span id="eq-budget"><span class="math display">\[
+T_{\mathrm{inference}} \leq \frac{1{,}000}{f}-(12+5+4+3) \quad (\mathrm{ms}).
+\tag{1}\]</span></span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">Target rate</th>
+<th style="text-align: right;">Period</th>
+<th style="text-align: right;">Available for inference</th>
+<th style="text-align: right;">Time left after 20 ms of inference</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">20 Hz</td>
+<td style="text-align: right;">50.0 ms</td>
+<td style="text-align: right;">26.0 ms</td>
+<td style="text-align: right;">6.0 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">30 Hz</td>
+<td style="text-align: right;">33.3 ms</td>
+<td style="text-align: right;">About 9.3 ms</td>
+<td style="text-align: right;">About −10.7 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">50 Hz</td>
+<td style="text-align: right;">20.0 ms</td>
+<td style="text-align: right;">Already 4.0 ms over</td>
+<td style="text-align: right;">−24.0 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Hearing that inference takes 20 ms, I might first try a smaller model or a faster GPU. Let’s take that idea to its limit and set inference time to zero in <a href="#eq-budget" class="quarto-xref">Equation 1</a>. The other four steps still take 24 ms. As long as they take that long and run in sequence, even instantaneous inference misses the 50 Hz deadline.</p>
+<p>The row I find more interesting is the one for 20 Hz. If we had 6 ms to spare, how did the gripper get past the center of the cup?</p>
+</section></section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">Try changing the timings</h2>
+<p>Leave the control rate at 20 Hz. Reduce inference time from 20 to 16 ms, then take off just 1 ms more. Which side of the cup is the gripper on when the command arrives?</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/latency.html" data-title="Latency — Where is the gripper when the command arrives?"></div>
+<p>At 100 mm/s it takes 40 ms to travel those first 4 mm. With 16 ms of inference and 24 ms for everything else, we’re right at the center. With 15 ms of inference, we’re still 0.1 mm short.</p>
+<p>Now reset the demo and change only the control rate from 20 to 30 Hz. Our slack drops from 6 ms to about <span class="math inline">\(-10.7\)</span> ms, but the gripper is still 0.4 mm to the right of the cup. Why?</p>
+<p>We changed <strong>when the command was due</strong>. None of the five steps got any faster. At 20 Hz we had 50 ms until the next capture. The gripper needed 40 ms to reach the center of the cup. Why would those two numbers have to agree?</p>
+</section><section id="but-the-log-says-50-hz" class="level2"><h2 class="anchored" data-anchor-id="but-the-log-says-50-hz">But the log says 50 Hz</h2>
+<p>Let’s change the program a little. While the GPU processes the first image, the camera can capture the second. While the board handles the first command, the GPU can run inference on the second image. Overlapping work across frames like this is called <strong>pipelining</strong>.</p>
+<p>Suppose we can capture a frame every 20 ms and the stages run independently, with no additional waiting. Each stage still takes as long as it did before.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Frame ID</th>
+<th style="text-align: right;">Capture</th>
+<th style="text-align: left;">Inference</th>
+<th style="text-align: right;">Command delivery</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: right;">0 ms</td>
+<td style="text-align: left;">17–37 ms</td>
+<td style="text-align: right;">44 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">20 ms</td>
+<td style="text-align: left;">37–57 ms</td>
+<td style="text-align: right;">64 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">40 ms</td>
+<td style="text-align: left;">57–77 ms</td>
+<td style="text-align: right;">84 ms</td>
+</tr>
+</tbody>
+</table>
+<p>If the board logged a timestamp every time it delivered a command, we’d see 44, 64 and 84 ms. Consecutive entries are 20 ms apart. We really are delivering commands at 50 Hz.</p>
+<p>When did we capture the image behind the command at 84 ms? Was it at 64 ms, when the previous command arrived? Follow the row for frame 2 back to the left. The camera captured it at 40 ms. That frame still took 44 ms to process.</p>
+<div id="fig-pipeline" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Frames captured at 0, 20 and 40 ms produce commands at 44, 64 and 84 ms. Commands are 20 ms apart and each frame has 44 ms of latency.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/pipeline.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3: Count back from 84 ms. The previous command arrived at 64 ms, but the camera captured this frame at 40 ms."><img src="images/pipeline.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="Frames captured at 0, 20 and 40 ms produce commands at 44, 64 and 84 ms. Commands are 20 ms apart and each frame has 44 ms of latency."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 3: Count back from 84 ms. The previous command arrived at 64 ms, but the camera captured this frame at 40 ms.
+</figcaption></figure>
+</div>
+<p>Remember our original requirement? We wanted to deliver each command <strong>by the next capture</strong>. By the time the first command arrived at 44 ms, we’d already captured the third frame. We reached 50 Hz and missed the 20 ms deadline on all three frames.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (frame_id, capture_ms, inference_start_ms, inference_end_ms, command_ms)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>logs <span class="op">=</span> [</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">0</span>,  <span class="dv">0</span>, <span class="dv">17</span>, <span class="dv">37</span>, <span class="dv">44</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1</span>, <span class="dv">20</span>, <span class="dv">37</span>, <span class="dv">57</span>, <span class="dv">64</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">2</span>, <span class="dv">40</span>, <span class="dv">57</span>, <span class="dv">77</span>, <span class="dv">84</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>inference <span class="op">=</span> [end <span class="op">-</span> start <span class="cf">for</span> _, _, start, end, _ <span class="kw">in</span> logs]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>latency <span class="op">=</span> [cmd <span class="op">-</span> capture <span class="cf">for</span> _, capture, _, _, cmd <span class="kw">in</span> logs]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>commands <span class="op">=</span> [row[<span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> row <span class="kw">in</span> logs]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>interval <span class="op">=</span> [b <span class="op">-</span> a <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(commands, commands[<span class="dv">1</span>:])]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(inference)  <span class="co"># [20, 20, 20]</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(latency)    <span class="co"># [44, 44, 44]</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(interval)   <span class="co"># [20, 20]</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The first and third lines both print 20s. Look at what we subtracted to get them. Inference time comes from two timestamps in the same row. The command interval comes from two different rows. Which of the three quantities could we recover if we’d logged only the last column?</p>
+<div class="callout callout-style-default callout-note callout-titled" title="When did we actually read the image?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+When did we actually read the image?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>We’ve used a common clock throughout. If the PC records a timestamp as soon as it receives the image, that corresponds to 12 ms in the first table. Treat that as the capture time and a 44 ms process looks like it took 32 ms. Check what the camera timestamp represents and whether you can compare timestamps from the PC and the control board.</p>
+</div>
+</div>
+</section><section id="a-is-faster-on-average" class="level2"><h2 class="anchored" data-anchor-id="a-is-faster-on-average">A is faster on average…</h2>
+<p>Set the demo back to 20 Hz. The bottom table uses a separate example with 100 measurements of capture-to-command latency per system. Only the deadline changes with the control rate. The five stage durations above don’t change these measurements.</p>
+<p>A takes 30 ms on 98 trials and 90 ms on the other two. B always takes 38 ms. Which would you choose?</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">System</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">P99</th>
+<th style="text-align: right;">Misses at 20 Hz</th>
+<th style="text-align: right;">Misses at 30 Hz</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">31.2 ms</td>
+<td style="text-align: right;">90 ms</td>
+<td style="text-align: right;">2 / 100</td>
+<td style="text-align: right;">2 / 100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">38.0 ms</td>
+<td style="text-align: right;">38 ms</td>
+<td style="text-align: right;">0 / 100</td>
+<td style="text-align: right;">100 / 100</td>
+</tr>
+</tbody>
+</table>
+<p>For <strong>P99</strong>, we sort the 100 observations and take the 99th. The first 98 for A are all 30 ms. The next one jumps to 90 ms. The demo uses the population standard deviation of these 100 latencies for Jitter. Miss is the fraction that exceeded the deadline.</p>
+<p>At 20 Hz, B met every deadline in this sample. Switch to 30 Hz and B misses all 100. We haven’t touched the model or the hardware.</p>
+<p>I’d look up the two frames that took 90 ms on A. Was the arm waiting in its starting pose? Was the gripper just about to close around the cup? At 100 mm/s, the gripper travels 3 mm in 30 ms and 9 mm in 90 ms. A count of two missed deadlines doesn’t tell us whether either grasp failed.</p>
+</section><section id="what-about-100-ms" class="level2"><h2 class="anchored" data-anchor-id="what-about-100-ms">What about 100 ms?</h2>
+<p>When document retrieval took an extra 100 ms, our chatbot delivered its first token in 600 ms. If the documents stayed the same, I’d probably be happy with the same answer arriving 100 ms later.</p>
+<p>Now give the robot <strong>100 ms in total from capture to delivery</strong>. At 100 mm/s, the gripper travels 10 mm. It started 4 mm to the left of center, so it ends up 6 mm to the right.</p>
+<p>What if it took <strong>an extra 100 ms</strong> on top of the original 44 ms? We were already 0.4 mm to the right. Another 10 mm puts us 10.4 mm past the center.</p>
+<p>Let’s put those two examples together. We give a vision-language-action (VLA) model an image and the instruction “Pick up the cup.” The arm keeps executing the previous command as the model works. When the new action is ready, <strong>how long ago did we capture the image it’s based on?</strong></p>
+</section><section id="sec-reading" class="level2"><h2 class="anchored" data-anchor-id="sec-reading">Advanced Reading</h2>
+<p>How would we handle our paused video in reinforcement learning? <a href="https://arxiv.org/abs/2004.06089">Thinking While Moving</a> <span class="citation" data-cites="xiao2020thinking">(<a href="#ref-xiao2020thinking" role="doc-biblioref">Xiao et al. 2020</a>)</span> looks at robots that choose the next action while executing the previous one. Take the same frame with the gripper 4 mm left of center. What happens while we’re choosing the next action if the last command sent the gripper left? What if it sent the gripper right? Keep that in mind as you read about the previous action and the time spent selecting the next one.</p>
+<p>I had two similar questions while evaluating a robot policy for <a href="../../projects/phail-two-policies/index.html">our PhAIL competition entry</a>. How consistent was the delay before an action reached the robot? And how much would a longer delay affect task performance?</p>
+<p>We could test the second question directly. When we deliberately added 400 ms of delay in the RoboLab simulator, the subtask score dropped from 0.507 to 0.378. Those 400 ms were a delay we introduced in simulation to see what would happen if the same policy had to wait longer before its actions took effect.</p>
+<p>How could we measure the 12 ms we allowed for the camera in our example? In <strong>Appendix A</strong> of <a href="https://umi-gripper.github.io/umi.pdf">Universal Manipulation Interface</a> <span class="citation" data-cites="chi2024umi">(<a href="#ref-chi2024umi" role="doc-biblioref">Chi et al. 2024</a>)</span>, the authors point the camera at a monitor showing a timestamp as a QR code. They compare the time encoded in the image with the time the PC received the frame and correct for the monitor’s own delay. I’d also read the tossing experiment. With observation and action timing aligned, the robot landed 105 of 120 objects in their intended bins. With the same policy and that compensation disabled, it landed 69. Think about how much the timing of the release matters when throwing something.</p>
+<p>Back to our chatbot. Suppose you get the first token in 500 ms and then wait a full second for every subsequent token. Would you call that fast? Alongside TTFT, we can measure the average time per output token (<strong>TPOT</strong>) after the first one.</p>
+<p>Imagine someone uploading a long document just as my answer starts streaming. On a shared GPU, processing their document can interrupt my answer. <a href="https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin">DistServe</a> <span class="citation" data-cites="zhong2024distserve">(<a href="#ref-zhong2024distserve" role="doc-biblioref">Zhong et al. 2024</a>)</span>, presented at OSDI 2024, assigns <strong>prefill</strong>, which processes the input, and <strong>decoding</strong>, which produces subsequent tokens, to different GPUs to meet separate TTFT and TPOT targets. That leaves a familiar question from our PC and control board. The GPU generating the next token needs the <strong>KV cache</strong> computed while processing the input. Follow the transfer in <a href="https://www.usenix.org/system/files/osdi24-zhong-yinmin.pdf#page=9">Figure 6</a>. Where would you account for that transfer in a latency budget?</p>
+<p>Finally, what if a single inference predicts a sequence of actions, or an <strong>action chunk</strong>? If we wait until the robot finishes the last action before computing the next chunk, what should it do while it waits? <a href="https://papers.neurips.cc/paper_files/paper/2025/hash/300ccb2187dedd4edcc07f7e76d8e553-Abstract-Conference.html">Real-Time Execution of Action Chunking Flow Policies</a> <span class="citation" data-cites="black2025rtc">(<a href="#ref-black2025rtc" role="doc-biblioref">Black, Galliker, and Levine 2025</a>)</span>, presented at NeurIPS 2025, introduces Real-Time Chunking (RTC). The policy prepares the next chunk while the robot is moving. It keeps the actions that will execute before the new result is ready and generates a continuation around them. That overlap should remind you of pipelining. Here we also have to make the next motion fit the one already underway.</p>
+</section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>Back to the title. If inference takes 20 ms, can we control the robot at 50 Hz? One program delivered about 22.7 commands per second. The other delivered 50. Both used images captured 44 ms before delivery.</p>
+<p>Our chatbot took 270 ms to compute the first token in both examples, yet the user waited 500 ms once and 600 ms the next time. When someone tells me how many milliseconds inference took, I now want to ask when they started and stopped the timer.</p>
+<p>All I wanted at the beginning was a single frame just before the grasp. To decide whether the command made sense, I’d now like to see one more frame.</p>
+<p>I’d put the image the policy used next to the video frame closest to command delivery. When the model says “move right,” is the gripper still to the left of the cup in both images? If the camera samples too slowly to see when the gripper crosses the center, we could look at the joint positions from that part of the log.</p>
+<p>But as I print those positions, the readings vary a little even while the arm sits still. That’s easy to miss in a simulator that doesn’t model sensor noise. One simple thing to try is a moving average of the most recent readings. Every time a new reading comes in, do we have to add all those numbers again? We’ll pick that up in the next post.</p>
+
+
+
+</section><div id="quarto-appendix" class="default">
+<section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-black2025rtc" class="csl-entry" role="listitem">
+Black, Kevin, Manuel Galliker, and Sergey Levine. 2025. <span>“Real-Time Execution of Action Chunking Flow Policies.”</span> In <em>Advances in Neural Information Processing Systems</em>. Vol. 38. <a href="https://doi.org/10.52202/085713-1122">https://doi.org/10.52202/085713-1122</a>.
+</div>
+<div id="ref-chi2024umi" class="csl-entry" role="listitem">
+Chi, Cheng, Zhenjia Xu, Chuer Pan, Eric Cousineau, Benjamin Burchfiel, Siyuan Feng, Russ Tedrake, and Shuran Song. 2024. <span>“Universal Manipulation Interface: In-the-Wild Robot Teaching Without in-the-Wild Robots.”</span> In <em>Proceedings of Robotics: Science and Systems</em>. <a href="https://doi.org/10.15607/RSS.2024.XX.045">https://doi.org/10.15607/RSS.2024.XX.045</a>.
+</div>
+<div id="ref-xiao2020thinking" class="csl-entry" role="listitem">
+Xiao, Ted, Eric Jang, Dmitry Kalashnikov, Sergey Levine, Julian Ibarz, Karol Hausman, and Alexander Herzog. 2020. <span>“Thinking While Moving: Deep Reinforcement Learning with Concurrent Control.”</span> In <em>International Conference on Learning Representations</em>. <a href="https://arxiv.org/abs/2004.06089">https://arxiv.org/abs/2004.06089</a>.
+</div>
+<div id="ref-zhong2024distserve" class="csl-entry" role="listitem">
+Zhong, Yinmin, Shengyu Liu, Junda Chen, Jianbo Hu, Yibo Zhu, Xuanzhe Liu, Xin Jin, and Hao Zhang. 2024. <span>“<span>DistServe</span>: Disaggregating Prefill and Decoding for Goodput-Optimized Large Language Model Serving.”</span> In <em>18th USENIX Symposium on Operating Systems Design and Implementation (OSDI 24)</em>, 193–210. Santa Clara, CA: USENIX Association. <a href="https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin">https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin</a>.
+</div>
+</div></section><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section>
+</div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>

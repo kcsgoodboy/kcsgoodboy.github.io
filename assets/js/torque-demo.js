@@ -1,5 +1,5 @@
 /* From Tokens to Torque | Quarto / BabelQuarto
- * Usage: <div class="torque-demo" data-demo="/contents/files/example.html"></div>
+ * Usage: <div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/distribution-shift.html"></div>
  * The demo reads ?lang=ko|en, uses prefers-color-scheme and wraps its UI in <main>.
  */
 (() => {

@@ -352,7 +352,7 @@ Table 1: Gripper positions as each policy acts on the observations produced by 
 </div>
 </section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">Try it yourself</h2>
 <p>Set <strong>Steps</strong> to 20 and <strong>Action bias</strong> <span class="math inline">\(\varepsilon\)</span> to 0.01. Change only B’s feedback gain from <span class="math inline">\(0.2\)</span> to <span class="math inline">\(0\)</span> and then to <span class="math inline">\(-0.5\)</span>. The vertical axis rescales automatically, so keep an eye on <strong>B’s final position</strong> below the plot.</p>
-<div class="torque-demo" data-demo="/contents/files/distribution-shift.html" data-title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?"></div>
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/distribution-shift.html" data-title="Distribution Shift — Why Do Two Robots with the Same Prediction Error End Up in Different Places?"></div>
 <p>At zero gain, B moves <span class="math inline">\(0.01\)</span> on every step and reaches <span class="math inline">\(0.2\)</span> after 20 steps. At <span class="math inline">\(-0.5\)</span>, the two curves overlap completely. The MSE on the demonstrations stays the same in all three cases.</p>
 <div class="callout callout-style-default callout-note callout-titled" title="Why does A approach 0.02 instead of zero?">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
@@ -415,7 +415,7 @@ x_{t+1}-x^\star=(1+g)(x_t-x^\star).
 </table>
 <p>On this one frame, the two policies disagree even about which way to move. We could sample the original recordings as many times as we liked and never see that difference.</p>
 <p><strong>Dataset Aggregation (DAgger)</strong> <span class="citation" data-cites="ross2011reduction">(<a href="#ref-ross2011reduction" role="doc-biblioref">Ross, Gordon, and Bagnell 2011</a>)</span> repeats this idea. We collect states the learner encounters, ask the expert which action to take in each of those states, and add the labeled examples to the training set.</p>
-<div id="algo-dagger" class="pseudocode-container quarto-float" data-indent-size="1.2em" data-caption-prefix="Algorithm" data-pseudocode-number="1" data-no-end="false" data-line-number="true" data-line-number-punc=":" data-comment-delimiter="//">
+<div id="algo-dagger" class="pseudocode-container quarto-float" data-line-number-punc=":" data-pseudocode-number="1" data-comment-delimiter="//" data-caption-prefix="Algorithm" data-indent-size="1.2em" data-line-number="true" data-no-end="false">
 <div class="pseudocode">
 \begin{algorithm} \caption{Dataset Aggregation (simplified)} \begin{algorithmic} \State Initialize $\mathcal{D}$ with expert demonstrations \State Fit $\pi$ on $\mathcal{D}$ \For{$i=1,\ldots,K$} \State Collect states $S_i$ by rolling out $\pi$ \State Query the expert for $\pi_E(x)$ at each $x \in S_i$ \State $\mathcal{D} \gets \mathcal{D} \cup \{(x,\pi_E(x)) \mid x\in S_i\}$ \State Refit $\pi$ on $\mathcal{D}$ \EndFor \end{algorithmic} \end{algorithm}
 </div>
