@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 439" width="900" height="439" font-family="Noto Sans CJK KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif"><title>ACT · 동일 시점의 행동 예측</title><desc>서로 다른 시점의 추론에서 동일한 실행 시점의 행동을 가중평균</desc>
+<rect x="0" y="0" width="900" height="439" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">ACT · 동일 시점의 행동 예측</text>
+<text x="854" y="54" text-anchor="end" font-size="20" font-weight="700" fill="#466074">Action chunk 길이 3</text>
+<text x="42" y="119" text-anchor="start" font-size="21" font-weight="700" fill="#466074">실행 시점</text>
+<text x="243" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">1번</text>
+<text x="43" y="179" text-anchor="start" font-size="22" font-weight="700" fill="#142d42">1번 추론</text>
+<rect x="182" y="143" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="243" y="179" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">첫째</text>
+<text x="43" y="247" text-anchor="start" font-size="22" font-weight="700" fill="#142d42">2번 추론</text>
+<rect x="182" y="211" width="122" height="54" rx="8" fill="#edf3f8"/>
+<text x="43" y="315" text-anchor="start" font-size="22" font-weight="700" fill="#142d42">3번 추론</text>
+<rect x="182" y="279" width="122" height="54" rx="8" fill="#edf3f8"/>
+<text x="375" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">2번</text>
+<rect x="314" y="143" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="375" y="179" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">둘째</text>
+<rect x="314" y="211" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="375" y="247" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">첫째</text>
+<rect x="314" y="279" width="122" height="54" rx="8" fill="#edf3f8"/>
+<text x="507" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#007765">3번</text>
+<rect x="446" y="143" width="122" height="54" rx="8" fill="#007765"/>
+<text x="507" y="179" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">셋째</text>
+<rect x="446" y="211" width="122" height="54" rx="8" fill="#007765"/>
+<text x="507" y="247" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">둘째</text>
+<rect x="446" y="279" width="122" height="54" rx="8" fill="#007765"/>
+<text x="507" y="315" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">첫째</text>
+<text x="639" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">4번</text>
+<rect x="578" y="143" width="122" height="54" rx="8" fill="#edf3f8"/>
+<rect x="578" y="211" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="639" y="247" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">셋째</text>
+<rect x="578" y="279" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="639" y="315" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">둘째</text>
+<text x="771" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">5번</text>
+<rect x="710" y="143" width="122" height="54" rx="8" fill="#edf3f8"/>
+<rect x="710" y="211" width="122" height="54" rx="8" fill="#edf3f8"/>
+<rect x="710" y="279" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="771" y="315" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">셋째</text>
+<line x1="507" y1="337" x2="507" y2="367" stroke="#007765" stroke-width="3" stroke-dasharray="none"/>
+<path d="M497 357 L507 371 L517 357 Z" fill="#007765"/>
+<text x="507" y="407" text-anchor="middle" font-size="24" font-weight="700" fill="#007765">3번 시점의 행동 예측값 세 개 · 가중평균</text>
+</svg>
