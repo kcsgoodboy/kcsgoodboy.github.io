@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" xml:lang="en" viewBox="0 0 900 434" width="900" height="434" font-family="Arial, Liberation Sans, sans-serif"><title>Updating the running sum</title><desc>Subtract 22, keep 21 and 25, and add 27.</desc>
+<rect x="0" y="0" width="900" height="434" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">Updating the running sum</text>
+<rect x="558" y="32" width="19" height="19" rx="4" fill="#b84b1d"/>
+<text x="585" y="50" text-anchor="start" font-size="20" font-weight="700" fill="#466074">Out</text>
+<rect x="659" y="32" width="19" height="19" rx="4" fill="#365ca8"/>
+<text x="686" y="50" text-anchor="start" font-size="20" font-weight="700" fill="#466074">Keep</text>
+<rect x="760" y="32" width="19" height="19" rx="4" fill="#007765"/>
+<text x="787" y="50" text-anchor="start" font-size="20" font-weight="700" fill="#466074">In</text>
+<text x="182" y="114" text-anchor="middle" font-size="21" font-weight="400" fill="#466074">1</text>
+<rect x="142" y="137" width="80" height="66" rx="9" fill="#edf3f8"/>
+<text x="182" y="181" text-anchor="middle" font-size="28" font-weight="700" fill="#697b8c">20</text>
+<rect x="142" y="220" width="80" height="66" rx="9" fill="#edf3f8"/>
+<text x="182" y="264" text-anchor="middle" font-size="28" font-weight="700" fill="#697b8c">20</text>
+<text x="273" y="114" text-anchor="middle" font-size="21" font-weight="400" fill="#466074">2</text>
+<rect x="233" y="137" width="80" height="66" rx="9" fill="#b84b1d"/>
+<text x="273" y="181" text-anchor="middle" font-size="28" font-weight="700" fill="#ffffff">22</text>
+<rect x="233" y="220" width="80" height="66" rx="9" fill="#edf3f8"/>
+<text x="273" y="264" text-anchor="middle" font-size="28" font-weight="700" fill="#697b8c">22</text>
+<text x="364" y="114" text-anchor="middle" font-size="21" font-weight="400" fill="#466074">3</text>
+<rect x="324" y="137" width="80" height="66" rx="9" fill="#dce8fb"/>
+<text x="364" y="181" text-anchor="middle" font-size="28" font-weight="700" fill="#365ca8">21</text>
+<rect x="324" y="220" width="80" height="66" rx="9" fill="#dce8fb"/>
+<text x="364" y="264" text-anchor="middle" font-size="28" font-weight="700" fill="#365ca8">21</text>
+<text x="455" y="114" text-anchor="middle" font-size="21" font-weight="400" fill="#466074">4</text>
+<rect x="415" y="137" width="80" height="66" rx="9" fill="#dce8fb"/>
+<text x="455" y="181" text-anchor="middle" font-size="28" font-weight="700" fill="#365ca8">25</text>
+<rect x="415" y="220" width="80" height="66" rx="9" fill="#dce8fb"/>
+<text x="455" y="264" text-anchor="middle" font-size="28" font-weight="700" fill="#365ca8">25</text>
+<text x="546" y="114" text-anchor="middle" font-size="21" font-weight="400" fill="#466074">5</text>
+<rect x="506" y="137" width="80" height="66" rx="9" fill="#edf3f8"/>
+<text x="546" y="181" text-anchor="middle" font-size="28" font-weight="700" fill="#697b8c">27</text>
+<rect x="506" y="220" width="80" height="66" rx="9" fill="#007765"/>
+<text x="546" y="264" text-anchor="middle" font-size="28" font-weight="700" fill="#ffffff">27</text>
+<text x="637" y="114" text-anchor="middle" font-size="21" font-weight="400" fill="#466074">6</text>
+<rect x="597" y="137" width="80" height="66" rx="9" fill="#edf3f8"/>
+<text x="637" y="181" text-anchor="middle" font-size="28" font-weight="700" fill="#697b8c">26</text>
+<rect x="597" y="220" width="80" height="66" rx="9" fill="#edf3f8"/>
+<text x="637" y="264" text-anchor="middle" font-size="28" font-weight="700" fill="#697b8c">26</text>
+<text x="29" y="114" text-anchor="start" font-size="22" font-weight="700" fill="#466074">Sample</text>
+<text x="29" y="181" text-anchor="start" font-size="22" font-weight="700" fill="#142d42">Previous</text>
+<text x="29" y="264" text-anchor="start" font-size="22" font-weight="700" fill="#142d42">Current</text>
+<text x="784" y="114" text-anchor="middle" font-size="21" font-weight="400" fill="#466074">Sum</text>
+<text x="784" y="181" text-anchor="middle" font-size="30" font-weight="700" fill="#142d42">68</text>
+<text x="784" y="264" text-anchor="middle" font-size="30" font-weight="700" fill="#007765">73</text>
+<line x1="36" y1="319" x2="864" y2="319" stroke="#c8d6e1" stroke-width="2" stroke-dasharray="none"/>
+<text x="40" y="389" text-anchor="start" font-size="24" font-weight="700" fill="#466074">W = 3</text>
+<text x="259" y="393" text-anchor="middle" font-size="36" font-weight="700" fill="#142d42">68</text>
+<text x="335" y="393" text-anchor="middle" font-size="36" font-weight="700" fill="#142d42">−</text>
+<text x="407" y="393" text-anchor="middle" font-size="36" font-weight="700" fill="#b84b1d">22</text>
+<text x="480" y="393" text-anchor="middle" font-size="36" font-weight="700" fill="#142d42">+</text>
+<text x="553" y="393" text-anchor="middle" font-size="36" font-weight="700" fill="#007765">27</text>
+<text x="623" y="393" text-anchor="middle" font-size="36" font-weight="700" fill="#142d42">=</text>
+<text x="699" y="393" text-anchor="middle" font-size="36" font-weight="700" fill="#007765">73</text>
+</svg>

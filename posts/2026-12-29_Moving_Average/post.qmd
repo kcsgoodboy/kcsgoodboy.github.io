@@ -1,0 +1,270 @@
+---
+title: "Moving Average — Do We Have to Add It All Up Again with Each New Reading?"
+subtitle: "From Tokens to Torque"
+description: "How fast can we update a moving average? And how far behind the gripper can that average fall, even if the calculation takes no time at all?"
+date: '2026-12-29'
+image: ./images/moving-average-cover.png
+bibliography:
+  - ../../contents/references.bib
+lang: en
+categories:
+  - From Tokens to Torque
+  - Robotics
+  - Algorithms
+  - Signal Processing
+---
+
+### Resources
+
+- [Previous post · Latency](../2026-12-28_Latency/post.html)
+- [Interactive demo](#sec-demo)
+- [Related papers and further reading](#sec-reading)
+
+## The arm was still. Why did the readings change?
+
+At the end of the last post, I printed out the joint positions one reading at a time. I hadn’t moved the arm, but the readings kept changing a little. I thought I’d try averaging the last few readings. As soon as I sat down to write the code, I had a question.
+
+> Do I have to add the same numbers all over again every time a new reading comes in?
+
+Before I got too far with the code, another question occurred to me. **If the readings change a little while the arm is supposed to be still, is it a good idea to average them in the first place?**
+
+Let’s hold one joint at a reference position and read its encoder every 10 ms. We’ll measure how far the joint is from that position in counts, where one count is one tick of the encoder. We’d expect to read zero every time.
+
+Now let’s add a little noise. I picked six readings for this example. In order, they’re 1, 0, −1, 1, 0, −1.
+
+The first three readings, 1, 0, −1, average to zero. Move over one place and average 0, −1, 1. We get zero again. We can slide the window all the way to the end of the sequence and get exactly what we expected every time. So far, averaging the last three readings looks pretty good.
+
+What if I saw those same six numbers in a log from a real robot? Here I know where the 1s and −1s came from because I put them there. On the robot, could the joint actually have moved by one count and come back?
+
+I can’t tell from an average of zero. Let’s move the joint on purpose this time.
+
+## Didn’t we just add those two numbers?
+
+Suppose we read the joint position at the same 10 ms intervals and get the following six values.
+
+| Sample | 1 | 2 | 3 | 4 | 5 | 6 |
+|:---|---:|---:|---:|---:|---:|---:|
+| Joint position (counts) | 20 | 22 | 21 | 25 | 27 | 26 |
+
+Let’s average the last three readings when the fourth reading, 25, comes in. Then we’ll do it again when the fifth reading, 27, arrives.
+
+$$
+\begin{aligned}
+\bar x_4 &= \frac{22+21+25}{3}=\frac{68}{3},\\
+\bar x_5 &= \frac{21+25+27}{3}=\frac{73}{3}.
+\end{aligned}
+$$
+
+As each new reading comes in, we slide the window over by one sample and take the average. That gives us a **moving average**. When we give each of the last $W$ readings the same weight, we get a **simple moving average (SMA)**. Here, $W=3$.
+
+Look at the two sums side by side. We’ve just added 21 and 25, and here we are adding them again. Does that look familiar?
+
+In [Data Leakage](../2026-12-24_Data_Leakage/post.html), we worked out how much two windows overlapped. Back then, the overlap made me wonder how to interpret the validation results. This time, it gives us a chance to reuse some of the work we’ve already done.
+
+![Updating the sum from sample 4 to sample 5.](images/window.en.svg){#fig-window width="100%" fig-alt="The window shifts from 22, 21, 25 to 21, 25, 27. The two windows share 21 and 25. Removing 22 and adding 27 changes the sum from 68 to 73."}
+
+The sum at sample 4 was 68. Subtract 22 and what’s left? We get 46, the sum of 21 and 25. Those are exactly the two readings the windows share. All we have to do now is add 27.
+
+So can we just hang on to 68 until the next reading comes in? Let’s come back to that in a minute.
+
+## Did we actually save any work?
+
+Let’s write down both ways of calculating the average at sample 5. We divide by three either way, so we’ll leave that part out for now.
+
+$$
+21+25+27=73,\qquad 68-22+27=73.
+$$
+
+On the left, we have two additions. On the right, we have one subtraction and one addition. We went to the trouble of keeping the previous sum around, and we still have two operations.
+
+What if we only wanted the last two readings? Adding $25+27$ takes a single operation. Updating the previous sum would actually cost us an extra operation.
+
+Now try it with 50 readings. Adding them up from scratch takes 49 additions. If we kept the previous sum, we’d still have just one subtraction and one addition.
+
+Let $S_i$ be the sum of the last $W$ readings when reading $i$ arrives. Once we have a full window, we can update the sum as follows.
+
+$$
+S_i=S_{i-1}-x_{i-W}+x_i,\qquad
+\bar x_i=\frac{S_i}{W}\quad(i>W).
+$$ {#eq-update}
+
+Both methods have to read all $W$ values to get the first sum. The difference shows up **when one more reading arrives**. If we start over each time, the number of additions grows with $W$. If we update the previous sum, we subtract once and add once, whatever the window size. That’s why the two methods take $O(W)$ and $O(1)$ time per update, respectively.
+
+## What do we subtract from 68?
+
+Back to the question we set aside. We know the previous sum was 68 and the new reading is 27. Is that enough to work out the next sum?
+
+Suppose two robots give us the same three readings in a different order. Both happen to give us 27 next.
+
+| Robot | Previous three readings | Previous sum | Next sum |
+|:---|:---|---:|---:|
+| A | **22**, 21, 25 | 68 | $68-22+27=73$ |
+| B | **25**, 21, 22 | 68 | $68-25+27=70$ |
+
+We start with 68 in both cases, but we have to subtract 22 for robot A and 25 for robot B. The order didn’t matter when we added the numbers up. Now that we want to reuse the sum, we need to know **which reading came in first**.
+
+If I’ve already loaded a log into an array, that’s easy. I can look up $x_{i-W}$ in @eq-update by its index.
+
+What if I’m reading the joint position from the motor as I control the arm? I can ask the motor for its current position again, but that won’t tell me where it was 50 readings ago.
+
+I’ll need to keep the readings in order until it’s time to subtract them. The first reading in is the first one I’ll need to take out. A queue sounds like a good fit. Let’s try Python’s `deque`.
+
+```python
+from collections import deque
+
+def moving_average(samples, width):
+    if not isinstance(width, int) or width < 1:
+        raise ValueError("width must be a positive integer")
+
+    window = deque()
+    total = 0
+    for x in samples:
+        if len(window) == width:
+            total -= window.popleft()
+        window.append(x)
+        total += x
+        yield total / len(window)
+
+values = [20, 22, 21, 25, 27, 26]
+result = list(moving_average(values, 3))
+print([round(x, 2) for x in result])
+# [20.0, 21.0, 21.0, 22.67, 24.33, 26.0]
+```
+
+The second and third results are both 21.0. Did we average three readings both times?
+
+When the second reading came in, we only had 20 and 22 in the queue, so we calculated $(20+22)/2$. It took one more reading, 21, before we could calculate $(20+22+21)/3$. That’s why the code divides by `len(window)` instead of `width`.
+
+We could also wait until we have all three readings before we return the first average. If we’re using that average to control the arm, though, what should we feed the policy for the first two steps?
+
+::: {.callout-note title="Does the update also take O(1) space?"}
+
+If the readings are already in an array, we need only a sum and an index or two. That takes $O(1)$ extra space. With a stream we can’t revisit, the queue in our code holds up to $W$ readings, so it takes $O(W)$ space. In both cases, I’ve left out the space for storing the output. In a control loop, we can use each result as it arrives without collecting all the results in a `list` as I did in the example.
+
+:::
+
+## Try it yourself {#sec-demo}
+
+In the **Running sum** tab below, set **Sample** to 5 and change the window size from 3 to 2. The incoming value is still 27. We subtracted 22 from 68 last time. Which reading drops out now? What if we increase the window size to 5? Does anything drop out at all?
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/moving-average.html" data-title="Moving Average — Running sum and gripper position"></div>
+```
+
+With a window of two, the previous readings were 21 and 25, so 21 drops out. With a window of five, we’ve only just filled the window when 27 arrives. There’s nothing to subtract yet. Click **Next** and you’ll see 20 drop out as 26 comes in.
+
+Now take a look at the bars at the bottom of the tab. At the top, we’ve been following a single update. The bars count all the additions and subtractions we perform as we go through $N$ readings.
+
+Say we have 1,000 readings and we’re averaging the last five. Once we’ve added up the first five readings, how many updates do we have left? There are 995 readings to go, so we’ll update the sum 995 times. The first sum takes four additions. Each update takes one subtraction and one addition. Add those up and we get $4+995\times 2=1{,}994$, the number in the table below.
+
+| $N=1{,}000$ | Sum from scratch | Update the sum |
+|---:|---:|---:|
+| $W=2$ | 999 | 1,997 |
+| $W=3$ | 1,996 | 1,996 |
+| $W=5$ | 3,984 | 1,994 |
+| $W=50$ | 46,599 | 1,949 |
+
+To check the last row, select **Use W = 50 for costs only**. The six readings at the top stay as they are. Only the bar chart uses the longer window.
+
+Our Python code returned an average as soon as it had a single reading. For this table, I waited until the first $W$ readings were in. Both methods take $W-1$ additions to get the first sum. For each of the remaining $N-W$ readings, starting over takes $W-1$ additions and updating the sum takes two operations.
+
+I’ve left out the division and the cost of pushing and popping items on the queue. If we cut the operation count in half, will the code run twice as fast? We’d have to time it to find out.
+
+There’s something odd about the rightmost column. Updating the sum takes fewer operations with $W=50$ than it does with $W=5$. We went through the same 1,000 readings. How did that happen?
+
+We used to calculate our first average at sample 5. Now we wait until sample 50. That costs us 45 extra additions up front, but we skip 45 updates at two operations apiece. We also end up with 45 fewer averages.
+
+## We’re done calculating. Why is the gripper still to the left of the cup?
+
+So far, we’ve been looking at how to calculate a moving average a little faster. I still have a question from the start of this post. When we held the arm still, the average came out to zero every time. That looked pretty good. **Once the arm starts moving, can we still use the moving average as its current position?**
+
+In the last post, the gripper started 4 mm to the left of the center of a cup and moved to the right at 100 mm/s. This time, let’s work out the gripper’s horizontal position from the joint positions and record it every 10 ms.
+
+To see what the moving average does on its own, let’s assume the sensor is perfectly accurate and the calculation takes no time at all. We’ll call the center of the cup zero, with positive values to the right. The gripper moves 1 mm every 10 ms.
+
+| Elapsed time (ms) | 0 | 10 | 20 | 30 | 40 | 50 |
+|:---|---:|---:|---:|---:|---:|---:|
+| Position (mm) | −4 | −3 | −2 | −1 | 0 | +1 |
+
+Where’s the gripper at 50 ms? The last column puts it 1 mm to the right of the center of the cup. Let’s average the last five readings at that same instant.
+
+$$
+\bar x=\frac{-3-2-1+0+1}{5}=-1\ \mathrm{mm}.
+$$
+
+The gripper has already crossed the center of the cup, but the average still puts it 1 mm to the left. When was it there? Find $-1$ in the table and look up one row. **30 ms.**
+
+![At 50 ms, the moving average puts the gripper where it was at 30 ms. In the meantime, it has crossed the center of the cup.](images/lag.en.svg){#fig-lag width="100%" fig-alt="At 50 ms the gripper is at +1 mm. The five positions from 10 to 50 ms average to −1 mm, the position at 30 ms."}
+
+Let’s try the rule we used in [Distribution Shift](../2026-12-23_Distribution_shift/post.html). Move halfway toward the center of the cup. If we use the actual position, we should move 0.5 mm to the left. Feed the same rule the moving average and it tells us to move 0.5 mm to the right.
+
+In the last post, the arm moved while the model was running and the command was on its way to the robot. By the time the command arrived, even the direction we needed to move had changed. Here we got the same reversal even though we assumed the calculation was instantaneous. Where did those 20 ms come from?
+
+## How recent are the last five readings?
+
+Let’s look at when we took each reading. At 50 ms, the five readings we just averaged are 40, 30, 20, 10, and 0 ms old. Average those numbers and we get $(40+30+20+10+0)/5=20$ ms.
+
+Let’s call the time since we took a sample its *age*. If we take a sample every $\Delta t$, the mean age of the last $W$ samples is
+
+$$
+\tau=\frac{0+1+\cdots+(W-1)}{W}\Delta t
+    =\frac{W-1}{2}\Delta t.
+$$ {#eq-lag}
+
+Why does $W-1$ show up in the numerator of @eq-lag? Start at 10 ms in the table and count the steps over to 50 ms. We took five readings, but there are only four intervals between the first and the last. The oldest reading is 40 ms old and the newest is fresh. Halfway between them is 20 ms ago.
+
+Does the same thing happen with the positions? Take the two ends of our five readings. The average of $-3$ and $+1$ is $-1$. Move in one place on either side. The average of $-2$ and $0$ is also $-1$. What’s left in the middle? Another $-1$. The gripper was **moving in one direction at constant speed**, so it covered just as much ground in the 10 ms before the middle sample as it did in the 10 ms after it.
+
+That’s why the average position here is the gripper’s exact position at time $t-\tau$, where $t$ is the time of the latest reading. With the same five-sample window, we get the position 20 ms ago if we sample every 10 ms, or 40 ms ago if we sample every 20 ms.
+
+Go back to the [demo](#sec-demo), open **Gripper position**, and set **Time** to 50 ms. Leave **Noise** off and try $W=1$, $3$, and $5$. Watch the mean position go from $+1$ to $0$ to $-1$ mm.
+
+Now select **Stationary** and turn on **Noise**. What window size would you choose while the arm is still? Pick one, leave it there, and switch to **Constant speed**. Would you still choose the same window? I used a fixed sequence of noise values so you can repeat the comparison under the same conditions.
+
+::: {.callout-note title="Can we always read the average as the position 20 ms ago?"}
+
+Suppose the gripper starts at the center of the cup, moves left, then turns around and comes back. If our five readings, 10 ms apart, are $0,-1,-2,-1,0$ mm, the gripper was at $-2$ mm 20 ms ago. The average is $-0.8$ mm. We never saw that value in any of the five readings. The samples are still 20 ms old on average, but this time the average position doesn’t match the position 20 ms ago.
+
+:::
+
+## Advanced Reading {#sec-reading}
+
+When we held the arm still at the beginning of this post, every group of three consecutive readings averaged to zero. I chose the numbers to make that happen. With a real sensor, how much longer would we have to make the window to see a noticeable drop in noise?
+
+The law of large numbers might make us expect averaging more readings to help. But if we want to cut the standard deviation of the noise in half, will twice as many readings do it? If the noise samples are independent and have the same variance, averaging $W$ of them brings the standard deviation down to $1/\sqrt{W}$ of its original value. To halve it, we need four times as many samples. And if the sensor’s zero is off by 1 mm, that 1 mm offset is still there after we average 100 readings.
+
+Take a look at **Figure 15-1** in Steven W. Smith’s [Moving Average Filters](https://www.dspguide.com/ch15/2.htm) [@smith1997movingavg]. As the window gets longer, look first at the flat parts of the signal, then at the edge where the signal changes abruptly. Would you pick the same window length for both? The [Recursive Implementation](https://www.dspguide.com/ch15/5.htm) section in the same chapter covers the running sum we implemented earlier.
+
+Could we smooth out the jitter while the arm is still and follow its motion more closely when it speeds up? One paper I’d like to share here comes from CHI, a conference on human–computer interaction (HCI).
+
+What does HCI have to do with a robot arm? Imagine moving a cursor across a screen with your hand. Once you’ve put the cursor over a tiny button, you’d like it to stay there even if your hand shakes a little. Now you move your hand quickly to click a button on the other side of the screen. Would you want the cursor to take its time catching up?
+
+The [1€ Filter](https://gery.casiez.net/publications/CHI2012-casiez.pdf) [@casiez2012oneeuro], presented at CHI 2012, adjusts the cutoff frequency of a low-pass filter based on speed. At low speeds, it lowers the cutoff to reduce jitter. At higher speeds, it raises the cutoff so the output follows the motion more closely. If you found yourself wanting to change the window length every time you switched between **Stationary** and **Constant speed** in the demo, I’d start with this paper.
+
+So far, we’ve averaged readings from a sensor. What if we averaged the actions a policy predicts?
+
+Think back to the action chunks we discussed in the last post when we looked at Real-Time Chunking (RTC). Suppose the policy predicts three actions at a time and we run it again at every step. By the time we reach step 3, how many times has the policy predicted the action we’re about to take?
+
+![Three predictions for the action at step 3, lined up in one column.](images/act.en.svg){#fig-act width="100%" fig-alt="The third action in the first chunk, the second in the second chunk, and the first in the third chunk all target step 3."}
+
+Read down the column for step 3. The action we need is third in the first chunk, second in the next, and first in the most recent one. The labels *1st*, *2nd*, and *3rd* tell us where an action sits within its chunk.
+
+**Algorithm 2** in [Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware](https://arxiv.org/pdf/2304.13705) [@zhao2023act], presented at RSS 2023, shows how Action Chunking with Transformers (ACT) combines predictions like these using a weighted average. The authors call this *temporal ensembling*.
+
+I like to put this figure next to the one where we slid the window over by one sample. In that first figure, we read across a row and averaged three joint positions measured at different times. Here we read down a column. The policy made the predictions at different times, but **all three are for the action we’ll execute at step 3**.
+
+## Takeaways
+
+Back to the question we started with. Do we have to add the same numbers all over again every time a new reading comes in?
+
+We can subtract the oldest reading from the previous sum and add the latest one. Once I started writing the code, I spent more time thinking about where to keep the reading I’d eventually have to subtract than about the sum itself.
+
+If I got this question in an interview, I’d first ask whether the readings were already in an array or whether I’d have to read them from the encoder one at a time. If I were about to try it on the robot, I’d have one more question.
+
+> You said the last five readings. How many milliseconds apart were they?
+
+I’d start by pulling up a log from an earlier demonstration of the robot picking up a cup. I’d pick out two stretches of that log, one where the arm was still and another where it was moving toward the cup.
+
+I’d try a few window lengths on that same log. How much does the reported position fluctuate while the arm is still? Once the arm starts moving, when does the average first tell us the gripper has crossed the center of the cup? How much does that time change as we lengthen the window? If I could, I’d sync the log with video from an external camera and check whether the gripper actually crossed the center when I thought it did.
+
+Now suppose I’ve done all that, tried the moving average on the robot, and the gripper misses the cup. If someone asks me why it missed, can I really say it was because of the 20 ms of lag we just calculated?

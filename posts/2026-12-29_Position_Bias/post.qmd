@@ -1,0 +1,234 @@
+---
+title: "Position Bias — Does the Answer Change When the Numbers Switch Places?"
+subtitle: "From RL to Agentic RL"
+description: "Qwen2.5 picked A on all 256 questions and still got half of them right. How do accuracy and position bias change during RL post-training?"
+date: '2026-12-29'
+image: ./images/position-bias.png
+lang: en
+categories:
+  - From RL to Agentic RL
+  - Hands-on Lab
+  - Reinforcement Learning
+  - LLM
+---
+
+### Resources
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/02-qwen-training.ipynb){.no-lightbox} · [Lab code](https://github.com/goodboychan/from-rl-to-agentic-rl/tree/main/labs/01-group-rewards) · [Interactive demo](#sec-demo)
+
+## Introduction
+
+I ended the [previous post](../2026-12-28_Group_Reward_Advantage/post.html) with a question.
+
+> If the model picked B when I showed it (A) 18 and (B) 39, would it pick A if I swapped the numbers and showed it (A) 39 and (B) 18?
+
+I pulled a pair of numbers from the evaluation logs to see what happened. Before training, I asked the same model we used last time, [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct), which number was larger. Here’s what it picked for 69 and 96 in each order.
+
+| Question | Model’s choice | Result |
+|:---|:---|:---|
+| (A) 69, (B) 96 | A · 69 | Incorrect |
+| (A) 96, (B) 69 | A · 96 | Correct |
+
+If I’d seen only the second row, I’d have thought the model could pick out the larger number. But when I moved 96 to B, the model picked 69. Would it keep picking A if I tried other numbers?
+
+I searched the evaluation logs for a single B. **In 256 questions, the model never picked B.** Its accuracy was exactly 50%, the same score I’d expect from flipping a fair coin. Could I tell those two strategies apart from accuracy alone?
+
+This time, I decided to print one more number alongside accuracy as the model trained. **How often did it pick A?**
+
+## Step 1. Ask the same question twice
+
+Open the Colab notebook above, set `mode` to `DGX logs`, and choose **Runtime → Run all**. You can plot accuracy and the share of A choices without a GPU. To look up the model’s answers for a specific pair, jump to the [interactive demo](#sec-demo).
+
+Let’s start with the evaluation set. There are 4,005 ways to pick two distinct numbers from 10 through 99 if we ignore order. I set aside 128 pairs for evaluation.
+
+```python
+import itertools
+import random
+
+pairs = list(itertools.combinations(range(10, 100), 2))
+random.Random(42).shuffle(pairs)
+
+def both_orders(rows):
+    return [pair for a, b in rows for pair in [(a, b), (b, a)]]
+
+train = both_orders(pairs[128:])
+test = both_orders(pairs[:128])
+print(len(train), len(test))  # 7754 256
+```
+
+I included both orders for a simple reason. If the model picked 96, I wanted to see whether it would stick with 96 when I moved it to the other side.
+
+Why split the pairs into training and evaluation sets **before** reversing them? If I generated both orders first and shuffled the individual questions, the model could see (69, 96) during training and (96, 69) during evaluation. In [Data Leakage](../2026-12-24_Data_Leakage/post.html), I kept frames from the same demonstration together. Here, I kept both versions of each pair together.
+
+That gives us 128 questions where the larger number is A and 128 where it’s B. Always picking A gets exactly one question right per pair. That explains the 50% accuracy we saw earlier.
+
+What if we count a pair only when the model **gets both orders right**?
+
+```python
+# Load the evaluation file from the DGX exercise in Part 1.
+import json
+from pathlib import Path
+
+rows = json.loads(Path("baseline/eval-0.json").read_text())
+# Each (a, b) is immediately followed by (b, a).
+both_correct = sum(
+    left["correct"] and right["correct"]
+    for left, right in zip(rows[::2], rows[1::2])
+)
+print(both_correct)  # 0
+```
+
+Before training, the model got half the questions right. How many of the 128 pairs did it get right in both orders? **Zero.**
+
+## Step 2. How can the model learn if it always picks A during evaluation?
+
+Recall what happened in the last post. When the model gave the same answer eight times, all eight advantages were zero. How do we train a model that just picked A 256 times in a row?
+
+Let’s go back to (A) 69 and (B) 96. When we restrict the choices to the two tokens A and B, the model assigns them probabilities of **63.95% and 36.05%**, respectively. We use those probabilities in two different ways.
+
+- **During evaluation**, we pick the more likely answer. For this question, that’s always A. Ties also go to A.
+- **During training**, we sample answers according to their probabilities. Ask the same question several times and we may get a few Bs.
+
+```python
+# Each row of logp holds the log probabilities of A and B for one question.
+prediction = logp.argmax(dim=1)
+actions = torch.multinomial(logp.detach().exp(), 8, replacement=True)
+```
+
+The first pair in the training log was 43 and 64. You might recognize it from the first Colab exercise.
+
+| Draw | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Choice | B | A | B | A | B | A | B | A |
+| Reward | 1 | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
+| Advantage ≈ | +1 | −1 | +1 | −1 | +1 | −1 | +1 | −1 |
+
+In the first batch, 31 of 32 questions produced a mix of correct and incorrect answers. That’s what `active = 0.96875` means in the log. Even though the model picked A every time during evaluation, sampling gave us enough Bs to compare the rewards for the two choices.
+
+### Try training the model
+
+Start a fresh GPU runtime in Colab and set `mode` to `Auto`. For your first run, leave `steps` at 10 and `batch_size` at 8. The notebook first runs a single step with `group` set to 1. The only reward in the group is also its mean, so the advantage is zero. Check whether the evaluation results change after that step.
+
+To match the settings I used for the plots, use the values below. In `DGX logs` mode, changing these settings has no effect because the notebook reads the recorded results.
+
+| Setting | Value | Meaning |
+|:---|---:|:---|
+| `steps` | 80 | Number of training updates |
+| `batch_size` | 32 | Questions per step |
+| `group` | 8 | Answers sampled per question |
+| `seed` | 7 | Random seed for training |
+
+At each step, the model answers 32 questions eight times each. Over 80 steps, that adds up to 20,480 choices. The same question can come up more than once. Your results may vary with the GPU and numerical precision.
+
+::: {.callout-note collapse="true"}
+## Running the same experiment on a DGX
+
+If you have a DGX Spark, follow the [setup instructions in Part 1](../2026-12-28_Group_Reward_Advantage/post.html) and run these commands from the repository’s `labs/01-group-rewards` directory. Give each run a fresh output directory to keep earlier results intact.
+
+```bash
+python lab.py --group 1 --steps 10 --out my-control
+cmp my-control/eval-0.json my-control/eval-10.json
+
+python lab.py --group 8 --steps 80 --seed 7 --lr 0.0003 --out my-run
+head -1 my-run/train.jsonl
+python analyze.py my-run
+```
+
+I ran the experiment on an ASUS Ascent GX10 with an NVIDIA GB10. I froze the original weights and used AdamW to train 180,224 parameters in rank-8 LoRA adapters on the query and value projections of the last eight blocks. I extended the `group = 1` control run to 10 steps. When I compared the two evaluation files with `cmp`, they were identical down to the last byte.
+:::
+
+## Step 3. Compare the highest accuracy with the final result
+
+![Accuracy (green), the share of A choices (dashed orange), and the mean probability assigned to the correct answer (blue) on the same 256 questions every 10 steps.](./images/position-bias.png){#fig-position-bias}
+
+Follow the dashed orange line in @fig-position-bias. The model started out picking A all 256 times. By step 20, that count had dropped to 42. Just 10 steps later, it was back up to 249. Accuracy at step 30 was 52.73%, barely above the initial 50%.
+
+At step 50, accuracy reached **95.70%**. If I’d stopped looking there, I’d have thought training had gone pretty well. When I reloaded the model I saved at step 80 and evaluated it again, its accuracy was **77.34%**.
+
+| Step | Accuracy | A share | Mean P(correct) | Both correct |
+|---:|---:|---:|---:|---:|
+| 0 | 50.00% | 100.00% | 52.18% | 0/128 |
+| 30 | 52.73% | 97.27% | 58.22% | 7/128 |
+| 50 | 95.70% | 46.48% | 82.37% | 117/128 |
+| 70 | 93.75% | 44.53% | 89.70% | 112/128 |
+| 80 | 77.34% | 72.66% | 76.26% | 70/128 |
+
+Something else caught my eye between steps 50 and 70. Accuracy fell by 1.95 percentage points, yet the mean probability the model assigned to the correct answer rose from 82.37% to 89.70%. How can both happen?
+
+Imagine two questions where B is correct. At first, the model gives B a 51% probability on each. We pick the more likely answer during evaluation, so the model gets both right.
+
+- On the first question, the probability of B rises from 51% to 99%. The model still picks B.
+- On the second, it falls from 51% to 49%. The model now picks A and gets the question wrong.
+
+Across the two questions, the mean probability of B rose from 51% to 74%, while accuracy fell from 100% to 50%. When we count correct answers, a win at 51% counts just as much as a win at 99%.
+
+## Step 4. Swap the numbers yourself {#sec-demo}
+
+The demo uses evaluation records from every 10 steps, starting before training and ending at step 80. The three numbers at the top summarize the entire evaluation set. Selecting a different pair changes only the two panels below.
+
+Start with **69 ↔ 96** and move from step 50 to step 80. Which of the two answers changes?
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/position-bias.html" data-title="Does the answer change when the numbers switch places?"></div>
+```
+
+For (A) 69 and (B) 96, the probability of A jumped from 12.67% to 89.14%. The model picked 96 at step 50 and 69 at step 80. With 96 in position A, it picked 96 both times.
+
+Now select **33 ↔ 65**. Even at step 80, the model picks 65 whichever way you arrange the numbers. If I’d checked just a few examples like this one, I might have missed what happened to the final model.
+
+### What did all 58 errors have in common?
+
+I counted the correct answers at steps 50 and 80 again, this time grouping the questions by where the larger number appeared.
+
+| Position of the larger number | Step 50 | Step 80 | Change |
+|:---|---:|---:|---:|
+| A | 118/128 | 128/128 | +10 |
+| B | 127/128 | 70/128 | −57 |
+| Total | 245/256 | 198/256 | −47 |
+
+By the end, the model got every question right when the larger number was A. **All 58 errors came from questions where the larger number was B.** The model had answered 57 of those questions correctly at step 50.
+
+I’m using *position bias* here to describe how accuracy changes depending on where the larger number appears in the same pair. There’s a catch. I always labeled the first option A. To tease apart a preference for the first position and a preference for the letter A, I’d also need to keep the numbers in place and swap just the labels, as in (B) 69 and (A) 96.
+
+::: {.callout-note collapse="true"}
+## Did something go wrong when I saved or reloaded the model?
+
+I loaded the saved adapter (`adapter.pt`) back onto the original model to see whether I could reproduce the predictions from just before I saved it.
+
+```bash
+python lab.py --steps 0 --adapter my-run/adapter.pt --out my-replay
+cmp my-run/eval-80.json my-replay/eval-0.json
+```
+
+On the DGX, the two files matched down to the probabilities for each question. I kept the evaluation records at step 50, but I saved the adapter weights only once, at the end. So 95.70% was the highest accuracy I observed while checking the same evaluation set every 10 steps. The model I saved scored 77.34%.
+:::
+
+### If the model always picked A, did it always give A the same probability?
+
+Let’s go back to 69 and 96. Before training, the model picked A both times. How much probability did it give A each time?
+
+| Question | Probability of A | Model’s choice |
+|:---|---:|:---|
+| (A) 69, (B) 96 | 63.95% | A |
+| (A) 96, (B) 69 | 70.09% | A |
+
+Moving 96 to A raised the probability of A a little. I wondered how often that happened with the other numbers, so I plotted one point per pair.
+
+![The probability of A for each of the 128 pairs in both orders. Points in the green upper-left region represent pairs the model got right both ways.](./images/position-pairs.png){#fig-position-pairs}
+
+In @fig-position-pairs, the horizontal axis shows the probability of A when **A is the smaller number**. The vertical axis shows the probability of A when **A is the larger number**. In the leftmost plot, the point for 69 and 96 sits at 63.95% horizontally and 70.09% vertically.
+
+- **Above the diagonal**, the model gives A a higher probability when A holds the larger number. Even before training, **111 of 128 pairs** were above that line.
+- **In the green upper-left region**, the model picks B when A is smaller and A when A is larger. That takes a horizontal value below 50% and a vertical value of at least 50%.
+
+At steps 50 and 80, all 128 points sit above the diagonal. Yet the number of pairs the model got right both ways fell from 117 to 70. Look at the orange points in the upper right of the last plot. Even with the smaller number in position A, the probability of A exceeded 50%. The model picked A both ways.
+
+## Takeaways
+
+Did the model pick 96, or did it pick A? Before training, it picked A wherever I put 96. If I’d stopped there, I’d have thought swapping the numbers made no difference to the model. But when I switched 69 and 96, the probability of A rose from 63.95% to 70.09%. **The choice stayed the same even as the probabilities changed.**
+
+Would I be happy if the model picked A exactly half the time? A model that **always picks the smaller number** would do that too, and its accuracy would be zero. Next time I run this experiment, I’ll keep two counts alongside accuracy. How often does the model pick A, and how many pairs does it get right in both orders?
+
+That leaves me with one more question. This model never picked B during evaluation before training, yet it sampled plenty of Bs during training. What happens if a model **gets all 256 questions right before training**? If we ask it the same question eight times, will it get all eight right?
+
+In the next post, I’ll give Qwen, Gemma, and EXAONE the same questions and see how their training runs differ even when their accuracy scores match.

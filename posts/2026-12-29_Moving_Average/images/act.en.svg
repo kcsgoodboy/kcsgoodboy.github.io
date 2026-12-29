@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" xml:lang="en" viewBox="0 0 900 439" width="900" height="439" font-family="Arial, Liberation Sans, sans-serif"><title>ACT · Three predictions for step 3</title><desc>Weighted average of predictions for a single action across three policy calls.</desc>
+<rect x="0" y="0" width="900" height="439" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">ACT · Three predictions for step 3</text>
+<text x="854" y="54" text-anchor="end" font-size="20" font-weight="700" fill="#466074">3 actions per chunk</text>
+<text x="42" y="119" text-anchor="start" font-size="21" font-weight="700" fill="#466074">Execution step</text>
+<text x="243" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">1</text>
+<text x="43" y="179" text-anchor="start" font-size="22" font-weight="700" fill="#142d42">Chunk 1</text>
+<rect x="182" y="143" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="243" y="179" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">1st</text>
+<text x="43" y="247" text-anchor="start" font-size="22" font-weight="700" fill="#142d42">Chunk 2</text>
+<rect x="182" y="211" width="122" height="54" rx="8" fill="#edf3f8"/>
+<text x="43" y="315" text-anchor="start" font-size="22" font-weight="700" fill="#142d42">Chunk 3</text>
+<rect x="182" y="279" width="122" height="54" rx="8" fill="#edf3f8"/>
+<text x="375" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">2</text>
+<rect x="314" y="143" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="375" y="179" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">2nd</text>
+<rect x="314" y="211" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="375" y="247" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">1st</text>
+<rect x="314" y="279" width="122" height="54" rx="8" fill="#edf3f8"/>
+<text x="507" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#007765">3</text>
+<rect x="446" y="143" width="122" height="54" rx="8" fill="#007765"/>
+<text x="507" y="179" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">3rd</text>
+<rect x="446" y="211" width="122" height="54" rx="8" fill="#007765"/>
+<text x="507" y="247" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">2nd</text>
+<rect x="446" y="279" width="122" height="54" rx="8" fill="#007765"/>
+<text x="507" y="315" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">1st</text>
+<text x="639" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">4</text>
+<rect x="578" y="143" width="122" height="54" rx="8" fill="#edf3f8"/>
+<rect x="578" y="211" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="639" y="247" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">3rd</text>
+<rect x="578" y="279" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="639" y="315" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">2nd</text>
+<text x="771" y="119" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">5</text>
+<rect x="710" y="143" width="122" height="54" rx="8" fill="#edf3f8"/>
+<rect x="710" y="211" width="122" height="54" rx="8" fill="#edf3f8"/>
+<rect x="710" y="279" width="122" height="54" rx="8" fill="#e1ebfc"/>
+<text x="771" y="315" text-anchor="middle" font-size="22" font-weight="700" fill="#365ca8">3rd</text>
+<line x1="507" y1="337" x2="507" y2="367" stroke="#007765" stroke-width="3" stroke-dasharray="none"/>
+<path d="M497 357 L507 371 L517 357 Z" fill="#007765"/>
+<text x="507" y="407" text-anchor="middle" font-size="24" font-weight="700" fill="#007765">Weighted average for step 3</text>
+</svg>

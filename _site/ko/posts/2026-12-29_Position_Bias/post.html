@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-29_Position_Bias/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-29_Position_Bias/post.ko.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="description" content="256문제를 모두 A로 답해도 정답률은 50%다. Qwen2.5에 RL Post-training을 적용하면서 정답률과 위치 편향이 어떻게 달라지는지 살펴보자.">
+<title>Position Bias — 숫자의 자리를 바꾸면 모델의 답도 바뀔까? – 생각많은 소심남의 연구노트</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="../../assets/js/torque-demo.js"></script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Position Bias — 숫자의 자리를 바꾸면 모델의 답도 바뀔까? – 생각많은 소심남의 연구노트">
+<meta property="og:description" content="256문제를 모두 A로 답해도 정답률은 50%다. Qwen2.5에 RL Post-training을 적용하면서 정답률과 위치 편향이 어떻게 달라지는지 살펴보자.">
+<meta property="og:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-29_Position_Bias/images/position-bias.png">
+<meta property="og:site_name" content="생각많은 소심남의 연구노트">
+<meta property="og:image:height" content="840">
+<meta property="og:image:width" content="1500">
+<meta name="twitter:title" content="Position Bias — 숫자의 자리를 바꾸면 모델의 답도 바뀔까? – 생각많은 소심남의 연구노트">
+<meta name="twitter:description" content="256문제를 모두 A로 답해도 정답률은 50%다. Qwen2.5에 RL Post-training을 적용하면서 정답률과 위치 편향이 어떻게 달라지는지 살펴보자.">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-29_Position_Bias/images/position-bias.png">
+<meta name="twitter:image-height" content="840">
+<meta name="twitter:image-width" content="1500">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">생각많은 소심남의 연구노트</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="검색"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> 한국어</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/posts/2026-12-29_Position_Bias/post.html" id="language-link-en">English</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">홈</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">소개</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">프로젝트</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">출간물</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">블로그</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">활동</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="다크 모드 전환"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Position Bias — 숫자의 자리를 바꾸면 모델의 답도 바뀔까?</h1>
+            <p class="subtitle lead">From RL to Agentic RL</p>
+                  <div>
+        <div class="description">
+          256문제를 모두 A로 답해도 정답률은 50%다. Qwen2.5에 RL Post-training을 적용하면서 정답률과 위치 편향이 어떻게 달라지는지 살펴보자.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">From RL to Agentic RL</div>
+                <div class="quarto-category">Hands-on Lab</div>
+                <div class="quarto-category">Reinforcement Learning</div>
+                <div class="quarto-category">LLM</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">저자</div>
+    <div class="quarto-title-meta-heading">소속</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">공개</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">2026년 12월 29일</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#%EC%8B%A4%EC%8A%B5-%EC%9E%90%EB%A3%8C" id="toc-실습-자료" class="nav-link active" data-scroll-target="#실습-자료">실습 자료</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#step-1.-%EA%B0%99%EC%9D%80-%EB%AC%B8%EC%A0%9C%EB%A5%BC-%EB%91%90-%EB%B2%88-%EB%AC%BC%EC%96%B4%EB%B3%B4%EA%B8%B0" id="toc-step-1.-같은-문제를-두-번-물어보기" class="nav-link" data-scroll-target="#step-1.-같은-문제를-두-번-물어보기">Step 1. 같은 문제를 두 번 물어보기</a></li>
+  <li>
+<a href="#step-2.-%ED%8F%89%EA%B0%80%ED%95%A0-%EB%95%8C%EB%8A%94-%EB%8A%98-a%EB%A5%BC-%EA%B3%A0%EB%A5%B4%EB%8A%94%EB%8D%B0-%ED%95%99%EC%8A%B5%EC%9D%80-%EC%96%B4%EB%96%BB%EA%B2%8C-%ED%95%A0%EA%B9%8C" id="toc-step-2.-평가할-때는-늘-a를-고르는데-학습은-어떻게-할까" class="nav-link" data-scroll-target="#step-2.-평가할-때는-늘-a를-고르는데-학습은-어떻게-할까">Step 2. 평가할 때는 늘 A를 고르는데 학습은 어떻게 할까?</a>
+  <ul class="collapse">
+<li><a href="#%EC%A7%81%EC%A0%91-%ED%95%99%EC%8A%B5%ED%95%B4-%EB%B3%B4%EB%A0%A4%EB%A9%B4" id="toc-직접-학습해-보려면" class="nav-link" data-scroll-target="#직접-학습해-보려면">직접 학습해 보려면</a></li>
+  </ul>
+</li>
+  <li><a href="#step-3.-%EC%A0%95%EB%8B%B5%EB%A5%A0%EC%9D%B4-%EA%B0%80%EC%9E%A5-%EB%86%92%EC%95%98%EC%9D%84-%EB%95%8C%EC%99%80-%EB%A7%88%EC%A7%80%EB%A7%89%EC%9D%84-%EB%B9%84%EA%B5%90%ED%95%98%EA%B8%B0" id="toc-step-3.-정답률이-가장-높았을-때와-마지막을-비교하기" class="nav-link" data-scroll-target="#step-3.-정답률이-가장-높았을-때와-마지막을-비교하기">Step 3. 정답률이 가장 높았을 때와 마지막을 비교하기</a></li>
+  <li>
+<a href="#sec-demo" id="toc-sec-demo" class="nav-link" data-scroll-target="#sec-demo">Step 4. 숫자의 순서를 직접 바꿔 보기</a>
+  <ul class="collapse">
+<li><a href="#%EA%B7%B8%EB%9F%BC-%ED%8B%80%EB%A6%B0-58%EB%AC%B8%EC%A0%9C%EC%97%90-%EA%B3%B5%ED%86%B5%EC%A0%90%EC%9D%B4-%EC%9E%88%EC%9D%84%EA%B9%8C" id="toc-그럼-틀린-58문제에-공통점이-있을까" class="nav-link" data-scroll-target="#그럼-틀린-58문제에-공통점이-있을까">그럼 틀린 58문제에 공통점이 있을까?</a></li>
+  <li><a href="#%EC%B2%98%EC%9D%8C%EB%B6%80%ED%84%B0-a%EB%A7%8C-%EA%B3%A8%EB%9E%90%EB%8B%A4%EB%A9%B4-%EC%88%AB%EC%9E%90%EB%A5%BC-%EB%B0%94%EA%BF%94%EB%8F%84-%ED%99%95%EB%A5%A0%EC%9D%80-%EA%B0%99%EC%95%98%EC%9D%84%EA%B9%8C" id="toc-처음부터-a만-골랐다면-숫자를-바꿔도-확률은-같았을까" class="nav-link" data-scroll-target="#처음부터-a만-골랐다면-숫자를-바꿔도-확률은-같았을까">처음부터 A만 골랐다면 숫자를 바꿔도 확률은 같았을까?</a></li>
+  </ul>
+</li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="실습-자료" class="level3"><h3 class="anchored" data-anchor-id="실습-자료">실습 자료</h3>
+<p><a href="https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/02-qwen-training.ipynb" class="no-lightbox"><img src="https://colab.research.google.com/assets/colab-badge.svg" class="img-fluid" alt="Open in Colab"></a> · <a href="https://github.com/goodboychan/from-rl-to-agentic-rl/tree/main/labs/01-group-rewards">실습 코드</a> · <a href="#sec-demo">숫자 쌍을 바꿔 보는 데모</a></p>
+</section><section id="introduction" class="level2"><h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p><a href="../2026-12-28_Group_Reward_Advantage/post.html">지난 포스트</a> 마지막에 한 가지 질문을 남겼다.</p>
+<blockquote class="blockquote">
+<p>18과 39를 보여 줬을 때 모델이 B를 골랐다면, 숫자의 자리를 바꿔서 (A) 39, (B) 18이라고 물어봤을 때는 A를 고를까?</p>
+</blockquote>
+<p>이번에는 실제 평가 기록에서 숫자 한 쌍을 꺼내 봤다. 69와 96이다. 학습을 시작하기 전에 이전 포스트에서 사용했던 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B-Instruct</a>한테 두 숫자를 순서만 바꿔서 어떤 수가 큰지 물어봤다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">질문</th>
+<th style="text-align: left;">모델이 고른 답</th>
+<th style="text-align: left;">결과</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(A) 69, (B) 96</td>
+<td style="text-align: left;">A · 69</td>
+<td style="text-align: left;">오답</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(A) 96, (B) 69</td>
+<td style="text-align: left;">A · 96</td>
+<td style="text-align: left;">정답</td>
+</tr>
+</tbody>
+</table>
+<p>두 번째 질문만 봤다면 모델이 큰 수를 잘 골랐다고 생각했을 것 같다. 그런데 96을 B로 옮겼더니 이번에는 69를 골랐다. 혹시 다른 숫자를 보여 줘도 계속 A만 고르는 걸까?</p>
+<p>평가 로그에서 B를 고른 경우를 찾아봤다. <strong>256문제 중 한 번도 없었다.</strong> 그런데 정답률은 정확히 50%였다. 동전을 던져서 A와 B를 고를 때 기대하는 정답률도 50%다. 정답률만 보고 이 둘을 구분할 수 있을까?</p>
+<p>그래서 이번에는 학습하면서 정답률 옆에 숫자 하나를 더 출력해 보기로 했다. 모델이 <strong>A를 몇 번이나 골랐는지</strong>다.</p>
+</section><section id="step-1.-같은-문제를-두-번-물어보기" class="level2"><h2 class="anchored" data-anchor-id="step-1.-같은-문제를-두-번-물어보기">Step 1. 같은 문제를 두 번 물어보기</h2>
+<p>위의 Colab에서 <code>mode</code>를 <code>DGX logs</code>로 선택하고 <strong>런타임 → 모두 실행</strong>을 누르면 GPU 없이도 정답률과 A 선택률의 변화 그래프를 그릴 수 있다. 개별 질문에 대한 답이 궁금하다면 <a href="#sec-demo">아래 데모</a>에서 바로 확인해도 된다.</p>
+<p>먼저 평가 문제를 어떻게 만들었는지 살펴보자. 10부터 99까지 서로 다른 두 수를 순서에 관계없이 고르면 총 4,005쌍이 나오는데, 그중 128쌍을 평가용으로 따로 떼어 놓았다.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> itertools</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> random</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> <span class="bu">list</span>(itertools.combinations(<span class="bu">range</span>(<span class="dv">10</span>, <span class="dv">100</span>), <span class="dv">2</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>random.Random(<span class="dv">42</span>).shuffle(pairs)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> both_orders(rows):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [pair <span class="cf">for</span> a, b <span class="kw">in</span> rows <span class="cf">for</span> pair <span class="kw">in</span> [(a, b), (b, a)]]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> both_orders(pairs[<span class="dv">128</span>:])</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> both_orders(pairs[:<span class="dv">128</span>])</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(train), <span class="bu">len</span>(test))  <span class="co"># 7754 256</span></span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>같은 두 수를 순서만 바꿔 두 번씩 물어본 이유는 간단하다. 모델이 96을 골랐다면, 96을 반대편에 놓아도 여전히 96을 고르는지 확인하고 싶었다.</p>
+<p>그런데 코드를 보면 순서를 뒤집기 <strong>전에</strong> 학습용과 평가용을 나눴다. 왜 그랬을까? 두 순서를 다 만들어 놓고 문항별로 섞어 나누면, 학습할 때 본 (69, 96)이 평가할 때 (96, 69)로 다시 등장할 수 있다. <a href="../2026-12-24_Data_Leakage/post.html">Data Leakage</a>에서 같은 시연에 속한 프레임을 한쪽에 모아 뒀던 것처럼, 여기서도 두 숫자를 한 쌍으로 묶어 먼저 나눴다.</p>
+<p>이렇게 하면 256문제 중 큰 수가 A에 있는 경우와 B에 있는 경우가 각각 128개씩이다. 어떤 숫자를 보여 줘도 A만 고르면 한 쌍에서 꼭 한 번은 맞힌다. 처음에 본 정답률 50%는 여기서 나왔다.</p>
+<p>그럼 <strong>같은 쌍을 두 순서에서 모두 맞혔을 때만</strong> 세어 보면 어떨까?</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1편의 DGX 실습에서 저장한 평가 파일을 읽는다.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> json.loads(Path(<span class="st">"baseline/eval-0.json"</span>).read_text())</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 같은 두 수의 결과가 (a, b), (b, a) 순서로 들어 있다.</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>both_correct <span class="op">=</span> <span class="bu">sum</span>(</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    left[<span class="st">"correct"</span>] <span class="kw">and</span> right[<span class="st">"correct"</span>]</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> left, right <span class="kw">in</span> <span class="bu">zip</span>(rows[::<span class="dv">2</span>], rows[<span class="dv">1</span>::<span class="dv">2</span>])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(both_correct)  <span class="co"># 0</span></span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>학습 전에는 128쌍 중 두 번 다 맞힌 쌍이 <strong>하나도 없었다.</strong> 정답률만 봤을 때는 절반이나 맞혔는데, 순서를 바꿔 한 번 더 물어보니 이야기가 달라졌다.</p>
+</section><section id="step-2.-평가할-때는-늘-a를-고르는데-학습은-어떻게-할까" class="level2"><h2 class="anchored" data-anchor-id="step-2.-평가할-때는-늘-a를-고르는데-학습은-어떻게-할까">Step 2. 평가할 때는 늘 A를 고르는데 학습은 어떻게 할까?</h2>
+<p>여기서 지난 포스트의 실습을 떠올려 보자. 같은 질문에 여덟 번 모두 같은 답을 내면 advantage가 전부 0이 되었다. 그렇다면 256번이나 A만 고른 이 모델을 어떻게 학습시킬 수 있을까?</p>
+<p>앞에서 소개했던 예시인 (A) 69, (B) 96을 다시 보자. A와 B 두 토큰에 한정해서 계산한 확률은 각각 <strong>63.95%와 36.05%</strong>였다. 이 확률을 평가할 때와 학습할 때 각각 어떻게 쓰는지 살펴보자.</p>
+<ul>
+<li>
+<strong>평가할 때</strong>는 둘 중 확률이 더 높은 답을 고른다. 이 질문에서는 매번 A다. 두 확률이 같으면 A를 고르도록 했다.</li>
+<li>
+<strong>학습할 때</strong>는 이 확률에 따라 답을 뽑는다. 같은 질문을 여러 번 주면 B도 나올 수 있다.</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># logp의 각 행에는 한 질문에 대한 A, B의 로그 확률이 들어 있다.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>prediction <span class="op">=</span> logp.argmax(dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>actions <span class="op">=</span> torch.multinomial(logp.detach().exp(), <span class="dv">8</span>, replacement<span class="op">=</span><span class="va">True</span>)</span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>실제로 첫 학습 로그에 찍힌 숫자는 43과 64였다. 지난번 Colab에서 직접 입력해 봤던 바로 그 예제다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">항목</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">선택</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">A</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">A</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">A</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">A</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">보상</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Advantage ≈</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">+1</td>
+<td style="text-align: right;">−1</td>
+</tr>
+</tbody>
+</table>
+<p>첫 배치에서 32문제 중 31문제에 정답과 오답이 섞여 나왔다. 로그에 남은 <code>active = 0.96875</code>는 이 비율이다. 평가할 때는 매번 A를 골랐어도, 학습할 때는 이렇게 B가 섞여 나와 두 답의 보상을 비교할 수 있었다.</p>
+<section id="직접-학습해-보려면" class="level3"><h3 class="anchored" data-anchor-id="직접-학습해-보려면">직접 학습해 보려면</h3>
+<p>Colab에서 새 GPU 런타임을 열고 <code>mode</code>를 <code>Auto</code>로 설정한다. 먼저 기본값인 <code>steps</code> = 10, <code>batch_size</code> = 8로 실행해 보자. 노트북에서는 <code>group</code>을 1로 두고 한 스텝을 먼저 실행해 본다. 이때는 유일한 답의 보상이 곧 그룹의 평균 보상이라 advantage가 0이다. 학습 전과 후의 평가 결과가 같은지 확인할 수 있다.</p>
+<p>본문의 그래프와 같은 조건으로 실행하려면 아래 값을 사용하면 된다. <code>DGX logs</code> 모드에서는 이 값을 바꿔도 이미 기록한 결과가 그대로 나온다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">설정</th>
+<th style="text-align: right;">값</th>
+<th style="text-align: left;">의미</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>steps</code></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: left;">학습을 반복할 횟수</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>batch_size</code></td>
+<td style="text-align: right;">32</td>
+<td style="text-align: left;">한 스텝에서 뽑는 질문 수</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>group</code></td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">질문 하나에서 뽑는 답의 수</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>seed</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: left;">학습에 사용하는 난수 시드</td>
+</tr>
+</tbody>
+</table>
+<p>이렇게 설정하면 한 스텝에서 32문제에 각각 8번씩 답한다. 80스텝 동안 총 20,480번의 선택을 하는 셈이다. 또 같은 질문도 여러 번 등장할 수 있다. 물론 나오는 결과는 GPU와 연산 정밀도에 따라 달라질 수 있다.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+DGX에서 같은 실험을 실행하려면
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>만약 DGX Spark를 가지고 있다면, 사전에 <a href="../2026-12-28_Group_Reward_Advantage/post.html">1편의 환경 설정</a>을 마친 뒤 저장소의 <code>labs/01-group-rewards</code> 폴더에서 실행한다. 이때 결과를 덮어쓰지 않도록 실행할 때마다 새 폴더 이름을 쓴다.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> lab.py <span class="at">--group</span> 1 <span class="at">--steps</span> 10 <span class="at">--out</span> my-control</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmp</span> my-control/eval-0.json my-control/eval-10.json</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> lab.py <span class="at">--group</span> 8 <span class="at">--steps</span> 80 <span class="at">--seed</span> 7 <span class="at">--lr</span> 0.0003 <span class="at">--out</span> my-run</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-1</span> my-run/train.jsonl</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> analyze.py my-run</span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>실제로 나도 NVIDIA GB10을 탑재한 ASUS Ascent GX10에서 실행했다. 기존의 가중치는 고정한 상태에서 마지막 8개 블록의 query와 value 투영층에 붙인 rank 8 LoRA의 파라미터 180,224개를 AdamW로 학습했다. <code>group</code>이 1인 대조 실험은 Colab보다 길게 10스텝을 돌렸다. <code>cmp</code>로 비교한 두 평가 파일은 바이트 단위까지 같은 것을 확인할 수 있었다.</p>
+</div>
+</div>
+</div>
+</section></section><section id="step-3.-정답률이-가장-높았을-때와-마지막을-비교하기" class="level2"><h2 class="anchored" data-anchor-id="step-3.-정답률이-가장-높았을-때와-마지막을-비교하기">Step 3. 정답률이 가장 높았을 때와 마지막을 비교하기</h2>
+<div id="fig-position-bias" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-position-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="./images/position-bias.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="그림 1: 10스텝마다 같은 256문항에서 측정한 정답률(초록색), A 선택률(주황색 점선), 정답에 부여한 평균 확률(파란색)"><img src="./images/position-bias.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-position-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림 1: 10스텝마다 같은 256문항에서 측정한 정답률(초록색), A 선택률(주황색 점선), 정답에 부여한 평균 확률(파란색)
+</figcaption></figure>
+</div>
+<p>먼저 <a href="#fig-position-bias" class="quarto-xref">그림 1</a> 에서 주황색 점선을 따라가 보자. 처음에는 256번 모두 A를 골랐다. 20스텝에서는 42번으로 줄었다가 불과 10스텝 뒤에는 다시 249번으로 늘었다. 이때 정답률은 52.73%로 처음의 50%와 큰 차이가 없었다.</p>
+<p>그런데 50스텝에서는 정답률이 <strong>95.70%</strong>까지 올라갔다. 여기까지만 봤다면 꽤 잘 학습됐다고 생각했을 것 같다. 마지막 80스텝에서 저장한 모델을 다시 불러와 평가해 보니 정답률은 <strong>77.34%</strong>였다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">스텝</th>
+<th style="text-align: right;">정답률</th>
+<th style="text-align: right;">A 선택률</th>
+<th style="text-align: right;">정답에 부여한 평균 확률</th>
+<th style="text-align: right;">두 순서 모두 정답</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">50.00%</td>
+<td style="text-align: right;">100.00%</td>
+<td style="text-align: right;">52.18%</td>
+<td style="text-align: right;">0/128</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">52.73%</td>
+<td style="text-align: right;">97.27%</td>
+<td style="text-align: right;">58.22%</td>
+<td style="text-align: right;">7/128</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">95.70%</td>
+<td style="text-align: right;">46.48%</td>
+<td style="text-align: right;">82.37%</td>
+<td style="text-align: right;">117/128</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">93.75%</td>
+<td style="text-align: right;">44.53%</td>
+<td style="text-align: right;">89.70%</td>
+<td style="text-align: right;">112/128</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">77.34%</td>
+<td style="text-align: right;">72.66%</td>
+<td style="text-align: right;">76.26%</td>
+<td style="text-align: right;">70/128</td>
+</tr>
+</tbody>
+</table>
+<p>한 가지 흥미로운 부분은 50스텝과 70스텝 사이다. 정답률은 1.95%p 내려갔는데, 정답에 부여한 평균 확률은 오히려 82.37%에서 89.70%로 올라갔다. 어떻게 이게 가능할까?</p>
+<p>예를 들어 정답이 B인 두 문제에서 처음에는 모델이 둘 다 B에 51%의 확률을 줬다고 하자. 평가할 때는 확률이 더 높은 답을 고르니 두 문제 모두 맞힌다.</p>
+<ul>
+<li>첫 번째 문제에서 B의 확률이 51%에서 99%로 올라가면 여전히 B를 고른다.</li>
+<li>두 번째 문제에서 B의 확률이 51%에서 49%로 내려가면 이제 A를 골라 틀린다.</li>
+</ul>
+<p>두 문제에서 B에 부여한 평균 확률은 51%에서 74%로 올랐다. 그런데 정답률은 100%에서 50%로 떨어졌다. 정답률을 셀 때는 51%로 맞힌 문제도, 99%로 맞힌 문제도 똑같이 한 문제다.</p>
+</section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">Step 4. 숫자의 순서를 직접 바꿔 보기</h2>
+<p>아래의 데모에는 학습 전부터 80스텝까지 10스텝마다 저장한 실제 평가 기록을 넣었다. 위의 세 숫자는 평가 세트 전체의 결과이고, 아래 두 칸은 선택한 한 쌍의 결과다. 숫자 쌍을 바꾸면 아래 두 칸만 바뀐다.</p>
+<p>먼저 <strong>69 ↔︎ 96</strong>을 선택한 채로 50스텝에서 80스텝으로 옮겨 보자. 두 질문 중 어느 쪽 답이 바뀌었을까?</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/position-bias.html" data-title="Position Bias — 숫자의 순서를 바꾸면 모델의 답도 바뀔까?"></div>
+<p>데모에서처럼 (A) 69, (B) 96일 때 모델이 A에 부여한 확률은 12.67%에서 89.14%로 올라갔다. 50스텝에서 96을 골랐던 모델이 마지막에는 69를 골랐다. 반면 96을 A에 놓은 쪽은 두 시점 모두 96을 골랐다.</p>
+<p>이번에는 <strong>33 ↔︎ 65</strong>를 눌러 보자. 80스텝에서도 65가 어느 쪽에 있든 두 번 다 65를 고른다. 이렇게 몇 가지 예시만 골라 봤다면 마지막 모델에 무슨 일이 있었는지 알아채기 어려웠을 것 같다.</p>
+<section id="그럼-틀린-58문제에-공통점이-있을까" class="level3"><h3 class="anchored" data-anchor-id="그럼-틀린-58문제에-공통점이-있을까">그럼 틀린 58문제에 공통점이 있을까?</h3>
+<p>50스텝과 80스텝에서 맞힌 문항을 정답 위치에 따라 다시 세어 봤다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">정답이 있는 위치</th>
+<th style="text-align: right;">50스텝</th>
+<th style="text-align: right;">80스텝</th>
+<th style="text-align: right;">변화</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">118/128</td>
+<td style="text-align: right;">128/128</td>
+<td style="text-align: right;">+10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">127/128</td>
+<td style="text-align: right;">70/128</td>
+<td style="text-align: right;">−57</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">전체</td>
+<td style="text-align: right;">245/256</td>
+<td style="text-align: right;">198/256</td>
+<td style="text-align: right;">−47</td>
+</tr>
+</tbody>
+</table>
+<p>큰 수가 A에 있는 문제는 마지막에 전부 맞혔다. 마지막에 틀린 58문제는 <strong>전부 큰 수가 B에 있었던 문제</strong>였다. 그중 57문제는 50스텝에서 맞혔던 문제였다.</p>
+<p>이 글에서는 같은 두 숫자를 보여 줘도 큰 수가 어느 자리에 있느냐에 따라 정답률이 달라지는 현상을 위치 편향(position bias)이라고 부르기로 했다. 다만 이번 실험에서는 첫 번째 선택지에 항상 A를 붙였다. 모델이 첫 번째 자리를 선호하는지, A라는 글자를 선호하는지 구분하려면 (B) 69, (A) 96처럼 숫자 순서는 그대로 두고 글자만 바꿔서도 물어봐야 한다.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+혹시 저장하거나 불러올 때 문제가 생긴 걸까?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>마지막에 저장한 어댑터(<code>adapter.pt</code>)를 원래 모델에 다시 붙여서 저장 직전과 같은 답이 나오는지 확인해 봤다.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> lab.py <span class="at">--steps</span> 0 <span class="at">--adapter</span> my-run/adapter.pt <span class="at">--out</span> my-replay</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmp</span> my-run/eval-80.json my-replay/eval-0.json</span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>DGX에서 두 파일을 비교해 보니 문항별 확률까지 같았다. 50스텝에는 평가 기록만 남겼고, 가중치는 마지막에 한 번 저장했다. 따라서 95.70%는 같은 평가 세트를 10스텝마다 확인하면서 관찰한 가장 높은 정답률이고, 실제로 저장한 모델의 정답률은 77.34%다.</p>
+</div>
+</div>
+</div>
+</section><section id="처음부터-a만-골랐다면-숫자를-바꿔도-확률은-같았을까" class="level3"><h3 class="anchored" data-anchor-id="처음부터-a만-골랐다면-숫자를-바꿔도-확률은-같았을까">처음부터 A만 골랐다면 숫자를 바꿔도 확률은 같았을까?</h3>
+<p>여기서 처음에 봤던 69와 96으로 다시 돌아가 보자. 학습 전에는 두 번 다 A를 골랐다. 그런데 A에 부여한 확률까지 같았을까?</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">질문</th>
+<th style="text-align: right;">A에 부여한 확률</th>
+<th style="text-align: left;">모델이 고른 답</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(A) 69, (B) 96</td>
+<td style="text-align: right;">63.95%</td>
+<td style="text-align: left;">A</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(A) 96, (B) 69</td>
+<td style="text-align: right;">70.09%</td>
+<td style="text-align: left;">A</td>
+</tr>
+</tbody>
+</table>
+<p>96을 A에 놓으니 A의 확률이 조금 더 높아졌다. 다른 숫자 쌍에서도 이런 차이가 있었는지 궁금해서 한 쌍에 점 하나씩 찍어 봤다.</p>
+<div id="fig-position-pairs" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-position-pairs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="./images/position-pairs.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="그림 2: 숫자 128쌍을 두 순서로 제시했을 때 모델이 A에 부여한 확률. 왼쪽 위 초록색 영역에 들어간 쌍은 두 번 다 맞혔다."><img src="./images/position-pairs.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-position-pairs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림 2: 숫자 128쌍을 두 순서로 제시했을 때 모델이 A에 부여한 확률. 왼쪽 위 초록색 영역에 들어간 쌍은 두 번 다 맞혔다.
+</figcaption></figure>
+</div>
+<p><a href="#fig-position-pairs" class="quarto-xref">그림 2</a> 에서 가로축은 <strong>작은 수를 A에 놓았을 때</strong>, 세로축은 <strong>큰 수를 A에 놓았을 때</strong>의 A 확률이다. 69와 96은 맨 왼쪽 그래프에서 가로 63.95%, 세로 70.09%에 해당하는 점이다.</p>
+<ul>
+<li>
+<strong>대각선 위쪽</strong>에 있으면 큰 수를 A에 놓았을 때 A의 확률이 더 높다. 학습 전부터 128쌍 중 <strong>111쌍</strong>이 여기에 해당했다.</li>
+<li>
+<strong>왼쪽 위 초록색 영역</strong>에 들어가려면 작은 수가 A일 때는 B를 고르고, 큰 수가 A일 때는 A를 골라야 한다. 가로축 값은 50% 미만이고 세로축 값은 50% 이상이어야 한다.</li>
+</ul>
+<p>50스텝과 80스텝에서는 128쌍 모두 대각선 위쪽에 있다. 그런데 두 번 다 맞힌 쌍은 117쌍에서 70쌍으로 줄었다. 오른쪽 그래프에서 주황색 점들이 모인 곳을 보자. 작은 수를 A에 놓았을 때조차 A의 확률이 50%를 넘어서, 순서를 바꿔도 두 번 다 A를 고른 경우다.</p>
+</section></section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>처음 질문으로 돌아가 보자. 모델은 96을 고른 걸까, 그 자리에 있던 A를 고른 걸까? 학습 전에는 96을 어디에 놓아도 A를 골랐다. 여기까지만 봤다면 숫자가 바뀌어도 모델의 반응은 똑같았다고 생각했을 것 같다. 그런데 69와 96의 자리를 바꾸자 A에 부여한 확률은 63.95%에서 70.09%로 달라졌다. <strong>고른 답은 같아도 두 답에 부여한 확률까지 같지는 않았다.</strong></p>
+<p>그렇다면 A를 고르는 비율이 딱 50%가 되면 잘 학습됐다고 해도 될까? 가만히 생각해 보면 <strong>항상 작은 수를 고르는 모델</strong>도 이 평가에서는 A를 정확히 절반만 고른다. 정답률은 0%인데도 말이다. 그래서 다음에 같은 실험을 한다면 정답률 옆에 A를 몇 번 골랐는지, 순서를 바꿔도 두 번 다 맞힌 쌍이 몇 개인지 같이 적어 두려고 한다.</p>
+<p>마지막으로 한 가지가 더 궁금해졌다. 이번에는 평가할 때 한 번도 B를 고르지 않던 모델이 학습할 때는 B도 곧잘 뽑았다. 그럼 반대로 <strong>학습 전부터 256문제를 전부 맞히는 모델</strong>은 어떨까? 같은 질문에 여덟 번 답하게 해도 매번 정답만 나올까?</p>
+<p>그래서 다음 포스트에서는 Qwen, Gemma, EXAONE에 같은 문제를 주고, 정답률이 같을 때도 학습 과정에 차이가 있는지 살펴보려고 한다.</p>
+
+
+</section><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">라이센스</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ko">CC BY 4.0</a></div></div></section></div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "복사완료!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "복사완료!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/ko");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>
