@@ -10,6 +10,8 @@ const origin = 'https://kcsgoodboy.github.io';
 const files = fs.readdirSync(input, {recursive: true})
   .filter(p => fs.statSync(path.join(input, p)).isFile());
 const sizes = new Map(files.map(p => [p, fs.statSync(path.join(input, p)).size]));
+assert(!files.some(p => p.split('/').includes('_pages')),
+  'Nested _pages output detected. Rebuild _site before publishing.');
 for (const p of ['index.html', 'ko/index.html']) assert(sizes.has(p), p);
 fs.mkdirSync(output); // Refuse to overwrite an existing directory.
 let written = 0;
@@ -17,7 +19,7 @@ function write(p, data) {
   const dest = path.join(output, p);
   fs.mkdirSync(path.dirname(dest), {recursive: true});
   fs.writeFileSync(dest, data, {flag: 'wx'});
-  written += data.length;
+  written += Buffer.byteLength(data);
 }
 const read = p => fs.readFileSync(path.join(input, p));
 const pages = files.filter(p => p.endsWith('.html'));
@@ -69,10 +71,12 @@ for (const p of files) {
   let dest = p;
   if (base === 'contents/images/favicon.png') {
     data = await sharp(data).resize(128, 128).png().toBuffer();
-  } else if (/\.(png|gif)$/i.test(p) && data.length > 256 * 1024) {
+  } else if (/\.(png|gif|jpe?g)$/i.test(p) && data.length > 256 * 1024) {
     const image = sharp(data, {animated: true});
     const meta = await image.metadata();
-    const encoded = await image.webp({quality: 90, effort: 3}).toBuffer();
+    const quality = meta.format === 'gif' ? 80 : 90;
+    if (meta.format === 'jpeg') image.autoOrient();
+    const encoded = await image.webp({quality, effort: 4}).toBuffer();
     const result = await sharp(encoded).metadata();
     // Do not replace animations if encoding alters timing or loop behavior.
     if (encoded.length < data.length && meta.pages === result.pages &&

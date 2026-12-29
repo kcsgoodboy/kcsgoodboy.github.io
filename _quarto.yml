@@ -2,9 +2,10 @@ project:
   type: website
   pre-render: python3 tools/generate_recent_activities.py
   resources:
-    - "contents/files/**/*"
-    - "contents/images/activities/*"
-    - "assets/js/torque-demo.js"
+    # Anchor matches at the project root so previous _pages builds stay out.
+    - "/contents/files/**/*"
+    - "/contents/images/activities/*"
+    - "/assets/js/torque-demo.js"
 
 execute:
   freeze: auto

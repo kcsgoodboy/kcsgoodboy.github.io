@@ -2,10 +2,11 @@
 
 from html.parser import HTMLParser
 from pathlib import Path
+import sys
 from urllib.parse import unquote, urljoin, urlsplit
 
 SITE = "https://kcsgoodboy.github.io/"
-OUTPUT = Path("_pages")
+OUTPUT = Path(sys.argv[1] if len(sys.argv) > 1 else "_pages")
 MEDIA = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".pdf"}
 errors = []
 

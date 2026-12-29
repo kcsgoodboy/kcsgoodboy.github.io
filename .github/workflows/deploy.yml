@@ -68,21 +68,14 @@ jobs:
       - name: 🔍 Debug | Check Quarto version
         run: quarto --version       # ① 실제 버전 출력
 
-      - name: Render book
-        run: |
-          rm -rf _site docs site_libs
-          Rscript tools/build_site.R
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Optimize Pages assets
+      - name: Render, optimize and verify Pages
         run: |
-          npm ci --prefix tools/pages
-          node tools/pages/optimize.mjs
-          python3 tools/pages/verify.py
-          touch _pages/.nojekyll
+          rm -rf _site docs site_libs
+          Rscript tools/build_site.R
 
       - uses: actions/upload-pages-artifact@v5
         with:
