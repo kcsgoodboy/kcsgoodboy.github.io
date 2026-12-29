@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-29_Moving_Average/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-29_Moving_Average/post.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="dcterms.date" content="2026-12-29">
+<meta name="description" content="How fast can we update a moving average? And how far behind the gripper can that average fall, even if the calculation takes no time at all?">
+<title>Moving Average — Do We Have to Add It All Up Again with Each New Reading? – Chan’s Research Note</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="../../assets/js/torque-demo.js"></script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Moving Average — Do We Have to Add It All Up Again with Each New Reading? – Chan’s Research Note">
+<meta property="og:description" content="How fast can we update a moving average? And how far behind the gripper can that average fall, even if the calculation takes no time at all?">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-29_Moving_Average/images/moving-average-cover.png.webp">
+<meta property="og:site_name" content="Chan's Research Note">
+<meta property="og:image:height" content="1512">
+<meta property="og:image:width" content="2688">
+<meta name="twitter:title" content="Moving Average — Do We Have to Add It All Up Again with Each New Reading? – Chan’s Research Note">
+<meta name="twitter:description" content="How fast can we update a moving average? And how far behind the gripper can that average fall, even if the calculation takes no time at all?">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-29_Moving_Average/images/moving-average-cover.png.webp">
+<meta name="twitter:image-height" content="1512">
+<meta name="twitter:image-width" content="2688">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chan’s Research Note</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> English</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/ko/posts/2026-12-29_Moving_Average/post.html" id="language-link-ko">한국어</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">Activities</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Moving Average — Do We Have to Add It All Up Again with Each New Reading?</h1>
+            <p class="subtitle lead">From Tokens to Torque</p>
+                  <div>
+        <div class="description">
+          How fast can we update a moving average? And how far behind the gripper can that average fall, even if the calculation takes no time at all?
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">From Tokens to Torque</div>
+                <div class="quarto-category">Robotics</div>
+                <div class="quarto-category">Algorithms</div>
+                <div class="quarto-category">Signal Processing</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliation</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 29, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#resources" id="toc-resources" class="nav-link active" data-scroll-target="#resources">Resources</a></li>
+  <li><a href="#the-arm-was-still.-why-did-the-readings-change" id="toc-the-arm-was-still.-why-did-the-readings-change" class="nav-link" data-scroll-target="#the-arm-was-still.-why-did-the-readings-change">The arm was still. Why did the readings change?</a></li>
+  <li><a href="#didnt-we-just-add-those-two-numbers" id="toc-didnt-we-just-add-those-two-numbers" class="nav-link" data-scroll-target="#didnt-we-just-add-those-two-numbers">Didn’t we just add those two numbers?</a></li>
+  <li><a href="#did-we-actually-save-any-work" id="toc-did-we-actually-save-any-work" class="nav-link" data-scroll-target="#did-we-actually-save-any-work">Did we actually save any work?</a></li>
+  <li><a href="#what-do-we-subtract-from-68" id="toc-what-do-we-subtract-from-68" class="nav-link" data-scroll-target="#what-do-we-subtract-from-68">What do we subtract from 68?</a></li>
+  <li><a href="#sec-demo" id="toc-sec-demo" class="nav-link" data-scroll-target="#sec-demo">Try it yourself</a></li>
+  <li><a href="#were-done-calculating.-why-is-the-gripper-still-to-the-left-of-the-cup" id="toc-were-done-calculating.-why-is-the-gripper-still-to-the-left-of-the-cup" class="nav-link" data-scroll-target="#were-done-calculating.-why-is-the-gripper-still-to-the-left-of-the-cup">We’re done calculating. Why is the gripper still to the left of the cup?</a></li>
+  <li><a href="#how-recent-are-the-last-five-readings" id="toc-how-recent-are-the-last-five-readings" class="nav-link" data-scroll-target="#how-recent-are-the-last-five-readings">How recent are the last five readings?</a></li>
+  <li><a href="#sec-reading" id="toc-sec-reading" class="nav-link" data-scroll-target="#sec-reading">Advanced Reading</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="resources" class="level3"><h3 class="anchored" data-anchor-id="resources">Resources</h3>
+<ul>
+<li><a href="../2026-12-28_Latency/post.html">Previous post · Latency</a></li>
+<li><a href="#sec-demo">Interactive demo</a></li>
+<li><a href="#sec-reading">Related papers and further reading</a></li>
+</ul></section><section id="the-arm-was-still.-why-did-the-readings-change" class="level2"><h2 class="anchored" data-anchor-id="the-arm-was-still.-why-did-the-readings-change">The arm was still. Why did the readings change?</h2>
+<p>At the end of the last post, I printed out the joint positions one reading at a time. I hadn’t moved the arm, but the readings kept changing a little. I thought I’d try averaging the last few readings. As soon as I sat down to write the code, I had a question.</p>
+<blockquote class="blockquote">
+<p>Do I have to add the same numbers all over again every time a new reading comes in?</p>
+</blockquote>
+<p>Before I got too far with the code, another question occurred to me. <strong>If the readings change a little while the arm is supposed to be still, is it a good idea to average them in the first place?</strong></p>
+<p>Let’s hold one joint at a reference position and read its encoder every 10 ms. We’ll measure how far the joint is from that position in counts, where one count is one tick of the encoder. We’d expect to read zero every time.</p>
+<p>Now let’s add a little noise. I picked six readings for this example. In order, they’re 1, 0, −1, 1, 0, −1.</p>
+<p>The first three readings, 1, 0, −1, average to zero. Move over one place and average 0, −1, 1. We get zero again. We can slide the window all the way to the end of the sequence and get exactly what we expected every time. So far, averaging the last three readings looks pretty good.</p>
+<p>What if I saw those same six numbers in a log from a real robot? Here I know where the 1s and −1s came from because I put them there. On the robot, could the joint actually have moved by one count and come back?</p>
+<p>I can’t tell from an average of zero. Let’s move the joint on purpose this time.</p>
+</section><section id="didnt-we-just-add-those-two-numbers" class="level2"><h2 class="anchored" data-anchor-id="didnt-we-just-add-those-two-numbers">Didn’t we just add those two numbers?</h2>
+<p>Suppose we read the joint position at the same 10 ms intervals and get the following six values.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Sample</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;">Joint position (counts)</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">26</td>
+</tr></tbody>
+</table>
+<p>Let’s average the last three readings when the fourth reading, 25, comes in. Then we’ll do it again when the fifth reading, 27, arrives.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\bar x_4 &amp;= \frac{22+21+25}{3}=\frac{68}{3},\\
+\bar x_5 &amp;= \frac{21+25+27}{3}=\frac{73}{3}.
+\end{aligned}
+\]</span></p>
+<p>As each new reading comes in, we slide the window over by one sample and take the average. That gives us a <strong>moving average</strong>. When we give each of the last <span class="math inline">\(W\)</span> readings the same weight, we get a <strong>simple moving average (SMA)</strong>. Here, <span class="math inline">\(W=3\)</span>.</p>
+<p>Look at the two sums side by side. We’ve just added 21 and 25, and here we are adding them again. Does that look familiar?</p>
+<p>In <a href="../2026-12-24_Data_Leakage/post.html">Data Leakage</a>, we worked out how much two windows overlapped. Back then, the overlap made me wonder how to interpret the validation results. This time, it gives us a chance to reuse some of the work we’ve already done.</p>
+<div id="fig-window" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The window shifts from 22, 21, 25 to 21, 25, 27. The two windows share 21 and 25. Removing 22 and adding 27 changes the sum from 68 to 73.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-window-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/window.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1: Updating the sum from sample 4 to sample 5."><img src="images/window.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="The window shifts from 22, 21, 25 to 21, 25, 27. The two windows share 21 and 25. Removing 22 and adding 27 changes the sum from 68 to 73."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-window-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: Updating the sum from sample 4 to sample 5.
+</figcaption></figure>
+</div>
+<p>The sum at sample 4 was 68. Subtract 22 and what’s left? We get 46, the sum of 21 and 25. Those are exactly the two readings the windows share. All we have to do now is add 27.</p>
+<p>So can we just hang on to 68 until the next reading comes in? Let’s come back to that in a minute.</p>
+</section><section id="did-we-actually-save-any-work" class="level2"><h2 class="anchored" data-anchor-id="did-we-actually-save-any-work">Did we actually save any work?</h2>
+<p>Let’s write down both ways of calculating the average at sample 5. We divide by three either way, so we’ll leave that part out for now.</p>
+<p><span class="math display">\[
+21+25+27=73,\qquad 68-22+27=73.
+\]</span></p>
+<p>On the left, we have two additions. On the right, we have one subtraction and one addition. We went to the trouble of keeping the previous sum around, and we still have two operations.</p>
+<p>What if we only wanted the last two readings? Adding <span class="math inline">\(25+27\)</span> takes a single operation. Updating the previous sum would actually cost us an extra operation.</p>
+<p>Now try it with 50 readings. Adding them up from scratch takes 49 additions. If we kept the previous sum, we’d still have just one subtraction and one addition.</p>
+<p>Let <span class="math inline">\(S_i\)</span> be the sum of the last <span class="math inline">\(W\)</span> readings when reading <span class="math inline">\(i\)</span> arrives. Once we have a full window, we can update the sum as follows.</p>
+<p><span id="eq-update"><span class="math display">\[
+S_i=S_{i-1}-x_{i-W}+x_i,\qquad
+\bar x_i=\frac{S_i}{W}\quad(i&gt;W).
+\tag{1}\]</span></span></p>
+<p>Both methods have to read all <span class="math inline">\(W\)</span> values to get the first sum. The difference shows up <strong>when one more reading arrives</strong>. If we start over each time, the number of additions grows with <span class="math inline">\(W\)</span>. If we update the previous sum, we subtract once and add once, whatever the window size. That’s why the two methods take <span class="math inline">\(O(W)\)</span> and <span class="math inline">\(O(1)\)</span> time per update, respectively.</p>
+</section><section id="what-do-we-subtract-from-68" class="level2"><h2 class="anchored" data-anchor-id="what-do-we-subtract-from-68">What do we subtract from 68?</h2>
+<p>Back to the question we set aside. We know the previous sum was 68 and the new reading is 27. Is that enough to work out the next sum?</p>
+<p>Suppose two robots give us the same three readings in a different order. Both happen to give us 27 next.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Robot</th>
+<th style="text-align: left;">Previous three readings</th>
+<th style="text-align: right;">Previous sum</th>
+<th style="text-align: right;">Next sum</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">
+<strong>22</strong>, 21, 25</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;"><span class="math inline">\(68-22+27=73\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">
+<strong>25</strong>, 21, 22</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;"><span class="math inline">\(68-25+27=70\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>We start with 68 in both cases, but we have to subtract 22 for robot A and 25 for robot B. The order didn’t matter when we added the numbers up. Now that we want to reuse the sum, we need to know <strong>which reading came in first</strong>.</p>
+<p>If I’ve already loaded a log into an array, that’s easy. I can look up <span class="math inline">\(x_{i-W}\)</span> in <a href="#eq-update" class="quarto-xref">Equation 1</a> by its index.</p>
+<p>What if I’m reading the joint position from the motor as I control the arm? I can ask the motor for its current position again, but that won’t tell me where it was 50 readings ago.</p>
+<p>I’ll need to keep the readings in order until it’s time to subtract them. The first reading in is the first one I’ll need to take out. A queue sounds like a good fit. Let’s try Python’s <code>deque</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> deque</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> moving_average(samples, width):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(width, <span class="bu">int</span>) <span class="kw">or</span> width <span class="op">&lt;</span> <span class="dv">1</span>:</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"width must be a positive integer"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    window <span class="op">=</span> deque()</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> x <span class="kw">in</span> samples:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(window) <span class="op">==</span> width:</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>            total <span class="op">-=</span> window.popleft()</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        window.append(x)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> x</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">yield</span> total <span class="op">/</span> <span class="bu">len</span>(window)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> [<span class="dv">20</span>, <span class="dv">22</span>, <span class="dv">21</span>, <span class="dv">25</span>, <span class="dv">27</span>, <span class="dv">26</span>]</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> <span class="bu">list</span>(moving_average(values, <span class="dv">3</span>))</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>([<span class="bu">round</span>(x, <span class="dv">2</span>) <span class="cf">for</span> x <span class="kw">in</span> result])</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># [20.0, 21.0, 21.0, 22.67, 24.33, 26.0]</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The second and third results are both 21.0. Did we average three readings both times?</p>
+<p>When the second reading came in, we only had 20 and 22 in the queue, so we calculated <span class="math inline">\((20+22)/2\)</span>. It took one more reading, 21, before we could calculate <span class="math inline">\((20+22+21)/3\)</span>. That’s why the code divides by <code>len(window)</code> instead of <code>width</code>.</p>
+<p>We could also wait until we have all three readings before we return the first average. If we’re using that average to control the arm, though, what should we feed the policy for the first two steps?</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Does the update also take O(1) space?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Does the update also take O(1) space?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the readings are already in an array, we need only a sum and an index or two. That takes <span class="math inline">\(O(1)\)</span> extra space. With a stream we can’t revisit, the queue in our code holds up to <span class="math inline">\(W\)</span> readings, so it takes <span class="math inline">\(O(W)\)</span> space. In both cases, I’ve left out the space for storing the output. In a control loop, we can use each result as it arrives without collecting all the results in a <code>list</code> as I did in the example.</p>
+</div>
+</div>
+</section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">Try it yourself</h2>
+<p>In the <strong>Running sum</strong> tab below, set <strong>Sample</strong> to 5 and change the window size from 3 to 2. The incoming value is still 27. We subtracted 22 from 68 last time. Which reading drops out now? What if we increase the window size to 5? Does anything drop out at all?</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/moving-average.html" data-title="Moving Average — Running sum and gripper position"></div>
+<p>With a window of two, the previous readings were 21 and 25, so 21 drops out. With a window of five, we’ve only just filled the window when 27 arrives. There’s nothing to subtract yet. Click <strong>Next</strong> and you’ll see 20 drop out as 26 comes in.</p>
+<p>Now take a look at the bars at the bottom of the tab. At the top, we’ve been following a single update. The bars count all the additions and subtractions we perform as we go through <span class="math inline">\(N\)</span> readings.</p>
+<p>Say we have 1,000 readings and we’re averaging the last five. Once we’ve added up the first five readings, how many updates do we have left? There are 995 readings to go, so we’ll update the sum 995 times. The first sum takes four additions. Each update takes one subtraction and one addition. Add those up and we get <span class="math inline">\(4+995\times 2=1{,}994\)</span>, the number in the table below.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: right;"><span class="math inline">\(N=1{,}000\)</span></th>
+<th style="text-align: right;">Sum from scratch</th>
+<th style="text-align: right;">Update the sum</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;"><span class="math inline">\(W=2\)</span></td>
+<td style="text-align: right;">999</td>
+<td style="text-align: right;">1,997</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><span class="math inline">\(W=3\)</span></td>
+<td style="text-align: right;">1,996</td>
+<td style="text-align: right;">1,996</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;"><span class="math inline">\(W=5\)</span></td>
+<td style="text-align: right;">3,984</td>
+<td style="text-align: right;">1,994</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><span class="math inline">\(W=50\)</span></td>
+<td style="text-align: right;">46,599</td>
+<td style="text-align: right;">1,949</td>
+</tr>
+</tbody>
+</table>
+<p>To check the last row, select <strong>Use W = 50 for costs only</strong>. The six readings at the top stay as they are. Only the bar chart uses the longer window.</p>
+<p>Our Python code returned an average as soon as it had a single reading. For this table, I waited until the first <span class="math inline">\(W\)</span> readings were in. Both methods take <span class="math inline">\(W-1\)</span> additions to get the first sum. For each of the remaining <span class="math inline">\(N-W\)</span> readings, starting over takes <span class="math inline">\(W-1\)</span> additions and updating the sum takes two operations.</p>
+<p>I’ve left out the division and the cost of pushing and popping items on the queue. If we cut the operation count in half, will the code run twice as fast? We’d have to time it to find out.</p>
+<p>There’s something odd about the rightmost column. Updating the sum takes fewer operations with <span class="math inline">\(W=50\)</span> than it does with <span class="math inline">\(W=5\)</span>. We went through the same 1,000 readings. How did that happen?</p>
+<p>We used to calculate our first average at sample 5. Now we wait until sample 50. That costs us 45 extra additions up front, but we skip 45 updates at two operations apiece. We also end up with 45 fewer averages.</p>
+</section><section id="were-done-calculating.-why-is-the-gripper-still-to-the-left-of-the-cup" class="level2"><h2 class="anchored" data-anchor-id="were-done-calculating.-why-is-the-gripper-still-to-the-left-of-the-cup">We’re done calculating. Why is the gripper still to the left of the cup?</h2>
+<p>So far, we’ve been looking at how to calculate a moving average a little faster. I still have a question from the start of this post. When we held the arm still, the average came out to zero every time. That looked pretty good. <strong>Once the arm starts moving, can we still use the moving average as its current position?</strong></p>
+<p>In the last post, the gripper started 4 mm to the left of the center of a cup and moved to the right at 100 mm/s. This time, let’s work out the gripper’s horizontal position from the joint positions and record it every 10 ms.</p>
+<p>To see what the moving average does on its own, let’s assume the sensor is perfectly accurate and the calculation takes no time at all. We’ll call the center of the cup zero, with positive values to the right. The gripper moves 1 mm every 10 ms.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Elapsed time (ms)</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">20</th>
+<th style="text-align: right;">30</th>
+<th style="text-align: right;">40</th>
+<th style="text-align: right;">50</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td style="text-align: left;">Position (mm)</td>
+<td style="text-align: right;">−4</td>
+<td style="text-align: right;">−3</td>
+<td style="text-align: right;">−2</td>
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">+1</td>
+</tr></tbody>
+</table>
+<p>Where’s the gripper at 50 ms? The last column puts it 1 mm to the right of the center of the cup. Let’s average the last five readings at that same instant.</p>
+<p><span class="math display">\[
+\bar x=\frac{-3-2-1+0+1}{5}=-1\ \mathrm{mm}.
+\]</span></p>
+<p>The gripper has already crossed the center of the cup, but the average still puts it 1 mm to the left. When was it there? Find <span class="math inline">\(-1\)</span> in the table and look up one row. <strong>30 ms.</strong></p>
+<div id="fig-lag" class="quarto-float quarto-figure quarto-figure-center anchored" alt="At 50 ms the gripper is at +1 mm. The five positions from 10 to 50 ms average to −1 mm, the position at 30 ms.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-lag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/lag.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2: At 50 ms, the moving average puts the gripper where it was at 30 ms. In the meantime, it has crossed the center of the cup."><img src="images/lag.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="At 50 ms the gripper is at +1 mm. The five positions from 10 to 50 ms average to −1 mm, the position at 30 ms."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 2: At 50 ms, the moving average puts the gripper where it was at 30 ms. In the meantime, it has crossed the center of the cup.
+</figcaption></figure>
+</div>
+<p>Let’s try the rule we used in <a href="../2026-12-23_Distribution_shift/post.html">Distribution Shift</a>. Move halfway toward the center of the cup. If we use the actual position, we should move 0.5 mm to the left. Feed the same rule the moving average and it tells us to move 0.5 mm to the right.</p>
+<p>In the last post, the arm moved while the model was running and the command was on its way to the robot. By the time the command arrived, even the direction we needed to move had changed. Here we got the same reversal even though we assumed the calculation was instantaneous. Where did those 20 ms come from?</p>
+</section><section id="how-recent-are-the-last-five-readings" class="level2"><h2 class="anchored" data-anchor-id="how-recent-are-the-last-five-readings">How recent are the last five readings?</h2>
+<p>Let’s look at when we took each reading. At 50 ms, the five readings we just averaged are 40, 30, 20, 10, and 0 ms old. Average those numbers and we get <span class="math inline">\((40+30+20+10+0)/5=20\)</span> ms.</p>
+<p>Let’s call the time since we took a sample its <em>age</em>. If we take a sample every <span class="math inline">\(\Delta t\)</span>, the mean age of the last <span class="math inline">\(W\)</span> samples is</p>
+<p><span id="eq-lag"><span class="math display">\[
+\tau=\frac{0+1+\cdots+(W-1)}{W}\Delta t
+    =\frac{W-1}{2}\Delta t.
+\tag{2}\]</span></span></p>
+<p>Why does <span class="math inline">\(W-1\)</span> show up in the numerator of <a href="#eq-lag" class="quarto-xref">Equation 2</a>? Start at 10 ms in the table and count the steps over to 50 ms. We took five readings, but there are only four intervals between the first and the last. The oldest reading is 40 ms old and the newest is fresh. Halfway between them is 20 ms ago.</p>
+<p>Does the same thing happen with the positions? Take the two ends of our five readings. The average of <span class="math inline">\(-3\)</span> and <span class="math inline">\(+1\)</span> is <span class="math inline">\(-1\)</span>. Move in one place on either side. The average of <span class="math inline">\(-2\)</span> and <span class="math inline">\(0\)</span> is also <span class="math inline">\(-1\)</span>. What’s left in the middle? Another <span class="math inline">\(-1\)</span>. The gripper was <strong>moving in one direction at constant speed</strong>, so it covered just as much ground in the 10 ms before the middle sample as it did in the 10 ms after it.</p>
+<p>That’s why the average position here is the gripper’s exact position at time <span class="math inline">\(t-\tau\)</span>, where <span class="math inline">\(t\)</span> is the time of the latest reading. With the same five-sample window, we get the position 20 ms ago if we sample every 10 ms, or 40 ms ago if we sample every 20 ms.</p>
+<p>Go back to the <a href="#sec-demo">demo</a>, open <strong>Gripper position</strong>, and set <strong>Time</strong> to 50 ms. Leave <strong>Noise</strong> off and try <span class="math inline">\(W=1\)</span>, <span class="math inline">\(3\)</span>, and <span class="math inline">\(5\)</span>. Watch the mean position go from <span class="math inline">\(+1\)</span> to <span class="math inline">\(0\)</span> to <span class="math inline">\(-1\)</span> mm.</p>
+<p>Now select <strong>Stationary</strong> and turn on <strong>Noise</strong>. What window size would you choose while the arm is still? Pick one, leave it there, and switch to <strong>Constant speed</strong>. Would you still choose the same window? I used a fixed sequence of noise values so you can repeat the comparison under the same conditions.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Can we always read the average as the position 20 ms ago?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Can we always read the average as the position 20 ms ago?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Suppose the gripper starts at the center of the cup, moves left, then turns around and comes back. If our five readings, 10 ms apart, are <span class="math inline">\(0,-1,-2,-1,0\)</span> mm, the gripper was at <span class="math inline">\(-2\)</span> mm 20 ms ago. The average is <span class="math inline">\(-0.8\)</span> mm. We never saw that value in any of the five readings. The samples are still 20 ms old on average, but this time the average position doesn’t match the position 20 ms ago.</p>
+</div>
+</div>
+</section><section id="sec-reading" class="level2"><h2 class="anchored" data-anchor-id="sec-reading">Advanced Reading</h2>
+<p>When we held the arm still at the beginning of this post, every group of three consecutive readings averaged to zero. I chose the numbers to make that happen. With a real sensor, how much longer would we have to make the window to see a noticeable drop in noise?</p>
+<p>The law of large numbers might make us expect averaging more readings to help. But if we want to cut the standard deviation of the noise in half, will twice as many readings do it? If the noise samples are independent and have the same variance, averaging <span class="math inline">\(W\)</span> of them brings the standard deviation down to <span class="math inline">\(1/\sqrt{W}\)</span> of its original value. To halve it, we need four times as many samples. And if the sensor’s zero is off by 1 mm, that 1 mm offset is still there after we average 100 readings.</p>
+<p>Take a look at <strong>Figure 15-1</strong> in Steven W. Smith’s <a href="https://www.dspguide.com/ch15/2.htm">Moving Average Filters</a> <span class="citation" data-cites="smith1997movingavg">(<a href="#ref-smith1997movingavg" role="doc-biblioref">Smith 1997</a>)</span>. As the window gets longer, look first at the flat parts of the signal, then at the edge where the signal changes abruptly. Would you pick the same window length for both? The <a href="https://www.dspguide.com/ch15/5.htm">Recursive Implementation</a> section in the same chapter covers the running sum we implemented earlier.</p>
+<p>Could we smooth out the jitter while the arm is still and follow its motion more closely when it speeds up? One paper I’d like to share here comes from CHI, a conference on human–computer interaction (HCI).</p>
+<p>What does HCI have to do with a robot arm? Imagine moving a cursor across a screen with your hand. Once you’ve put the cursor over a tiny button, you’d like it to stay there even if your hand shakes a little. Now you move your hand quickly to click a button on the other side of the screen. Would you want the cursor to take its time catching up?</p>
+<p>The <a href="https://gery.casiez.net/publications/CHI2012-casiez.pdf">1€ Filter</a> <span class="citation" data-cites="casiez2012oneeuro">(<a href="#ref-casiez2012oneeuro" role="doc-biblioref">Casiez, Roussel, and Vogel 2012</a>)</span>, presented at CHI 2012, adjusts the cutoff frequency of a low-pass filter based on speed. At low speeds, it lowers the cutoff to reduce jitter. At higher speeds, it raises the cutoff so the output follows the motion more closely. If you found yourself wanting to change the window length every time you switched between <strong>Stationary</strong> and <strong>Constant speed</strong> in the demo, I’d start with this paper.</p>
+<p>So far, we’ve averaged readings from a sensor. What if we averaged the actions a policy predicts?</p>
+<p>Think back to the action chunks we discussed in the last post when we looked at Real-Time Chunking (RTC). Suppose the policy predicts three actions at a time and we run it again at every step. By the time we reach step 3, how many times has the policy predicted the action we’re about to take?</p>
+<div id="fig-act" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The third action in the first chunk, the second in the second chunk, and the first in the third chunk all target step 3.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-act-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/act.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3: Three predictions for the action at step 3, lined up in one column."><img src="images/act.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="The third action in the first chunk, the second in the second chunk, and the first in the third chunk all target step 3."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-act-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 3: Three predictions for the action at step 3, lined up in one column.
+</figcaption></figure>
+</div>
+<p>Read down the column for step 3. The action we need is third in the first chunk, second in the next, and first in the most recent one. The labels <em>1st</em>, <em>2nd</em>, and <em>3rd</em> tell us where an action sits within its chunk.</p>
+<p><strong>Algorithm 2</strong> in <a href="https://arxiv.org/pdf/2304.13705">Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware</a> <span class="citation" data-cites="zhao2023act">(<a href="#ref-zhao2023act" role="doc-biblioref">Zhao et al. 2023</a>)</span>, presented at RSS 2023, shows how Action Chunking with Transformers (ACT) combines predictions like these using a weighted average. The authors call this <em>temporal ensembling</em>.</p>
+<p>I like to put this figure next to the one where we slid the window over by one sample. In that first figure, we read across a row and averaged three joint positions measured at different times. Here we read down a column. The policy made the predictions at different times, but <strong>all three are for the action we’ll execute at step 3</strong>.</p>
+</section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>Back to the question we started with. Do we have to add the same numbers all over again every time a new reading comes in?</p>
+<p>We can subtract the oldest reading from the previous sum and add the latest one. Once I started writing the code, I spent more time thinking about where to keep the reading I’d eventually have to subtract than about the sum itself.</p>
+<p>If I got this question in an interview, I’d first ask whether the readings were already in an array or whether I’d have to read them from the encoder one at a time. If I were about to try it on the robot, I’d have one more question.</p>
+<blockquote class="blockquote">
+<p>You said the last five readings. How many milliseconds apart were they?</p>
+</blockquote>
+<p>I’d start by pulling up a log from an earlier demonstration of the robot picking up a cup. I’d pick out two stretches of that log, one where the arm was still and another where it was moving toward the cup.</p>
+<p>I’d try a few window lengths on that same log. How much does the reported position fluctuate while the arm is still? Once the arm starts moving, when does the average first tell us the gripper has crossed the center of the cup? How much does that time change as we lengthen the window? If I could, I’d sync the log with video from an external camera and check whether the gripper actually crossed the center when I thought it did.</p>
+<p>Now suppose I’ve done all that, tried the moving average on the robot, and the gripper misses the cup. If someone asks me why it missed, can I really say it was because of the 20 ms of lag we just calculated?</p>
+
+
+
+</section><div id="quarto-appendix" class="default">
+<section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-casiez2012oneeuro" class="csl-entry" role="listitem">
+Casiez, Géry, Nicolas Roussel, and Daniel Vogel. 2012. <span>“<span>1€ Filter</span>: A Simple Speed-Based Low-Pass Filter for Noisy Input in Interactive Systems.”</span> In <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems</em>, 2527–30. <a href="https://doi.org/10.1145/2207676.2208639">https://doi.org/10.1145/2207676.2208639</a>.
+</div>
+<div id="ref-smith1997movingavg" class="csl-entry" role="listitem">
+Smith, Steven W. 1997. <span>“Moving Average Filters.”</span> In <em>The Scientist and Engineer’s Guide to Digital Signal Processing</em>. California Technical Publishing. <a href="https://www.dspguide.com/ch15.htm">https://www.dspguide.com/ch15.htm</a>.
+</div>
+<div id="ref-zhao2023act" class="csl-entry" role="listitem">
+Zhao, Tony Z., Vikash Kumar, Sergey Levine, and Chelsea Finn. 2023. <span>“Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware.”</span> In <em>Proceedings of Robotics: Science and Systems</em>. Daegu, Republic of Korea. <a href="https://doi.org/10.15607/RSS.2023.XIX.016">https://doi.org/10.15607/RSS.2023.XIX.016</a>.
+</div>
+</div></section><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section>
+</div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>
