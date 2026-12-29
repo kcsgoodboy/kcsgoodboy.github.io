@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 09 · Moving Average</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--paper:#fff;--bg:#f3f7fa;--ink:#152e42;--sub:#476174;--line:#d0dce5;--wash:#f1f6fa;--b:#305ba9;--bb:#e2ebfe;--t:#006e5d;--tt:#daf4ed;--o:#ad471b;--oo:#ffebde;--solid:#006f60}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--paper:#122231;--bg:#0d1822;--ink:#edf5fb}}
+:root[data-theme=dark]{--paper:#122231;--bg:#0d1822;--ink:#edf5fb;--sub:#b7cadb;--line:#405567;--wash:#1c3446;--b:#a3c3ff;--bb:#263e64;--t:#77e6cc;--tt:#113f40;--o:#ffbc8e;--oo:#502e24;--solid:#006f60}
+body{font:15px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;margin:0;background:var(--bg);color:var(--ink)}
+body.solo{padding:clamp(6px,3vw,30px)}
+main{max-width:790px;margin:auto;background:var(--paper);border:1px solid var(--line);padding:clamp(12px,3vw,26px);border-radius:17px}
+header,nav,.row,.tools,.legend,.motion{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+strong{font-weight:700}
+.brand{color:var(--t);font-size:12px;letter-spacing:1px;font-weight:800}
+.brand:before{content:"";display:inline-block;width:23px;height:13px;background:linear-gradient(110deg,var(--t) 30%,transparent 31% 37%,var(--t) 38% 65%,transparent 66% 71%,var(--b) 72%);vertical-align:-1px;margin-right:8px}
+button,input,select{font:inherit;accent-color:var(--t)}
+button,select{cursor:pointer;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-weight:650;font-size:14px;min-height:38px}
+button:disabled{opacity:.37;cursor:default}
+button:enabled:hover{border-color:var(--t)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--solid);border-color:var(--solid)}
+.tools button{font-size:12px;min-height:32px;padding:5px 10px}
+h1{margin:11px 0 13px;line-height:1.32;font-size:clamp(21px,4vw,29px);letter-spacing:-.5px}
+h2{font-size:16px;margin:0}
+nav{border-bottom:1px solid var(--line);padding-bottom:15px}
+nav button{flex:1}
+label,output{font-size:14px;font-weight:650}
+output{color:var(--t);font-size:16px}
+input[type=range]{display:block;width:100%;margin:2px 0;height:29px}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:16px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+.tile{text-align:center;background:var(--wash);border-radius:10px;color:var(--sub);padding:9px 2px;font-size:12px;line-height:1.4}
+.tile b{display:block;font-size:21px;margin:3px 0}
+.tile.gone{background:var(--oo);color:var(--o)}
+.tile.stay{background:var(--bb);color:var(--b)}
+.tile.new{background:var(--solid);color:white}
+.panel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:13px 0}
+.line{padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+.line span,.muted,footer{font-size:13px;color:var(--sub)}
+.line b{font:600 15px/1.6 ui-monospace,monospace}
+.result{background:var(--tt);color:var(--t);padding:10px 12px;border-radius:9px;margin-top:7px}
+.result b{font-size:18px}
+.cost{display:grid;grid-template-columns:minmax(70px,auto) 1fr minmax(65px,auto);align-items:center;gap:10px;margin:10px 0;font-size:14px}
+.cost>b{text-align:right}
+.track{height:14px;background:var(--wash);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px}
+.hint{margin:12px 0 0;padding:11px 13px;border-left:3px solid var(--t);background:var(--wash);font-size:14px}
+footer{margin-top:11px;font-size:12px}
+.motion{margin:9px 0}
+.legend{color:var(--sub);font-size:13px;margin-top:10px;gap:8px 15px}
+.legend b{font-size:14px}
+svg{width:100%;display:block;margin:6px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.metrics div{border-radius:10px;padding:10px;background:var(--wash);font-size:13px;color:var(--sub)}
+.metrics b{display:block;font-size:clamp(15px,3vw,21px);margin-top:2px}
+[hidden]{display:none!important}
+@media(max-width:445px){.panel{padding:10px}.tile{font-size:11px}.tile b{font-size:18px}.grid{gap:12px}.tiles{gap:3px}.metrics div{padding:8px 5px;font-size:12px}.cost{font-size:13px;gap:6px}button{font-size:13px;padding:7px 9px}nav button{padding-inline:4px}.line b{font-size:14px}.legend{font-size:12px}.metrics b{font-size:14px}.line span{font-size:12px}.brand{letter-spacing:.3px}.tools{gap:4px}}
+</style></head>
+<body><main>
+<header><span class="brand">DAY 09　/　ROBOTICS</span><div class="tools"><button id="reset"></button><button id="lang"></button></div></header>
+<h1 id="title"></h1>
+<nav><button id="tab0" aria-controls="sums"></button><button id="tab1" aria-controls="arm"></button></nav>
+<section id="sums">
+<div class="grid">
+<label><span class="row"><span id="wl"></span><output id="wo"></output></span><input id="w" type="range" min="2" max="6" value="3"></label>
+<label><span class="row"><span id="il"></span><output id="io"></output></span><input id="i" type="range" min="1" max="6" value="5"></label>
+</div>
+<div class="row"><span id="phase" class="muted"></span><div class="tools"><button id="prev"></button><button id="next"></button></div></div>
+<div id="tiles" class="tiles"></div>
+<div id="math" class="panel" aria-live="polite"></div>
+<div class="panel">
+<div class="row"><h2 id="costTitle"></h2><label>N <select id="n"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select></label></div>
+<label style="display:block;margin-top:9px"><input type="checkbox" id="long"><span id="longLabel"></span></label><div id="cost"></div>
+</div>
+<div id="hint0" class="hint"></div>
+</section>
+<section id="arm" hidden>
+<div class="grid">
+<label><span class="row"><span id="awlabel"></span><output id="awo"></output></span><input id="aw" type="range" min="1" max="9" value="5"></label>
+<label><span class="row"><span id="alabel"></span><output id="ato"></output></span><input id="at" type="range" min="0" max="100" step="10" value="50"></label>
+</div>
+<div class="row"><div class="motion"><button id="move"></button><button id="still"></button></div><label><input type="checkbox" id="noise"> <span id="nl"></span></label></div>
+<div class="muted" id="params"></div>
+<div id="chart"></div>
+<div id="motionResult" aria-live="polite"></div>
+<div id="hint1" class="hint"></div>
+</section>
+<footer id="foot"></footer><noscript>JavaScript가 필요합니다. Enable JavaScript.</noscript>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), put=(id,v)=>el(id).textContent=v;
+const root=document.documentElement, dark=matchMedia('(prefers-color-scheme: dark)');
+if(self===top)document.body.className='solo';
+function setTheme(){root.dataset.theme=['dark','light'].includes(root.style.colorScheme)?root.style.colorScheme:(dark.matches?'dark':'light')}
+new MutationObserver(setTheme).observe(root,{attributes:true,attributeFilter:['style']});
+dark.addEventListener?.('change',setTheme);setTheme();
+let en=new URLSearchParams(location.search).get('lang')==='en',page=0,moving=true;
+const tr=(a,b)=>en?b:a, values=[20,22,21,25,27,26], sum=a=>a.reduce((s,x)=>s+x,0);
+const line=(l,v)=>'<div class="line"><span>'+l+'</span><b>'+v+'</b></div>';
+const fmt=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:3}), pressed=(id,v)=>el(id).setAttribute('aria-pressed',String(v));
+function labels(){
+ root.lang=en?'en':'ko';
+ const strings={reset:['초기화','Reset'],lang:['English','한국어'],title:['이동평균 실험','Moving average lab'],tab0:['01  합 갱신','01  Running sum'],tab1:['02  그리퍼 위치','02  Gripper position'],wl:['창 길이 W','Window W'],il:['현재 샘플','Sample'],awlabel:['창 길이 W','Window W'],alabel:['현재 시점','Time'],move:['등속 이동','Constant speed'],still:['정지','Stationary'],nl:['노이즈','Noise'],longLabel:['연산 비교만 W = 50','Use W = 50 for costs only'],costTitle:['덧셈·뺄셈 횟수','Additions and subtractions'],prev:['이전 값','Previous'],next:['다음 값','Next'],foot:['설명용 가상 데이터 · 두 실험의 설정은 독립적입니다.','Illustrative data · Each experiment has its own controls.']};
+ for(const [k,v] of Object.entries(strings))put(k,tr(...v));
+ document.title='Day 09 · '+el('title').textContent;
+ render();
+}
+function calc(w,i,n){
+ const prev=values.slice(Math.max(0,i-1-w),i-1),now=values.slice(Math.max(0,i-w),i);
+ const gone=i>w?prev[0]:null,enter=values[i-1],total=sum(prev)-(gone??0)+enter;
+ return {prev,now,gone,enter,total,naive:(n-w+1)*(w-1),rolling:w-1+2*(n-w)};
+}
+function renderSum(){
+ const w=+el('w').value,i=+el('i').value,n=+el('n').value;
+ put('wo',w);put('io',i+' / 6');el('prev').disabled=i===1;el('next').disabled=i===6;
+ const {prev,now,gone,enter,total}=calc(w,i,n);const cw=el("long").checked?50:w;const {naive,rolling}=calc(cw,i,n);
+ put('phase',i<w?tr('창을 채우는 중','Filling the window'):i===w?tr('첫 번째 완성된 창','First full window'):tr('한 칸 이동','Window shift'));
+ el('tiles').innerHTML=values.map((v,j)=>{
+  let [cls,lab]=j===i-1?['new',tr('추가','In')]:j===i-w-1?['gone',tr('제외','Out')]:j<i-1&&j>=i-w?['stay',tr('유지','Keep')]:['','–'];
+  return '<div class="tile '+cls+'">#'+(j+1)+'<b>'+v+'</b>'+lab+'</div>';
+ }).join('');
+ let expr=(i===1?'':sum(prev)+(gone===null?'':' − '+gone)+' + ')+enter;
+ el('math').innerHTML=line(tr('다시 합산','Resum'),now.join(' + ')+' = '+sum(now))+line(tr('직전 합 갱신','Update'),expr+' = '+total)+'<div class="row result"><strong>'+tr('이동평균','Mean')+'</strong><b>'+total+' / '+now.length+(total%now.length?' ≈ ':' = ')+fmt(total/now.length)+'</b></div>';
+ const bar=(tag,num,color)=>'<span>'+tag+'</span><div class="track"><i style="width:'+100*num/Math.max(naive,rolling)+'%;background:var(--'+color+')"></i></div><b>'+fmt(num)+'</b>';
+ el('cost').innerHTML='<div class="cost">'+bar(tr('다시 합산','Resum'),naive,'b')+bar(tr('합 갱신','Update'),rolling,'t')+'</div><div class="muted">'+'W = '+cw+' · '+tr('완성된 창 ','Full windows ')+fmt(n-cw+1)+tr('개 · 첫 합은 W−1회, 이후 갱신은 매번 2회. 나눗셈과 큐 관리 제외.',' · First sum uses W−1 additions, then two operations per update. Division and queue operations excluded.')+'</div>';
+ put('hint0',cw===2?tr('두 값은 한 번만 더하면 됩니다. 합 갱신에는 뺄셈과 덧셈이 한 번씩 필요합니다.','Two values need just one addition. Updating the sum takes one subtraction and one addition.'):cw===3?tr('두 방법 모두 갱신할 때마다 연산이 두 번 필요합니다. W를 5로 바꿔 보세요.','Both methods take two operations per update. Try W = 5.'):tr('샘플 번호를 바꾸면 위쪽의 합이 바뀝니다. 아래쪽은 N개 전체의 연산 횟수입니다.','The sample index changes the sum above. The counts cover all N samples.'));
+}
+function series(w,move,noisy){
+ const a=[];for(let j=0;j<=10;j++){
+  const time=10*j,trueX=move?j-4:0,raw=trueX+(noisy?[.5,-.6,.1,.6,-.2,-.4,.3,-.5,.2,.5,-.1][j]:0);
+  a.push({time,trueX,raw});const window=a.slice(-w);a[j].mean=sum(window.map(d=>d.raw))/window.length;a[j].count=window.length;
+ }return a;
+}
+const signed=n=>(Math.abs(n)<.00001?'0':(n>0?'+':'−')+fmt(Math.abs(n)));
+function renderArm(){
+ const w=+el('aw').value,idx=+el('at').value/10,noise=el('noise').checked;
+ const data=series(w,moving,noise),d=data[idx],from=idx-d.count+1,age=(d.count-1)*5;
+ put('awo',w);put('ato',d.time+' ms');pressed('move',moving);pressed('still',!moving);
+ put('params',tr('측정 간격 10 ms · ','Sampling interval 10 ms · ')+(moving?tr('오른쪽으로 100 mm/s','100 mm/s to the right'):tr('컵 중심에 고정','Fixed at center'))+(noise?tr(' · 고정된 예시 노이즈',' · Fixed noise example'):''));
+ const width=el('chart').clientWidth||660, small=width<485, sw=small?372:650,sh=small?250:244;
+ const low=moving?-5:-1,high=moving?7:1,x=i=>42+i*(sw-61)/10,y=v=>23+(sh-61)*(high-v)/(high-low);
+ let g='<svg role="img" aria-label="'+tr('위치와 이동평균, 색칠한 영역은 현재 창','Position and moving average, shaded region is the current window')+'" viewBox="0 0 '+sw+' '+sh+'" font-size="'+(small?13:15)+'" fill="var(--sub)">';
+ g+='<rect x="'+(x(from)-7)+'" y="17" width="'+(x(idx)-x(from)+14)+'" height="'+(sh-48)+'" fill="var(--tt)" rx="5"/>';
+ const ln=(x1,y1,x2,y2,c,dash='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="var(--'+c+')" stroke-width="1.2" stroke-dasharray="'+dash+'"/>';
+ for(let j of (moving?[-4,-2,0,2,4,6]:[-1,-.5,0,.5,1]))g+=ln(x(0),y(j),x(10),y(j),j===0?'sub':'line')+'<text x="34" y="'+(y(j)+5)+'" text-anchor="end">'+j+'</text>';
+ for(let i=0;i<=10;i+=2)g+='<text x="'+x(i)+'" y="'+(sh-13)+'" text-anchor="middle">'+(i*10)+'</text>';
+ g+='<text x="7" y="14">mm</text><text x="5" y="'+(sh-13)+'">ms</text>';
+ g+=ln(x(idx),16,x(idx),sh-33,'sub','4 4');
+ for(const [key,col] of [['trueX','b'],['raw','sub'],['mean','o']]){
+  if(!noise&&key==='raw')continue;
+  g+='<polyline points="'+data.map((p,i)=>x(i)+','+y(p[key])).join(' ')+'" stroke="var(--'+col+')" stroke-width="'+(key==='raw'?1.8:2.8)+'" stroke-dasharray="'+(key==='mean'?'7 4':'none')+'" fill="none"/>';
+  data.forEach((p,i)=>{g+='<circle cx="'+x(i)+'" cy="'+y(p[key])+'" r="'+(i===idx?(key==='mean'?4.5:6):2.3)+'" fill="var(--'+col+')" stroke="var(--paper)" stroke-width="0.8"/>'});
+ }
+ g+='</svg>';
+ el('chart').innerHTML='<div class="legend"><b style="color:var(--b)">'+tr('━ 실제','━ Actual')+'</b>'+(noise?tr('● 센서','● Sensor'):'')+'<b style="color:var(--o)">'+tr('┅ 평균','┅ Mean')+'</b><span>'+tr('현재 창 ','Window ')+from*10+'–'+d.time+' ms</span></div>'+g;
+ const metric=(l,v,c)=>'<div>'+l+'<b style="color:var(--'+c+')">'+v+'</b></div>';
+ el('motionResult').innerHTML='<div class="metrics">'+metric(tr('실제 위치','Actual'),signed(d.trueX)+' mm','b')+metric(tr('평균 위치','Mean'),signed(d.mean)+' mm','o')+metric(tr('평균 나이','Mean age'),age+' ms','t')+'</div><div class="muted" style="margin-top:9px">'+tr('센서 값 ','Readings ')+data.slice(from,idx+1).map(p=>signed(p.raw)).join(', ')+' mm</div>';
+ let msg=j=>Math.abs(j)<1e-6?tr('중심','Centered'):j>0?tr('오른쪽','Right'):tr('왼쪽','Left');
+ put('hint1',(d.count<w?tr('창을 채우는 중 · ','Filling window · '):'')+tr('실제 위치는 ','Actual position · ')+msg(d.trueX)+tr(', 평균 위치는 ',' / Mean · ')+msg(d.mean)+tr('. 평균 나이는 창 안의 샘플이 측정된 뒤 지난 시간의 평균입니다.',' · Mean age is the average time since the readings were taken.'));
+}
+function render(){el('sums').hidden=page!==0;el('arm').hidden=page!==1;pressed('tab0',page===0);pressed('tab1',page===1);if(page===0)renderSum();else renderArm()}
+for(const id of ['w','i','n','aw','at','noise','long'])el(id).oninput=render;
+for(let i=0;i<2;i++)el('tab'+i).onclick=()=>{page=i;render()};
+for(const id of ['move','still'])el(id).onclick=()=>{moving=id==='move';render()};
+for(const id of ['next','prev'])el(id).onclick=()=>{el('i').value=String(Math.max(1,Math.min(6,+el('i').value+(id==='next'?1:-1))));render()};
+el('lang').onclick=()=>{en=!en;labels()};
+el('reset').onclick=()=>{for(let [id,n] of Object.entries({i:5,w:3,n:1000,aw:5,at:50}))el(id).value=String(n);moving=true;el('noise').checked=false;el('long').checked=false;render()};
+window.addEventListener('resize',()=>{if(page===1)renderArm()});labels();
+</script></body></html>
