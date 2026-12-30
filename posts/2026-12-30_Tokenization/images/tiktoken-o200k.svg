@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 102">
+<title>OpenAI tiktoken · o200k_base · 13 tokens</title>
+<style>text{font:23px monospace;text-anchor:middle;fill:#132c41}.id{font-size:16px;fill:#465f72}</style>
+<rect width="100%" height="100%" fill="#f7fafc" rx="12"/>
+<rect x="20" y="14" width="76" height="46" rx="6" fill="#dce9ff"/><text x="58.0" y="45">Move</text><text class="id" x="58.0" y="85">12707</text>
+<rect x="100" y="14" width="76" height="46" rx="6" fill="#cef3e7"/><text x="138.0" y="45">␣the</text><text class="id" x="138.0" y="85">290</text>
+<rect x="180" y="14" width="106" height="46" rx="6" fill="#e9dfff"/><text x="233.0" y="45">␣robot</text><text class="id" x="233.0" y="85">20808</text>
+<rect x="290" y="14" width="76" height="46" rx="6" fill="#ffe5c4"/><text x="328.0" y="45">␣arm</text><text class="id" x="328.0" y="85">10454</text>
+<rect x="370" y="14" width="42" height="46" rx="6" fill="#dce9ff"/><text x="391.0" y="45">␣</text><text class="id" x="391.0" y="85">220</text>
+<rect x="416" y="14" width="42" height="46" rx="6" fill="#cef3e7"/><text x="437.0" y="45">3</text><text class="id" x="437.0" y="85">18</text>
+<rect x="462" y="14" width="42" height="46" rx="6" fill="#e9dfff"/><text x="483.0" y="45">.</text><text class="id" x="483.0" y="85">13</text>
+<rect x="508" y="14" width="42" height="46" rx="6" fill="#ffe5c4"/><text x="529.0" y="45">7</text><text class="id" x="529.0" y="85">22</text>
+<rect x="554" y="14" width="61" height="46" rx="6" fill="#dce9ff"/><text x="584.5" y="45">␣mm</text><text class="id" x="584.5" y="85">8957</text>
+<rect x="619" y="14" width="61" height="46" rx="6" fill="#cef3e7"/><text x="649.5" y="45">␣to</text><text class="id" x="649.5" y="85">316</text>
+<rect x="684" y="14" width="76" height="46" rx="6" fill="#e9dfff"/><text x="722.0" y="45">␣the</text><text class="id" x="722.0" y="85">290</text>
+<rect x="764" y="14" width="106" height="46" rx="6" fill="#ffe5c4"/><text x="817.0" y="45">␣right</text><text class="id" x="817.0" y="85">1849</text>
+<rect x="874" y="14" width="42" height="46" rx="6" fill="#dce9ff"/><text x="895.0" y="45">.</text><text class="id" x="895.0" y="85">13</text></svg>

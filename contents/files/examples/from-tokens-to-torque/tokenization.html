@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 11 · Tokenization</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--paper:#fff;--bg:#f3f7fa;--ink:#152e42;--sub:#476174;--line:#d0dce5;--wash:#f1f6fa;--b:#305ba9;--bb:#e2ebfe;--t:#006e5d;--tt:#daf4ed;--o:#ad471b;--oo:#ffebde;--solid:#006f60}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--paper:#122231;--bg:#0d1822;--ink:#edf5fb}}
+:root[data-theme=dark]{--paper:#122231;--bg:#0d1822;--ink:#edf5fb;--sub:#b7cadb;--line:#405567;--wash:#1c3446;--b:#a3c3ff;--bb:#263e64;--t:#77e6cc;--tt:#113f40;--o:#ffbc8e;--oo:#502e24;--solid:#006f60}
+body{font:15px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;margin:0;background:var(--bg);color:var(--ink)}
+body.solo{padding:clamp(6px,3vw,30px)}
+main{max-width:790px;margin:auto;background:var(--paper);border:1px solid var(--line);padding:clamp(12px,3vw,26px);border-radius:17px}
+header,nav,.row,.tools,.legend,.motion{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+strong{font-weight:700}
+.brand{color:var(--t);font-size:12px;letter-spacing:1px;font-weight:800}
+.brand:before{content:"";display:inline-block;width:23px;height:13px;background:linear-gradient(110deg,var(--t) 30%,transparent 31% 37%,var(--t) 38% 65%,transparent 66% 71%,var(--b) 72%);vertical-align:-1px;margin-right:8px}
+button,input,select{font:inherit;accent-color:var(--t)}
+button,select{cursor:pointer;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-weight:650;font-size:14px;min-height:38px}
+button:disabled{opacity:.37;cursor:default}
+button:enabled:hover{border-color:var(--t)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--solid);border-color:var(--solid)}
+.tools button{font-size:12px;min-height:32px;padding:5px 10px}
+h1{margin:11px 0 13px;line-height:1.32;font-size:clamp(21px,4vw,29px);letter-spacing:-.5px}
+h2{font-size:16px;margin:0}
+nav{border-bottom:1px solid var(--line);padding-bottom:15px}
+nav button{flex:1}
+label,output{font-size:14px;font-weight:650}
+output{color:var(--t);font-size:16px}
+input[type=range]{display:block;width:100%;margin:2px 0;height:29px}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:16px 0 6px}
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.box{border:1px solid var(--line);background:var(--paper);padding:13px 15px;border-radius:12px;margin:13px 0}
+.small,footer{font-size:13px;color:var(--sub)}
+footer{margin-top:12px}
+.note{margin-top:11px;padding:11px 13px;background:var(--wash);border-left:3px solid var(--t);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0}
+.stats>div{background:var(--wash);border-radius:11px;padding:10px;text-align:center;font-size:13px;color:var(--sub)}
+.stats strong{display:block;color:var(--ink);font-size:20px;line-height:1.45}
+.stats>div:first-child{background:var(--tt);color:var(--t)}
+.stats>div:first-child strong{color:var(--t)}
+.word{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:7px 0}
+.word>span{font-weight:650;min-width:90px;color:var(--sub)}
+.piece{display:inline-flex;align-items:center;justify-content:center;background:var(--bb);color:var(--b);min-width:30px;font:bold 16px/1.45 ui-monospace,monospace;border-radius:6px;padding:5px 8px}
+.piece.new{color:#fff;background:var(--solid)}
+#latest{color:var(--t);font-weight:650;margin-top:10px}
+.candidates{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 0}
+.candidates span{border-radius:7px;background:var(--wash);padding:5px 9px;color:var(--sub);font-size:13px}
+.candidates span:first-child{color:var(--t);background:var(--tt);font-weight:700}
+#tokenized{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0 6px}
+#ids{font:600 14px/1.6 ui-monospace,monospace;color:var(--sub)}
+#training{line-height:1.6;margin-top:9px;font-size:14px}
+#sequence{margin-top:8px;font-size:14px}
+#sequence>div{display:flex;justify-content:space-between;gap:10px;padding:4px;border-bottom:1px solid var(--line)}
+details{margin-top:11px}summary{cursor:pointer;color:var(--t);font-weight:600}
+h2{line-height:1.4}
+nav button{padding:8px 4px}
+.row .tools{gap:5px}
+.spacer{margin-top:14px}
+#step,#x,#bits{margin:2px 0 9px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{flex:auto}
+#track{position:relative;height:36px;display:flex;margin:16px 4px 4px;background:var(--wash);border-radius:4px}
+#track span{flex:1;min-width:0}
+#track span.active{background:var(--t)}
+#track i{position:absolute;width:2px;top:-6px;bottom:-5px;background:var(--o);transform:translateX(-1px)}
+#track i:before{content:"";display:block;position:absolute;width:8px;height:8px;border-radius:100%;top:-3px;left:-3px;background:var(--o)}
+#scale{font-size:12px;color:var(--sub)}
+#bin{font-weight:650;margin-top:9px}
+#inputVal{color:var(--o)}
+#command{font-size:20px;color:var(--t);font-weight:700;margin-top:4px}
+table{border-collapse:collapse;font-size:14px;text-align:right;width:100%;margin:8px 0}
+th,td{padding:6px 5px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-size:13px}
+tr.current{background:var(--tt);color:var(--t);font-weight:700}
+@media(max-width:490px){.grid{grid-template-columns:1fr;gap:2px}.word>span{width:100%;font-size:13px}.box{padding:10px}.piece{min-width:23px;font-size:14px;padding:4px 5px}.stats>div{padding:8px 3px;font-size:12px}.stats strong{font-size:17px}nav button{font-size:13px}table,th{font-size:12px}th,td{padding:6px 2px}.btns button{font-size:13px;padding:6px 5px}}
+</style></head>
+<body><main>
+<header><span class="brand">DAY 11　/　TOKENIZATION</span><div class="tools"><button id="reset"></button><button id="lang"></button></div></header>
+<h1 id="title"></h1>
+<nav><button id="t0" aria-controls="text"></button><button id="t1" aria-controls="action"></button></nav>
+<section id="text">
+<div class="row spacer"><h2 id="learn"></h2><label><input id="sing" type="checkbox"> <span id="more"></span></label></div>
+<div id="training"></div>
+<div class="row spacer"><label id="sl" for="step"></label><output for="step" id="sv"></output></div>
+<input id="step" type="range" min="0" max="8" value="3">
+<div class="btns"><button id="back"></button><button id="next"></button></div>
+<div class="stats" aria-live="polite"><div><span id="l0"></span><strong id="total"></strong></div><div><span id="l1"></span><strong id="types"></strong></div><div><span id="l2"></span><strong id="plen"></strong></div></div>
+<div class="box"><div id="rows"></div><div id="latest"></div></div>
+<h2 id="freq"></h2>
+<div class="candidates" id="pairs"></div>
+<div class="small" id="tie" style="margin-top:7px"></div>
+<details><summary id="history"></summary><div id="sequence"></div></details>
+<div class="box"><div class="row"><label for="test" id="testLabel"></label><select id="test"><option>staying</option><option>playing</option><option>singing</option><option>playstay</option></select></div>
+<div id="tokenized"></div><div id="ids"></div><div class="note" id="noFit"></div></div>
+</section>
+<section id="action" hidden>
+<div class="grid"><div><div class="row"><label for="x" id="xl"></label><output id="inputVal" for="x"></output></div>
+<input type="range" id="x" min="-1" max="1" step="0.001" value="0.37"></div>
+<div><div class="row"><label for="bits" id="bl"></label><output id="bv" for="bits"></output></div>
+<input type="range" id="bits" min="1" max="8" value="3"></div></div>
+<div class="btns"><button id="sample">0.37</button><button id="edge">0.375</button><button id="stop"></button><button id="end">+1</button></div>
+<div class="row spacer"><label><input type="checkbox" id="zero"> <span id="zeroLabel"></span></label><span class="small" id="cost"></span></div>
+<div class="stats" aria-live="polite"><div><span>Token ID</span><strong id="id"></strong></div><div><span id="countLabel"></span><strong id="bins"></strong></div><div><span id="widthLabel"></span><strong id="width"></strong></div></div>
+<div class="box">
+<div class="row"><strong id="mark"></strong><span class="small" id="extent"></span></div>
+<div id="track" aria-hidden="true"></div>
+<div id="scale" class="row"><span>−1</span><span>0</span><span>+1</span></div>
+<div id="bin"></div>
+<div id="command"></div><div class="small" id="err"></div>
+</div>
+<h2 id="compare"></h2>
+<table><thead><tr><th id="h0"></th><th>ID</th><th id="h1"></th><th id="h2"></th></tr></thead><tbody id="table"></tbody></table>
+<div class="small" id="units"></div><div class="note" id="tip"></div>
+</section>
+<footer id="foot"></footer>
+<noscript>JavaScript가 필요합니다. Enable JavaScript.</noscript>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v;
+const root=document.documentElement, dark=matchMedia('(prefers-color-scheme: dark)');
+function setTheme(){root.dataset.theme=['dark','light'].includes(root.style.colorScheme)?root.style.colorScheme:(dark.matches?'dark':'light')}
+setTheme();dark.addEventListener?.('change',setTheme);
+new MutationObserver(setTheme).observe(root,{attributes:true,attributeFilter:['style']});
+if(self===top)document.body.classList.add('solo');
+let en=new URLSearchParams(location.search).get('lang')==='en',page=0;
+const tr=(k,e)=>en?e:k;
+const pressed=(k,v)=>el(k).setAttribute('aria-pressed',String(v));
+function merge(tokens,l,r){
+ const out=[];
+ for(let i=0;i<tokens.length;i++){
+  if(tokens[i]===l&&tokens[i+1]===r){out.push(l+r);i++}
+  else out.push(tokens[i]);
+ }
+ return out;
+}
+function train(extra,n){
+ const words=['play','play','playing','stay'];if(extra)words.push('sing','sing');
+ let rows=words.map(w=>Array.from(w));
+ const vocab=Array.from(new Set(rows.flat())),rules=[];
+ for(;;){
+  const freq=new Map();
+  for(const row of rows)for(let j=1;j<row.length;j++){
+   const k=row[j-1]+' '+row[j];freq.set(k,(freq.get(k)||0)+1);
+  }
+  const pairs=Array.from(freq).sort((a,b)=>b[1]-a[1]);
+  if(rules.length===n||!pairs.length)return {words,rows,vocab,rules,pairs};
+  const [l,r]=pairs[0][0].split(' ');
+  rules.push([l,r,pairs[0][1]]);vocab.push(l+r);
+  rows=rows.map(row=>merge(row,l,r));
+ }
+}
+function encode(word,rules){return rules.reduce((row,[l,r])=>merge(row,l,r),Array.from(word))}
+function piece(t,hi){const span=document.createElement('span');span.className='piece'+(t===hi?' new':'');span.textContent=t;return span}
+function drawText(){
+ const more=el('sing').checked,max=more?9:8,n=Math.min(max,+el('step').value);el('step').max=max;el('step').value=n;
+ const {rows,rules,pairs,vocab,words}=train(more,n);
+ put('training','play × 2　·　playing　·　stay'+(more?'　·　sing × 2':''));
+ put('sv',n+' / '+max);el('back').disabled=n===0;el('next').disabled=!pairs.length;
+ put('total',rows.flat().length);put('types',vocab.length);put('plen',rows[2].length);
+ const hi=rules.length?vocab.at(-1):'';
+ el('rows').replaceChildren(...(more?[0,2,3,4]:[0,2,3]).map(i=>{
+  const row=document.createElement('div');row.className='word';const label=document.createElement('span');
+  label.textContent=words[i]+(i===0||i===4?' × 2':'');row.append(label,...rows[i].map(t=>piece(t,hi)));return row;
+ }));
+ const fmtRule=([l,r])=>l+' + '+r+' → '+l+r;
+ put('latest',rules.length?tr('최근 병합  ·  ','Last merge  ·  ')+fmtRule(rules.at(-1)):tr('문자별로 시작','Start with individual letters'));
+ el('pairs').replaceChildren(...pairs.map(([k,v])=>{const tag=document.createElement('span');tag.textContent=k.replace(' ',' + ')+'  × '+v;return tag}));
+ if(!pairs.length)put('pairs',tr('모든 단어가 토큰 하나씩입니다.','Every word is a single token.'));
+ el('sequence').replaceChildren(...rules.map((row,i)=>{const d=document.createElement('div');d.textContent=(i+1)+'. '+fmtRule(row)+'   (×'+row[2]+')';return d}));
+ if(!n)put('sequence',tr('병합 전','No merges yet'));
+ const pieces=encode(el('test').value,rules);
+ el('tokenized').replaceChildren(...pieces.map(t=>piece(t,hi)));
+ put('ids','ID  [ '+pieces.map(t=>vocab.indexOf(t)).join(', ')+' ]');
+}
+const f=x=>String(+x.toFixed(9)).replace('-','−');
+function quantize(x,b,z){
+ const K=2**b,step=2/K,stop=z&&x===0;
+ const idx=Math.min(K-1,Math.floor((x+1)*K/2));
+ const left=-1+idx*step;
+ const y=stop?0:left+step/2;
+ return {K,step,id:stop?K:idx,left,right:left+step,y,stop,error:Math.abs(x-y),max:step/2};
+}
+function drawAction(){
+ const x=+el('x').value,b=+el('bits').value,z=el('zero').checked;
+ const r=quantize(x,b,z);
+ put('inputVal',f(x));put('bv',b);put('id',r.id);put('bins',r.K);put('width',f(r.step));
+ put('cost',(r.K+Number(z))+tr('개 ID · 최소 ',' IDs · min. ')+(b+Number(z))+tr('비트',' bits'));
+ let cells='';
+ for(let i=0;i<r.K;i++)cells+='<span class="'+(i===r.id?'active':'')+'" style="background-color:'+(i===r.id?'var(--t)':i%2?'var(--bb)':'var(--wash)')+'"></span>';
+ el('track').innerHTML=cells+'<i style="left:'+((x+1)*50)+'%"></i>';
+ put('mark',r.stop?tr('정지 전용 ID 사용','Dedicated stop ID'):tr('주황 · 입력　초록 · 선택 구간','Orange · input　Green · active bin'));
+ put('bin',r.stop?'ID '+r.id+' → 0':(tr('구간 ','Bin ')+'['+f(r.left)+', '+f(r.right)+(r.right===1?']':')')+'  →  '+f(r.y)));
+ put('command',f(10*x)+' mm → '+f(10*r.y)+' mm');
+ put('err',tr('절대 오차 ','Absolute error ')+f(10*r.error)+' mm  ·  '+tr('상한 ','Bound ')+f(10*r.max)+' mm');
+ el('table').innerHTML=Array.from({length:8},(_,j)=>{
+ const d=quantize(x,j+1,z);
+ return '<tr class="'+(j+1===b?'current':'')+'"><td>'+(j+1)+'</td><td>'+d.id+'</td><td>'+f(10*d.y)+'</td><td>'+f(10*d.error)+'</td></tr>';
+ }).join('');
+ put('units',tr('이동량과 오차의 단위는 mm입니다. 표의 비트 수는 기본 구간에만 적용됩니다.','Distances and errors are in mm. Bits refer to the base bins only.'));
+ put('tip',r.stop?tr('0에만 별도 번호를 붙였습니다. '+r.K+'개 구간에 정지 ID를 추가하면 총 '+(r.K+1)+'개이므로 고정 길이 '+(b+1)+'비트가 필요합니다.','Only zero gets a separate ID. '+r.K+' bins plus a stop ID need '+(b+1)+' bits at fixed width.'):x===0?tr('0은 두 구간의 경계입니다. 오른쪽 구간의 중점이 양수입니다. 정지 전용 ID를 켜 보세요.','Zero is a boundary. The bin to its right has a positive center. Try the stop ID.'):x===1?tr('+1은 마지막 구간에 포함됩니다.','The last bin includes +1.'):tr('3비트와 4비트의 오차를 비교해 보세요. 0.375는 3비트 구간의 중점이자 4비트 구간의 경계입니다.','Compare 3 and 4 bits. The 3-bit midpoint 0.375 becomes a boundary at 4 bits.'));
+}
+function render(){
+ el('text').hidden=page!==0;el('action').hidden=page!==1;pressed('t0',page===0);pressed('t1',page===1);
+ if(page)drawAction();else drawText();
+}
+function labels(){
+ root.lang=en?'en':'ko';
+ const t={reset:['초기화','Reset'],lang:['English','한국어'],title:['단어와 움직임을 토큰으로','From words and motion to tokens'],t0:['01  단어 토큰','01  Text tokens'],t1:['02  행동 토큰','02  Action tokens'],learn:['학습용 단어','Training words'],more:['sing 두 번 추가','Add sing twice'],sl:['병합 횟수','Merge steps'],back:['한 단계 뒤로','Step back'],next:['한 번 더 합치기','Merge next pair'],l0:['전체 토큰 수','Total tokens'],l1:['어휘 크기','Vocabulary'],l2:['playing 토큰 수','Tokens in playing'],freq:['다음 후보와 등장 횟수','Next pairs and counts'],tie:['동률이면 먼저 등장한 쌍을 선택합니다. 단어 경계는 넘지 않습니다.','Ties go to the first pair seen. Pairs stay within a word.'],history:['병합 규칙 보기','View merge rules'],testLabel:['새 단어','Test word'],noFit:['선택한 단어에는 기존 규칙만 적용합니다. ID는 문자가 처음 나온 순서에 이어 새 토큰이 생긴 순서로 정했습니다.','The test word uses the learned rules. IDs follow first appearance of letters, then merge order.'],xl:['정규화한 이동량','Normalized action'],bl:['구간 비트 수','Bits for bins'],stop:['정지 명령','Stop'],zeroLabel:['정지 전용 ID','Dedicated stop ID'],countLabel:['구간 수','Bins'],widthLabel:['구간 폭','Bin width'],extent:['±10 mm','±10 mm'],compare:['같은 입력, 다른 구간 수','Same input, different resolutions'],h0:['비트','Bits'],h1:['복원 이동량','Decoded'],h2:['절대 오차','Abs. error'],foot:['설명용 예제 · 실제 모델이나 로봇과 연결되지 않습니다.','Illustrative example · No model or robot connection.']};
+ for(const [k,v] of Object.entries(t))put(k,tr(...v));
+ document.title='Day 11 · '+el('title').textContent;render()
+}
+el('t0').onclick=()=>{page=0;render()};el('t1').onclick=()=>{page=1;render()};
+for(const k of ['sing','step','bits','x','zero','test'])el(k).oninput=render;
+el('test').onchange=render;
+for(const [k,v] of Object.entries({sample:.37,edge:.375,stop:0,end:1}))el(k).onclick=()=>{el('x').value=v;render()};
+for(const [k,d] of [['back',-1],['next',1]])el(k).onclick=()=>{el('step').value=Math.max(0,Math.min(+el('step').max,+el('step').value+d));render()};
+el('lang').onclick=()=>{en=!en;labels()};
+el('reset').onclick=()=>{el('step').value=3;el('bits').value=3;el('x').value=.37;el('test').value='staying';el('sing').checked=el('zero').checked=false;render()};
+labels();
+</script></body></html>
