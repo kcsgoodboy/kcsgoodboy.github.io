@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perfect accuracy</title>
+<style>
+:root{color-scheme:light dark;--ink:#19384a;--paper:#fff;--teal:#00756a;--rust:#b64e22;--line:color-mix(in srgb,currentColor 17%,transparent);--soft:color-mix(in srgb,var(--teal) 7%,var(--paper))}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5ff;--paper:#17232c;--teal:#68dac3;--rust:#ffa678}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:840px;margin:auto;border:1px solid var(--line);border-radius:15px;padding:clamp(12px,3vw,24px);word-break:keep-all}
+header,.row,nav,.metrics{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+h2,h3,p{margin:0}h2{font-size:1.22em}h3{margin:18px 0 8px;font-size:1em}small{font-size:.86em}header small{font-weight:700;color:var(--teal);letter-spacing:.08em}
+nav{margin:16px 0}select,button{background:var(--paper);border:1px solid var(--line);border-radius:8px;font:inherit;padding:7px;color:inherit;cursor:pointer}
+button{flex:1;font-weight:650}button[aria-pressed=true]{background:var(--teal);color:var(--paper)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:10px;padding:12px}
+strong{display:block;font-size:clamp(17px,3vw,25px);color:var(--teal)}
+#track,#reward{display:flex;gap:3px;height:65px;margin:10px 0 2px;align-items:end;border-bottom:1px solid var(--line)}
+#track i{flex:1;background:var(--teal);border-radius:3px 3px 0 0;min-height:2px}
+#reward{height:12px;background:var(--rust);border-radius:5px;overflow:hidden;border:0;margin:8px 0}
+#reward i{height:100%;background:var(--teal)}
+#note{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:.91em}
+@media(max-width:420px){body{font-size:14px}.row{gap:5px}nav{gap:6px}select{padding:5px}#track{gap:2px}}
+</style>
+<main>
+<header><h2 id="title"></h2><small>DGX · 03</small></header>
+<nav><select aria-label="Model" id="model"><option value="qwen">Qwen3.5-2B</option><option value="gemma">Gemma 4 E2B-it</option><option value="exaone">EXAONE 4.0 1.2B</option></select>
+<select id="seed" aria-label="Seed"><option value="7">Seed 7</option><option value="17">Seed 17</option><option value="27">Seed 27</option></select></nav>
+<div class="row" id="steps"></div>
+<section aria-live="polite">
+<h3 id="val"></h3>
+<div class="metrics"><div><span id="acc"></span><strong id="correct"></strong><small id="score"></small></div><div><span id="prob"></span><strong id="mean"></strong><small id="best"></small></div></div>
+<h3 id="train"></h3>
+<div class="row"><span id="active"></span><b id="mix"></b></div>
+<div id="track" aria-hidden="true"></div><div class="row"><small>1</small><small>10</small><small>20</small><small>30</small><small>40</small></div>
+<h3 id="dist"></h3><div id="reward"><i id="bar"></i></div>
+<div class="row"><b style="color:var(--teal)" id="ones"></b><b style="color:var(--rust)" id="zeros"></b></div>
+<p id="note"></p>
+</section></main>
+<script>
+const data={"qwen7":{"v":[[256,0.7557413754984736],[253,0.8492908383486792],[256,0.9687370616011322],[256,0.9937077953945845],[256,0.9986275434494019]],"t":[[14,88,1],[11,100,1],[13,102,1],[15,98,1],[11,108,1],[12,105,1],[12,101,1],[14,103,1],[13,100,1],[10,102,1],[9,104,1],[11,108,1],[8,114,1],[10,112,1],[5,122,1],[3,125,1],[4,122,1],[4,123,1],[5,122,1],[6,119,1],[3,124,1],[0,128,0],[2,124,1],[1,127,1],[0,128,0],[0,128,0],[0,128,0],[1,127,1],[0,128,0],[1,127,1],[0,128,0],[0,128,0],[1,127,1],[0,128,0],[2,126,1],[1,127,1],[1,127,1],[3,125,1],[0,128,0],[0,128,0]],"s":40},"gemma7":{"v":[[256,0.9999989187344909],[256,0.9999989187344909],[256,0.9999989187344909],[256,0.9999989187344909],[256,0.9999989187344909]],"t":[[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0]],"s":0},"exaone7":{"v":[[169,0.6711388559433544],[190,0.7552203636059858],[240,0.9116943648550659],[254,0.9558281722711399],[252,0.9689657206181437]],"t":[[6,96,1],[6,76,1],[4,81,1],[6,92,1],[7,98,1],[5,96,1],[3,102,1],[5,95,1],[9,91,1],[8,78,1],[7,78,1],[7,92,1],[6,101,1],[7,94,1],[6,110,1],[6,107,1],[7,102,1],[1,124,1],[5,116,1],[8,107,1],[6,115,1],[4,121,1],[4,119,1],[3,123,1],[2,125,1],[7,116,1],[6,121,1],[2,124,1],[8,118,1],[2,121,1],[3,121,1],[5,120,1],[5,112,1],[1,127,1],[1,126,1],[3,119,1],[1,127,1],[6,120,1],[1,127,1],[2,126,1]],"s":30},"qwen17":{"v":[[256,0.7557413754984736],[255,0.854826376773417],[256,0.9917175539303571],[256,0.9984085764735937],[256,0.9994771685451269]],"t":[[11,106,1],[14,95,1],[15,98,1],[11,106,1],[14,94,1],[14,95,1],[13,105,1],[12,108,1],[9,110,1],[7,118,1],[12,103,1],[12,100,1],[3,122,1],[11,114,1],[4,123,1],[5,122,1],[5,121,1],[4,124,1],[6,122,1],[5,123,1],[2,126,1],[0,128,0],[0,128,0],[2,126,1],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[1,127,1],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[1,127,1],[1,127,1],[1,127,1]],"s":40},"gemma17":{"v":[[256,0.9999989187344909],[256,0.9999989187344909],[256,0.9999989187344909],[256,0.9999989187344909],[256,0.9999989187344909]],"t":[[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0]],"s":0},"exaone17":{"v":[[169,0.6711388559433544],[191,0.756999265662671],[240,0.9139491051901132],[255,0.938737595686689],[253,0.9662698492174968]],"t":[[5,70,1],[5,89,1],[9,70,1],[9,91,1],[4,108,1],[8,83,1],[7,91,1],[6,81,1],[6,100,1],[5,114,1],[7,91,1],[11,78,1],[5,115,1],[7,98,1],[2,117,1],[6,117,1],[6,114,1],[9,99,1],[4,119,1],[5,104,1],[4,115,1],[6,114,1],[4,122,1],[9,118,1],[6,120,1],[7,119,1],[7,111,1],[4,122,1],[4,124,1],[6,118,1],[2,125,1],[1,126,1],[3,125,1],[1,124,1],[5,122,1],[4,123,1],[4,122,1],[6,116,1],[3,120,1],[2,123,1]],"s":30},"qwen27":{"v":[[256,0.7557413754984736],[256,0.8803377216681838],[256,0.9876402847003192],[256,0.9983618259429932],[256,0.9985289818141609]],"t":[[13,101,1],[11,108,1],[15,94,1],[15,99,1],[14,105,1],[10,104,1],[12,102,1],[11,107,1],[13,97,1],[12,108,1],[6,116,1],[7,111,1],[7,117,1],[6,121,1],[4,123,1],[3,125,1],[1,127,1],[1,126,1],[1,125,1],[0,128,0],[3,125,1],[0,128,0],[1,127,1],[0,128,0],[0,128,0],[1,126,1],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[1,127,1],[0,128,0],[0,128,0],[1,127,1],[0,128,0],[0,128,0]],"s":40},"gemma27":{"v":[[256,0.9999989187344909],[256,0.9999989187344909],[256,0.9999989187344909],[256,0.9999989187344909],[256,0.9999989187344909]],"t":[[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0],[0,128,0]],"s":0},"exaone27":{"v":[[169,0.6711388559433544],[192,0.7573024346784223],[238,0.8964604390930617],[255,0.9278298218268901],[249,0.9618641315610148]],"t":[[8,91,1],[6,73,1],[4,91,1],[3,74,1],[5,95,1],[3,70,1],[8,91,1],[7,97,1],[8,72,1],[5,93,1],[3,101,1],[4,95,1],[6,85,1],[6,110,1],[4,114,1],[0,128,0],[5,99,1],[6,109,1],[4,119,1],[4,113,1],[4,103,1],[6,104,1],[3,121,1],[6,119,1],[5,117,1],[7,114,1],[5,120,1],[9,114,1],[9,114,1],[5,118,1],[6,119,1],[6,120,1],[3,124,1],[6,120,1],[1,126,1],[3,125,1],[5,116,1],[3,123,1],[3,124,1],[0,128,0]],"s":30}};
+const en=new URLSearchParams(location.search).get('lang')==='en', t=(k,e)=>en?e:k;
+document.documentElement.lang=en?'en':'ko';
+const $=id=>document.getElementById(id),set=(id,x)=>$(id).textContent=x,pct=x=>(100*x).toFixed(2)+'%';
+document.title=t('만점이어도 학습할 수 있을까?','Can a perfect score hide a learning signal?');
+set('title',document.title);set('acc',t('정답률','Accuracy'));set('prob',t('평균 정답 확률','Mean P(correct)'));
+let step=40;
+for(const n of [0,10,20,30,40]){
+ const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-label',t(n+'스텝','Step '+n));
+ b.onclick=()=>{step=n;draw()};$('steps').append(b);
+}
+function draw(){
+ const r=data[$('model').value+$('seed').value], [c,p]=r.v[step/10];
+ for(const b of $('steps').children)b.setAttribute('aria-pressed',Number(b.textContent)===step);
+ set('val',t('검증 · '+step+'스텝','Validation · Step '+step));set('correct',pct(c/256));set('score',c+' / 256');
+ set('mean',p>.9999?(p*100).toFixed(5)+'%':pct(p));set('best',t('선택 시점 '+r.s+'스텝','Selected step '+r.s));
+ const sum=k=>r.t.slice(0,step).reduce((s,a)=>s+a[k],0), a=sum(0),good=sum(1),bad=128*step-good;
+ set('train',step?t('학습 누적 · 1–'+step+'스텝','Training · Steps 1–'+step):t('학습 전','Before training'));
+ set('active',t('보상이 섞인 그룹','Mixed groups'));set('mix',step?a+' / '+step*16+' · '+pct(a/(step*16)):'—');
+ $('track').replaceChildren();
+ r.t.forEach(([n],i)=>{let b=document.createElement('i');b.style.height=n/16*100+'%';b.style.opacity=i>=step?'0.08':n?'1':'.3';b.title=i>=step?'':(i+1)+' · '+n+'/16';$('track').append(b)});
+ set('dist',t('누적 보상 분포','Cumulative reward distribution'));$('bar').style.width=step?pct(good/(step*128)):'0%';$('reward').style.opacity=step?1:0;
+ set('ones',t('정답','Correct')+' (+1) · '+good.toLocaleString('en'));set('zeros',t('오답','Wrong')+' (0) · '+bad.toLocaleString('en'));
+ set('note',t('막대 하나는 한 스텝에서 보상이 섞인 그룹 수(최대 16개)다. 가중치를 업데이트한 횟수는 '+sum(2)+'회다.','Each bar shows mixed groups in one step (up to 16). Weight updates so far: '+sum(2)+'.'));
+}
+$('model').onchange=$('seed').onchange=draw;draw();
+</script></html>
