@@ -1,0 +1,221 @@
+---
+title: "Perfect Accuracy — Can a Model Still Learn at 100% Accuracy?"
+subtitle: "From RL to Agentic RL"
+description: "Qwen and Gemma both got all 256 questions right before training. What happens when we sample eight answers to each question?"
+date: '2026-12-30'
+image: ./images/perfect-accuracy-cover.png
+lang: en
+categories:
+  - From RL to Agentic RL
+  - Hands-on Lab
+  - Reinforcement Learning
+  - LLM
+---
+
+### Resources
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/03-model-comparison.ipynb){.no-lightbox} · [Lab code](https://github.com/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/03-model-comparison.ipynb) · [Calculate the odds of mixed rewards](#sec-mixed) · [Compare training runs](#sec-demo)
+
+## Introduction
+
+In the [previous post](../2026-12-29_Position_Bias/post.html), Qwen2.5 never picked B on any of the 256 evaluation questions before training. Yet when we sampled eight answers per question during training, we saw plenty of Bs. That got me wondering about the other extreme.
+
+> If a model gets every question right during evaluation, will it still get all eight answers right when we ask it the same question eight times?
+
+This time, I gave Qwen3.5 and Gemma 4 the same set of questions. Both scored 100% before training. Was there any point in running reinforcement learning on a task they could already ace? What was left to learn?
+
+I ran both models for 40 steps and counted how many times the optimizer actually updated the weights. **Qwen got 30 updates. Gemma got none.** Same questions, same perfect score. Where did that difference come from?
+
+## Step 1. Give three models the same questions
+
+Open the Colab notebook above, leave `mode` at `DGX logs`, and choose **Runtime → Run all**. You can explore the results of nine runs I recorded on an NVIDIA GB10 without needing a GPU yourself. Start with the three rows where `seed` is 7 in the table in Section 2. Those are the runs I used for the update counts above.
+
+Once again, I asked which of two numbers was larger.
+
+```text
+Which number is larger? A: 33 B: 65. Answer only A or B.
+```
+
+Each model has its own chat template, but the question stays the same. As in [Group Reward & Advantage](../2026-12-28_Group_Reward_Advantage/post.html), I took just the next-token scores for A and B and converted them into probabilities that sum to one. During evaluation, I picked whichever answer had the higher probability.
+
+| Model | Correct before training | Both orders correct | Times A was chosen |
+|:---|---:|---:|---:|
+| [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) | 256/256 | 128/128 | 128 |
+| [Gemma 4 E2B-it](https://huggingface.co/google/gemma-4-E2B-it) | 256/256 | 128/128 | 128 |
+| [EXAONE 4.0 1.2B](https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-1.2B) | 165/256 | 37/128 | 219 |
+
+Last time, 50% accuracy gave me no clue that the model had picked A every single time. So I also counted how many pairs each model got right in both orders and how often it picked A. This time, even with all three counts, I still couldn’t tell Qwen and Gemma apart.
+
+EXAONE 4.0, on the other hand, picked A on 219 of the 256 questions. Let’s keep an eye on how many more questions it gets right after training when the larger number is B.
+
+::: {.callout-note collapse="true"}
+## Why set aside a separate validation set this time?
+
+In the last post, accuracy peaked at step 50 and dropped by the final step, 80. This time, I set aside a separate set of questions to decide which checkpoint to keep.
+
+I took all 4,005 pairs of distinct numbers from 10 through 99 and shuffled them with seed 42. The first 128 pairs went into the test set, the next 128 into validation, and the rest into training. Including both orders of each pair gave me 256 test questions, 256 validation questions, and 7,498 training questions.
+
+I checked **validation accuracy** before training and every 10 steps after that. If two checkpoints tied, I picked the one with the higher mean probability assigned to the correct answer. If both values tied, I kept the earlier checkpoint. Once I’d made that choice, I evaluated the initial, selected, and final weights on the test set.
+
+These are the same 128 test pairs we looked at several times in Part 2. I kept them out of checkpoint selection for this experiment. To see how well the models do on questions we’ve never examined, we’d need fresh pairs too.
+:::
+
+## Step 2. How often will we sample the correct answer? {#sec-mixed}
+
+Let’s go back to 33 and 65. Qwen and Gemma both picked B, the correct answer. This time, I pulled one more number from the evaluation logs. How much probability did each model give B?
+
+| (A) 33, (B) 65 | Model’s choice | Probability of B |
+|:---|:---:|---:|
+| Qwen | B | 85.19529% |
+| Gemma | B | 99.99961% |
+
+Both models pick B during evaluation. What if we draw eight answers using those probabilities? I wouldn’t be surprised to see Qwen pick A once or twice. With Gemma, we might be waiting quite a while for the first A.
+
+In [Part 1](../2026-12-28_Group_Reward_Advantage/post.html), every advantage was zero whenever all the rewards in a group were identical. So the quantity I want to calculate is **the probability of getting at least one correct answer and at least one wrong answer in the same group**.
+
+Remember the complement rule from probability class? Suppose the probability of a correct answer on one draw is $p$, and we draw $G$ answers independently for the same question, keeping $p$ fixed. The probability of getting every answer right is $p^G$. The probability of getting every answer wrong is $(1-p)^G$. Subtract both from one and we’re left with the probability of getting a mix.
+
+$$
+P(\text{Mixed Rewards}) = 1 - p^G - (1-p)^G
+$$
+
+Let’s hold the group size $G$ at eight and vary the probability of a correct answer.
+
+| Chance of a correct answer on one draw | Chance of mixed rewards in eight draws |
+|---:|---:|
+| 50% | 99.22% |
+| 75% | 89.99% |
+| 90% | 56.95% |
+| 99% | 7.73% |
+| 99.99% | 0.08% |
+
+What does that give us for 33 and 65? Add a code cell in Colab and run the following snippet.
+
+```python
+def mixed_probability(p, group=8):
+    all_correct = p ** group
+    all_wrong = (1 - p) ** group
+    return 1 - all_correct - all_wrong
+
+for model, p in [("Qwen", 0.8519528508), ("Gemma", 0.9999960661)]:
+    print(model, f"{mixed_probability(p):.4%}")
+```
+
+```text
+Qwen 72.2460%
+Gemma 0.0031%
+```
+
+In the demo below, leave the group size at **8** and switch between **Qwen** and **Gemma**. Now select **99%** and increase the group size from **8** to **32**. How much does the chance of mixed rewards change if the probability of a correct answer stays the same?
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/mixed-probability.html" data-title="How do the probability of a correct answer and group size affect the chance of mixed rewards?"></div>
+```
+
+At a 99% chance of getting each answer right, the probability of mixed rewards rises from 7.73% with eight draws to 27.50% with 32. It costs four times as many draws per question. Now set the group size to **1**. The curve stays flat at zero wherever you move the slider. With just one answer, there’s nothing to compare it with.
+
+The 72.2460% we calculated earlier applies to **Qwen before training, with the numbers in this exact order, (A) 33 and (B) 65**. During training, we sample other questions too, and each weight update can change the probabilities. What did the training logs actually show?
+
+## Step 3. Count the groups with mixed rewards {#sec-demo}
+
+At each step, I sampled 16 questions and drew eight answers for each one. The eight answers to one question form a group. Over 40 steps, that gives us 640 groups ($40 \times 16$) and 5,120 answers ($40 \times 16 \times 8$).
+
+In the demo below, keep **Qwen3.5-2B** and **Seed 7** selected and click **10**. In the first 10 steps, 125 of 160 groups contained both correct and incorrect answers. Now click **40** and switch just the model to **Gemma**. How many answers earned a reward of zero?
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/perfect-accuracy.html" data-title="Can a model still learn at 100% accuracy?"></div>
+```
+
+The top panel shows how the model did on the **validation questions** at the selected step. The counts below it cover all the answers sampled on **training questions** up to that point. Each bar shows how many groups had mixed rewards in a single step.
+
+| Model · Seed 7 | Wrong answers / draws | Mixed groups | Share of groups with mixed rewards | Weight updates |
+|:---|---:|---:|---:|---:|
+| Qwen | 401/5,120 | 206/640 | 32.19% | 30/40 |
+| Gemma | 0/5,120 | 0/640 | 0.00% | 0/40 |
+| EXAONE | 756/5,120 | 191/640 | 29.84% | 40/40 |
+
+Qwen had 125 groups with mixed rewards in the first 10 steps. In the last 10 steps, only **8 of 160 groups** had mixed rewards. Why did that number drop so far?
+
+![For seed 7, the mean probability assigned to the correct answer on the validation set (left) and the share of training groups with mixed rewards in each 10-step interval (right).](./images/perfect-accuracy.png){#fig-perfect}
+
+Follow Qwen’s green line on the left of @fig-perfect. On average, Qwen gave the correct answer a probability of 75.57% on the validation set before training. By step 40, that figure had reached 99.86%. On the right, we can see mixed rewards becoming less common during training. Think back to 33 and 65. As the probability of a correct answer approaches one, we’re more likely to draw eight correct answers in a row.
+
+Gemma got all 5,120 draws right. Each answer earned one point, and the group mean was always one point too. That left every answer with an advantage of zero.
+
+EXAONE caught my eye here. It had fewer groups with mixed rewards than Qwen, yet it got more weight updates. How? **We combine 16 groups at each step and update the weights at most once.** I checked the logs again. EXAONE had at least one group with mixed rewards at every one of the 40 steps. For Qwen, 10 of the 40 steps had no mixed groups at all.
+
+::: {.callout-note collapse="true"}
+## How did I count weight updates?
+
+The training loop skips the optimizer step when the gradient norm is zero. So I counted the steps where the logged value of `grad` was positive. You can run this code in Colab after a `Train one` run finishes.
+
+```python
+import json
+
+logs = json.loads((root / key / "train.json").read_text())
+group = 8
+updates = sum(row["grad"] > 0 for row in logs)
+mixed_groups = sum(round(row["active"] * batch_size) for row in logs)
+wrong_answers = sum(round((1 - row["reward"]) * batch_size * group) for row in logs)
+print(updates, mixed_groups, wrong_answers)
+```
+
+The `active` field gives the fraction of groups with mixed rewards in one step. The `reward` field gives the mean reward across all answers sampled in that step. Since correct answers earn one point and wrong answers earn zero, we can recover the number of wrong answers from the mean reward. Each DGX step had 16 groups and 128 answers. Colab’s `DGX logs` mode includes a summary of all nine runs. The demo above uses the individual step records.
+:::
+
+### Try training a model
+
+Start a GPU runtime in Colab, set `mode` to `Train one`, and choose `qwen` for `key`. For a first run, try the defaults of 10 steps and a `batch_size` of 4. To match the settings I used above, set `steps = 40`, `batch_size = 16`, and `seed = 7`. Your results may vary with the GPU and library versions.
+
+On the DGX, I froze the original weights of all three models and added rank-8 LoRA adapters to the query projections in the last two self-attention modules. I used AdamW with a learning rate of 0.0003. The adapter placement and number of training steps also changed from Part 2, so we can’t attribute differences between the two experiments to the choice of model alone.
+
+## Step 4. What happens if we change the seed?
+
+With seed 7, the validation scores led me to pick step 40 for Qwen, step 0 for Gemma (before training), and step 30 for EXAONE. I then went back to the original test questions to compare each model before training and at its selected checkpoint.
+
+| Model | Test accuracy | Mean P(correct) | Both orders correct |
+|:---|---:|---:|---:|
+| Qwen | 100% → 100% | 75.10% → 99.81% | 128 → 128 pairs |
+| Gemma | 100% → 100% | 99.99997% → 99.99997% | 128 → 128 pairs |
+| EXAONE | 64.45% → 99.22% | 66.46% → 95.34% | 37 → 126 pairs |
+
+Remember how EXAONE picked A 219 times before training? I counted just the 128 questions where the larger number was B. EXAONE got 37 of them right at the start and 126 right at step 30. When A was larger, it got all 128 right both times. All 89 additional correct answers came from questions where B was larger.
+
+Did we just get lucky with the draws? I kept the data split fixed at seed 42 and repeated training with seeds 17 and 27. Each cell below shows **test accuracy at the selected checkpoint / number of groups with mixed rewards over all 40 steps**. In the Colab table, `selected` gives the test accuracy. Multiply `active` by 640 to get the number of groups with mixed rewards.
+
+| Model | Seed 7 | Seed 17 | Seed 27 |
+|:---|---:|---:|---:|
+| Qwen | 100% / 206 | 100% / 195 | 100% / 169 |
+| Gemma | 100% / 0 | 100% / 0 | 100% / 0 |
+| EXAONE | 99.22% / 191 | 100% / 214 | 100% / 194 |
+
+Qwen scored 100% on the test set in all three runs, but the number of groups with mixed rewards ranged from 169 to 206. EXAONE averaged 99.74% test accuracy across the three runs. We used the same 256 test questions each time, so we’ve only seen how the model did on 256 distinct questions.
+
+Gemma had zero groups with mixed rewards in all three runs. Can we conclude from that count alone that it got every answer right? As we saw in [Part 1](../2026-12-28_Group_Reward_Advantage/post.html), eight wrong answers also give us identical rewards. So I checked the rewards in the training logs for all three runs. Gemma got all 5,120 draws right every time.
+
+## Takeaways
+
+Let’s go back to the opening question. If a model gets every question right during evaluation, will it get all eight answers right when we ask it the same question eight times?
+
+When I asked which number was larger, 33 or 65, both Qwen and Gemma picked 65. Yet the chance of drawing a mix of correct and incorrect answers in eight tries was about 72% for Qwen and less than 0.01% for Gemma. I couldn’t have guessed that from their identical test scores.
+
+Qwen didn’t get a single additional test question right after training. It had already answered all of them correctly. What changed was the mean probability it assigned to the correct answer, which rose from 75.10% to 99.81%. Would that change carry over to other questions?
+
+Take a look at the three-digit experiment in Colab. I took the checkpoints selected after training on two-digit numbers with seed 7 and gave the models 256 three-digit questions without any further training. Qwen got a perfect score both before and after training, and its mean probability for the correct answer rose from 75.85% to 99.23%. Here’s what happened with EXAONE.
+
+| EXAONE · Seed 7 | Before training | After training on two-digit numbers |
+|:---|---:|---:|
+| Two-digit accuracy | 165/256 (64.45%) | 254/256 (99.22%) |
+| Three-digit accuracy | 239/256 (93.36%) | 240/256 (93.75%) |
+| Three-digit mean P(correct) | 88.44% | 87.05% |
+
+EXAONE got 89 more questions right on two-digit numbers but only one more on three-digit numbers. On the three-digit questions, the mean probability it assigned to the correct answer actually fell. As we saw in [Part 2](../2026-12-29_Position_Bias/post.html), accuracy and the mean probability of the correct answer can move in opposite directions.
+
+What caught my eye, though, was the score **before training**. I’d expected an extra digit to make the task harder. EXAONE already got far more questions right on three-digit numbers than it did on two-digit numbers. What makes one comparison harder for a model than another?
+
+- (A) 123456733, (B) 987654365
+- (A) 123456733, (B) 123456765
+
+Both questions ask us to compare nine-digit numbers. For the first pair, the very first digit tells us which number is larger. For the second, the first seven digits are identical. Will the model make more mistakes on the second kind of question? Which kind would you choose for reinforcement learning?
+
+In the next post, I’ll vary the number of digits and how many leading digits the two numbers share. Let’s see what happens to accuracy and the chance of getting mixed rewards.
