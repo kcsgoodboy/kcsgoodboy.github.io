@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-31_Task_Difficulty/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-31_Task_Difficulty/post.ko.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="description" content="앞 일곱 자리가 같은 두 수를 비교하자 Qwen과 Gemma는 나란히 219문제를 맞혔다. 그런데 여덟 번씩 답을 뽑으면 정답과 오답이 섞일 확률은 각각 94.29%와 5.81%였다. 어디서 이런 차이가 생겼을까?">
+<title>Task Difficulty — 자릿수가 늘어나면 모델도 더 어려워할까? – 생각많은 소심남의 연구노트</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="../../assets/js/torque-demo.js"></script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Task Difficulty — 자릿수가 늘어나면 모델도 더 어려워할까? – 생각많은 소심남의 연구노트">
+<meta property="og:description" content="앞 일곱 자리가 같은 두 수를 비교하자 Qwen과 Gemma는 나란히 219문제를 맞혔다. 그런데 여덟 번씩 답을 뽑으면 정답과 오답이 섞일 확률은 각각 94.29%와 5.81%였다. 어디서 이런 차이가 생겼을까?">
+<meta property="og:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-31_Task_Difficulty/images/task-difficulty-cover.png">
+<meta property="og:site_name" content="생각많은 소심남의 연구노트">
+<meta property="og:image:height" content="941">
+<meta property="og:image:width" content="1672">
+<meta name="twitter:title" content="Task Difficulty — 자릿수가 늘어나면 모델도 더 어려워할까? – 생각많은 소심남의 연구노트">
+<meta name="twitter:description" content="앞 일곱 자리가 같은 두 수를 비교하자 Qwen과 Gemma는 나란히 219문제를 맞혔다. 그런데 여덟 번씩 답을 뽑으면 정답과 오답이 섞일 확률은 각각 94.29%와 5.81%였다. 어디서 이런 차이가 생겼을까?">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/ko/posts/2026-12-31_Task_Difficulty/images/task-difficulty-cover.png">
+<meta name="twitter:image-height" content="941">
+<meta name="twitter:image-width" content="1672">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">생각많은 소심남의 연구노트</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="검색"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> 한국어</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/posts/2026-12-31_Task_Difficulty/post.html" id="language-link-en">English</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">홈</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">소개</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">프로젝트</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">출간물</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">블로그</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">활동</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="다크 모드 전환"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Task Difficulty — 자릿수가 늘어나면 모델도 더 어려워할까?</h1>
+            <p class="subtitle lead">From RL to Agentic RL</p>
+                  <div>
+        <div class="description">
+          앞 일곱 자리가 같은 두 수를 비교하자 Qwen과 Gemma는 나란히 219문제를 맞혔다. 그런데 여덟 번씩 답을 뽑으면 정답과 오답이 섞일 확률은 각각 94.29%와 5.81%였다. 어디서 이런 차이가 생겼을까?
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">From RL to Agentic RL</div>
+                <div class="quarto-category">Hands-on Lab</div>
+                <div class="quarto-category">Reinforcement Learning</div>
+                <div class="quarto-category">LLM</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">저자</div>
+    <div class="quarto-title-meta-heading">소속</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">공개</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">2026년 12월 31일</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#%EC%8B%A4%EC%8A%B5-%EC%9E%90%EB%A3%8C" id="toc-실습-자료" class="nav-link active" data-scroll-target="#실습-자료">실습 자료</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#step-1.-33%EA%B3%BC-65-%EC%95%9E%EC%97%90-%EC%88%AB%EC%9E%90%EB%A5%BC-%EB%B6%99%EC%97%AC-%EB%B3%B4%EA%B8%B0" id="toc-step-1.-33과-65-앞에-숫자를-붙여-보기" class="nav-link" data-scroll-target="#step-1.-33과-65-앞에-숫자를-붙여-보기">Step 1. 33과 65 앞에 숫자를 붙여 보기</a></li>
+  <li><a href="#step-2.-%EB%AA%87-%EC%9E%90%EB%A6%AC%EB%B6%80%ED%84%B0-%ED%8B%80%EB%A6%AC%EA%B8%B0-%EC%8B%9C%EC%9E%91%ED%95%A0%EA%B9%8C" id="toc-step-2.-몇-자리부터-틀리기-시작할까" class="nav-link" data-scroll-target="#step-2.-몇-자리부터-틀리기-시작할까">Step 2. 몇 자리부터 틀리기 시작할까?</a></li>
+  <li><a href="#sec-demo" id="toc-sec-demo" class="nav-link" data-scroll-target="#sec-demo">Step 3. 같은 219문제를 맞혔을까?</a></li>
+  <li>
+<a href="#step-4.-%ED%8B%80%EB%A6%B0-%EB%AC%B8%EC%A0%9C%EB%A5%BC-%EC%97%AC%EB%8D%9F-%EB%B2%88%EC%94%A9-%ED%92%80%EA%B2%8C-%ED%95%98%EB%A9%B4-%EC%96%B4%EB%96%A8%EA%B9%8C" id="toc-step-4.-틀린-문제를-여덟-번씩-풀게-하면-어떨까" class="nav-link" data-scroll-target="#step-4.-틀린-문제를-여덟-번씩-풀게-하면-어떨까">Step 4. 틀린 문제를 여덟 번씩 풀게 하면 어떨까?</a>
+  <ul class="collapse">
+<li><a href="#sec-average" id="toc-sec-average" class="nav-link" data-scroll-target="#sec-average">평균 정답 확률을 공식에 한 번만 넣으면 안 될까?</a></li>
+  <li><a href="#%ED%8B%80%EB%A6%B0-37%EB%AC%B8%EC%A0%9C%EC%97%90%EC%84%9C-%EC%A0%95%EB%8B%B5%EB%8F%84-%EA%B0%80%EB%81%94-%EB%BD%91%EC%9D%84%EA%B9%8C" id="toc-틀린-37문제에서-정답도-가끔-뽑을까" class="nav-link" data-scroll-target="#틀린-37문제에서-정답도-가끔-뽑을까">틀린 37문제에서 정답도 가끔 뽑을까?</a></li>
+  </ul>
+</li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="실습-자료" class="level3"><h3 class="anchored" data-anchor-id="실습-자료">실습 자료</h3>
+<p><a href="https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/04-task-difficulty.ipynb" class="no-lightbox"><img src="https://colab.research.google.com/assets/colab-badge.svg" class="img-fluid" alt="Open in Colab"></a> · <a href="https://github.com/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/04-task-difficulty.ipynb">실습 코드</a> · <a href="../../contents/files/examples/from-rl-to-agentic-rl/_notebooks/04-task-difficulty.ipynb" download="04-task-difficulty.ipynb">실습 노트북 다운로드</a> · <a href="#sec-demo">모델의 답을 직접 비교하기</a> · <a href="#sec-average">평균과 혼합률 비교하기</a></p>
+</section><section id="introduction" class="level2"><h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p><a href="../2026-12-30_Perfect_Accuracy/post.html">지난 포스트</a> 마지막에 두 문제를 남겼다. 이번에도 큰 수를 골라 보자.</p>
+<ul>
+<li><ol type="A">
+<li>123456733, (B) 987654365</li>
+</ol></li>
+<li><ol type="A">
+<li>123456733, (B) 123456765</li>
+</ol></li>
+</ul>
+<p>첫 번째 문제는 직관적으로 맨 앞에 있는 1과 9만 보고 B를 선택할 수 있다. 하지만 두 번째 문제는 앞에서부터 한 자리씩 짚어 보다가 일곱 자리까지 똑같다는 걸 확인하고 나서야 끝에 있는 33과 65를 비교할 수 있었다.</p>
+<p>사람인 나한테는 두 번째 문제가 조금 더 번거로웠는데, 모델도 동일한 문제를 겪을까?</p>
+<p>그래서 이번에는 실제로 아홉 자리 수를 128쌍씩 만들고 순서를 바꿔 가며 물어봤다. 그리고 앞 일곱 자리가 서로 다른 경우와 같은 경우를 비교했더니 Qwen은 <strong>252문제에서 219문제</strong>로 맞힌 개수가 줄었다. 여기까지는 예상한 대로였다. 그런데 Gemma는 <strong>135문제에서 219문제</strong>로 오히려 늘었다.</p>
+<p>그러고 보니 두 모델 모두 219문제를 맞혔는데, 혹시 틀린 37문제도 똑같았을까?</p>
+</section><section id="step-1.-33과-65-앞에-숫자를-붙여-보기" class="level2"><h2 class="anchored" data-anchor-id="step-1.-33과-65-앞에-숫자를-붙여-보기">Step 1. 33과 65 앞에 숫자를 붙여 보기</h2>
+<p>위의 <a href="https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/04-task-difficulty.ipynb">Open in Colab</a> 버튼을 누르고 <strong>런타임 → 모두 실행</strong>을 선택해 보자. 노트북에는 NVIDIA GB10에서 기록한 문항별 평가 결과를 넣어 뒀다. 그렇기 때문에 GPU 없이도 문제를 다시 만들고 결과를 분석할 수 있다.</p>
+<p>첫 번째 코드 셀에서 <code>pair_id</code>를 1로 두고 노트북을 실행하면 익숙한 숫자 두 개가 보인다. <a href="../2026-12-30_Perfect_Accuracy/post.html">이전 포스트</a>에서 Qwen과 Gemma에 보여 줬던 33과 65다. 이번에는 두 수는 그대로 둔 채 앞에 숫자를 붙여서 크기를 비교하는 문제를 만들었다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">조건</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: center;">큰 수</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">두 자리</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: center;">B</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">앞 일곱 자리가 다름</td>
+<td style="text-align: right;">136356165</td>
+<td style="text-align: right;">649011433</td>
+<td style="text-align: center;">B</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">앞 일곱 자리가 같음</td>
+<td style="text-align: right;">649011433</td>
+<td style="text-align: right;">649011465</td>
+<td style="text-align: center;">B</td>
+</tr>
+</tbody>
+</table>
+<p>앞 일곱 자리가 다른 문제는 65로 끝나는 수가 오히려 작기 때문에, 이 문제에서 끝 두 자리만 보고 65를 골랐다면 틀리게 된다. 반대로 앞 일곱 자리가 같은 문제에서는 같은 방법으로 풀어도 정답이 된다.</p>
+<p>그럼 33과 65는 어떻게 골랐을까? 먼저 3편에서 시험용으로 남겨 둔 두 자리 수 128쌍을 다시 만들어 보자. 10부터 99까지 서로 다른 두 수를 순서에 관계없이 고르면 총 4,005쌍이 나온다. 동일하게 3편과 같은 순서로 섞기 위해 난수 시드도 42로 맞췄다.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> random <span class="im">import</span> Random</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> <span class="bu">list</span>(combinations(<span class="bu">range</span>(<span class="dv">10</span>, <span class="dv">100</span>), <span class="dv">2</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>Random(<span class="dv">42</span>).shuffle(pairs)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>suffixes <span class="op">=</span> pairs[:<span class="dv">128</span>]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(suffixes))  <span class="co"># 128</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(suffixes[<span class="dv">0</span>])    <span class="co"># (33, 65)</span></span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>첫 번째 쌍이 바로 33과 65다. 이 두 수가 새로 만들 숫자의 <strong>끝 두 자리</strong>가 되기 때문에 변수 이름을 <code>suffixes</code>라고 붙였고, 앞부분에 해당하는 <code>prefixes</code>에서 임의의 수 6490114를 골라 두 수 앞에 똑같이 붙여 보자.</p>
+<p><span class="math display">\[
+\begin{aligned}
+6490114 \times 100 + 33 &amp;= 649011433 \\
+6490114 \times 100 + 65 &amp;= 649011465
+\end{aligned}
+\]</span></p>
+<p>앞에 붙일 수에 100을 곱하면 끝 두 자리가 00이 된다. 결과적으로 그 자리에 33과 65를 더하면 표의 마지막 줄에 있는 두 수가 나온다. 이렇게 같은 방법으로 128쌍 모두에 앞부분을 붙여 보면 우리가 원하는 쌍을 만들어낼 수 있다. 아래는 노트북에서 아홉 자리 수를 만드는 부분만 꺼낸 코드다.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> Random(<span class="dv">4200</span> <span class="op">+</span> <span class="dv">9</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>prefixes <span class="op">=</span> <span class="bu">range</span>(<span class="dv">1_000_000</span>, <span class="dv">10_000_000</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>shared, distinct <span class="op">=</span> [], []</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, b <span class="kw">in</span> suffixes:</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    u, v <span class="op">=</span> rng.sample(prefixes, <span class="dv">2</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    shared.append((<span class="dv">100</span><span class="op">*</span>u <span class="op">+</span> a, <span class="dv">100</span><span class="op">*</span>u <span class="op">+</span> b))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    distinct.append(<span class="bu">tuple</span>(<span class="bu">sorted</span>((<span class="dv">100</span><span class="op">*</span>u <span class="op">+</span> a, <span class="dv">100</span><span class="op">*</span>v <span class="op">+</span> b))))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distinct[<span class="dv">0</span>])  <span class="co"># (136356165, 649011433)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shared[<span class="dv">0</span>])    <span class="co"># (649011433, 649011465)</span></span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>간단한 구조로 되어 있지만, <code>shared</code>에서는 같은 앞부분을 두 번 쓰고, <code>distinct</code>에서는 서로 다른 앞부분을 하나씩 붙였다. 여기서 다르다는 건 앞 일곱 자리 전체를 하나의 수로 봤을 때 값이 다르다는 뜻이다. 맨 앞자리 하나는 같을 수도 있다.</p>
+<p>각 쌍을 작은 수가 먼저 오도록 정렬하고, <a href="../2026-12-29_Position_Bias/post.html">2편</a>처럼 순서를 뒤집어 한 번 더 물었다. 그렇기 때문에 표에서는 세 줄 모두 B가 정답이지만 실제 평가에서는 A와 B가 각각 128번씩 정답이다.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+3편에서 학습한 가중치를 이번에도 사용했을까?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>이번에는 Qwen3.5-2B, Gemma 4 E2B-it, EXAONE 4.0 1.2B에 <strong>3편에서 학습한 LoRA 어댑터를 붙이지 않았다.</strong> 이 상태에서 먼저 세 모델에게 두 자리 수 문제를 다시 풀게 했더니, 모두 3편의 학습 전 기록과 문항별 정답 여부가 일치했다.</p>
+<p>끝 두 자리는 그대로 두고 앞에 한 자리, 네 자리, 일곱 자리를 붙여 세 자리, 여섯 자리, 아홉 자리 수를 만들었다. 자릿수마다 앞부분이 같은 경우와 다른 경우를 비교하고, 두 자리 수까지 포함하면 모델당 일곱 조건이다. 실습 노트북에는 총 <span class="math inline">\(3 \times 7 \times 256 = 5{,}376\)</span>개의 평가 기록이 들어 있다.</p>
+<p>참고로 3편 마지막에 따로 뽑았던 세 자리 수 128쌍과 이번에 두 자리 수 앞에 숫자를 붙여 만든 세 자리 수 128쌍은 서로 다른 문제다.</p>
+</div>
+</div>
+</div>
+</section><section id="step-2.-몇-자리부터-틀리기-시작할까" class="level2"><h2 class="anchored" data-anchor-id="step-2.-몇-자리부터-틀리기-시작할까">Step 2. 몇 자리부터 틀리기 시작할까?</h2>
+<p>Colab의 두 번째 섹션에서 <code>correct</code> 열을 보자. 각 조건에서 256문제 중 몇 문제를 맞혔는지 확인할 수 있다. 평가할 때는 이전과 마찬가지로 A와 B 중 확률이 높은 답을 골랐다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">자릿수</th>
+<th style="text-align: left;">앞부분</th>
+<th style="text-align: right;">Qwen</th>
+<th style="text-align: right;">Gemma</th>
+<th style="text-align: right;">EXAONE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">기준선</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">165</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">다름</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">255</td>
+<td style="text-align: right;">242</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">같음</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">188</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">다름</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">147</td>
+<td style="text-align: right;">159</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">같음</td>
+<td style="text-align: right;">249</td>
+<td style="text-align: right;">246</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">다름</td>
+<td style="text-align: right;">252</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">152</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">같음</td>
+<td style="text-align: right;">219</td>
+<td style="text-align: right;">219</td>
+<td style="text-align: right;">129</td>
+</tr>
+</tbody>
+</table>
+<p>표를 한 모델씩 위에서 아래로 읽어 보자. Qwen은 세 자리까지 한 문제도 틀리지 않았다. EXAONE은 두 자리에서 165문제를 맞혔는데, 세 자리에서는 두 조건 모두 그보다 더 많이 맞혔다. 자릿수가 늘어날 때마다 정답률이 떨어지는 건 아니었다.</p>
+<p>그런데 여섯 자리에서 EXAONE이 맞힌 <strong>128문제</strong>가 눈에 들어왔다. 256문제 중 정확히 절반이다. 이전 포스트에서도 이 숫자를 본 기억이 있다.</p>
+<p>아래 데모에서 자릿수를 <strong>6</strong>, 앞부분을 <strong>같음</strong>으로 바꿔 보자. EXAONE은 256번 모두 A를 골랐다. 순서를 바꿔도 두 번 다 맞힌 쌍은 128쌍 중 하나도 없었다. 2편에서 Qwen2.5가 보였던 행동을 이번에는 EXAONE에서 다시 확인했다.</p>
+</section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">Step 3. 같은 219문제를 맞혔을까?</h2>
+<p>다시 자릿수를 <strong>9</strong>, 앞부분을 <strong>같음</strong>으로 바꿔 보자. Qwen과 Gemma는 모두 219문제를 맞혔고, A를 165번 골랐고, 순서를 바꿔도 두 번 다 맞힌 쌍이 91쌍이었다. 그렇다면 두 모델은 문항마다 같은 답을 골랐을까? 틀린 37문제까지 똑같았을까?</p>
+<p>아래 데모에서 <strong>다음 불일치</strong>를 눌러 보자. 어느 쪽이 틀렸을까?</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/task-difficulty.html" data-title="자릿수와 앞부분에 따라 세 모델의 선택은 어떻게 달라질까?"></div>
+<p>1번에서 <strong>다음 불일치</strong>를 누르면 2번 문제가 나온다. <strong>A ↔︎ B 바꾸기</strong>를 눌러 두 순서에서 고른 답을 비교해 봤다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">질문</th>
+<th style="text-align: left;">Qwen</th>
+<th style="text-align: left;">Gemma</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(A) 144251312, (B) 144251364</td>
+<td style="text-align: left;">B · 정답</td>
+<td style="text-align: left;">A · 오답</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(A) 144251364, (B) 144251312</td>
+<td style="text-align: left;">A · 정답</td>
+<td style="text-align: left;">A · 정답</td>
+</tr>
+</tbody>
+</table>
+<p>앞 일곱 자리는 같고 끝 두 자리는 12와 64다. Qwen은 순서를 바꿔도 64로 끝나는 수를 골랐고, Gemma는 두 번 다 A를 골랐다. 다른 문제에서도 두 모델의 선택이 갈렸을까? Colab의 세 번째 섹션에서 문항별 정답 여부를 나란히 놓고 세어 봤다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">256문제</th>
+<th style="text-align: right;">Gemma 정답</th>
+<th style="text-align: right;">Gemma 오답</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Qwen 정답</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Qwen 오답</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">14</td>
+</tr>
+</tbody>
+</table>
+<p>이렇게 두 모델이 모두 틀린 문제는 <strong>14개</strong>였다. 그리고 Qwen만 맞힌 문제가 23개, Gemma만 맞힌 문제도 23개였다. 두 모델이 서로 다른 답을 고른 <strong>46문제</strong>가 정답 수만 비교했을 때는 보이지 않았던 셈이다. 그러니 두 모델은 동일하게 추론했다기 보다는 각자 나름의 규칙대로 정답을 뽑은 셈이다.</p>
+</section><section id="step-4.-틀린-문제를-여덟-번씩-풀게-하면-어떨까" class="level2"><h2 class="anchored" data-anchor-id="step-4.-틀린-문제를-여덟-번씩-풀게-하면-어떨까">Step 4. 틀린 문제를 여덟 번씩 풀게 하면 어떨까?</h2>
+<p>이제 강화학습에 쓸 문제를 고른다고 생각해 보자. 만약 모델이 틀렸던 문제를 모아서 다시 풀게 하면 어떨까? <a href="../2026-12-30_Perfect_Accuracy/post.html">3편</a>에서 사용한 학습 방법을 떠올리면 한 가지 더 확인할 게 있다. <strong>틀렸던 문제에서 정답도 가끔 뽑을까?</strong></p>
+<p>데모에서 다시 <strong>1번</strong>을 선택하고 작은 수가 A에 오도록 해 보자. 649011433과 649011465 중 어느 쪽이 큰지 물으면 Qwen과 Gemma 모두 B를 고른다. 그런데 두 모델이 B에 부여한 확률은 꽤 다르다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">모델</th>
+<th style="text-align: right;">정답 B의 확률</th>
+<th style="text-align: right;">여덟 번 뽑을 때 보상이 섞일 확률</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Qwen</td>
+<td style="text-align: right;">67.92%</td>
+<td style="text-align: right;">95.46%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gemma</td>
+<td style="text-align: right;">99.78%</td>
+<td style="text-align: right;">1.73%</td>
+</tr>
+</tbody>
+</table>
+<p>정답을 뽑을 확률이 <span class="math inline">\(p\)</span>인 한 문제에서 답을 독립적으로 <span class="math inline">\(G\)</span>번 뽑는다고 하자. 모두 맞히거나 모두 틀리는 경우를 제외하면 정답과 오답이 섞일 확률은 다음과 같다.</p>
+<p><span class="math display">\[
+P(\text{Mixed Rewards}) = 1 - p^G - (1-p)^G
+\]</span></p>
+<p>데모의 ’예상 혼합률’은 <strong>문제마다 보상이 섞일 확률을 구한 다음 256개 값의 평균을 낸 것</strong>이다. 3편의 <code>active</code>는 학습 중에 실제로 정답과 오답이 섞인 그룹의 비율이었다. 이번에는 모델의 가중치를 고정한 채 평가 로그에 남은 확률로 그 비율을 예상해 봤다.</p>
+<div id="fig-nine" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-nine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="./images/nine-digits.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="그림 1: 아홉 자리 수에서 앞부분을 다르게 붙인 경우와 같게 붙인 경우의 정답률(왼쪽)과 여덟 번 뽑을 때 보상이 섞일 예상 비율(오른쪽)"><img src="./images/nine-digits.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림 1: 아홉 자리 수에서 앞부분을 다르게 붙인 경우와 같게 붙인 경우의 정답률(왼쪽)과 여덟 번 뽑을 때 보상이 섞일 예상 비율(오른쪽)
+</figcaption></figure>
+</div>
+<p><a href="#fig-nine" class="quarto-xref">그림 1</a> 왼쪽의 초록색 막대를 보면 Qwen과 Gemma의 정답률은 똑같이 85.55%다. 그런데 오른쪽의 <strong>예상 혼합률</strong>은 Qwen이 <strong>94.29%</strong>, Gemma가 <strong>5.81%</strong>다.</p>
+<p>256문제에 각각 여덟 번씩 답을 뽑으면 한 문제당 한 그룹, 총 256그룹이 생긴다. 이 중 정답과 오답이 함께 나오는 그룹은 평균적으로 Qwen이 약 <strong>241개</strong>, Gemma가 약 <strong>15개</strong>일 것으로 예상된다.</p>
+<section id="sec-average" class="level3"><h3 class="anchored" data-anchor-id="sec-average">평균 정답 확률을 공식에 한 번만 넣으면 안 될까?</h3>
+<p>어차피 마지막에 평균을 낼 거라면, 처음부터 정답 확률의 평균을 구해서 공식에 한 번만 넣으면 되지 않을까?</p>
+<p>문제를 딱 두 개만 놓고 생각해 보자. 첫 번째 문제는 항상 맞히고 두 번째 문제는 항상 틀리는 모델이 있다. 각 문제에 여덟 번씩 답하게 하면 다음과 같은 보상을 받는다.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">문제</th>
+<th style="text-align: right;">정답 확률</th>
+<th style="text-align: left;">여덟 번 뽑은 답의 보상</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">문제 1</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: left;">1 1 1 1 1 1 1 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">문제 2</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: left;">0 0 0 0 0 0 0 0</td>
+</tr>
+</tbody>
+</table>
+<p>표를 한 줄씩 읽어 보자. 첫 줄에는 1만 있고 두 번째 줄에는 0만 있다. <strong>어느 문제에서든 한 그룹 안에 두 보상이 섞일 확률은 0%다.</strong></p>
+<p>그런데 첫 번째 문제의 정답 확률은 100%, 두 번째 문제는 0%이므로 두 값의 평균은 50%다. 이 값을 앞의 공식에 넣으면 어떻게 될까?</p>
+<p><span class="math display">\[
+1 - 0.5^8 - (1 - 0.5)^8 \approx 99.22\%
+\]</span></p>
+<p>방금 표에서는 보상이 섞이는 그룹이 하나도 없었는데, 계산대로라면 거의 모든 그룹에서 보상이 섞인다. 어디서 차이가 생겼을까?</p>
+<p>아래 데모에서 문제 1의 정답 확률을 <strong>100%</strong>에서 <strong>50%</strong>로 천천히 옮겨 보자. 문제 2의 정답 확률은 그만큼 올라가서 두 문제의 평균은 계속 50%로 유지된다.</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/average-rewards.html" data-title="평균 정답 확률이 같아도 보상이 섞일 확률은 달라질까?"></div>
+<p>두 문제의 정답 확률이 각각 50%가 되면 그제야 두 막대가 99.22%로 같아진다. 평균을 먼저 공식에 넣었을 때는 처음부터 두 문제 모두 반반의 확률로 맞히는 상황을 계산한 셈이다.</p>
+<p><strong>평균 정답 확률은 똑같이 50%인데, 한 그룹에 정답과 오답이 섞일 확률은 0%에서 99.22%까지 달라졌다.</strong> 우리가 궁금한 건 같은 문제에 여덟 번 답했을 때 보상이 섞이는지다. 그래서 표를 한 줄씩 읽었던 것처럼 문제마다 먼저 계산한 다음 평균을 냈다.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Gemma의 실제 기록으로 두 계산 비교하기
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Colab의 네 번째 섹션까지 실행한 뒤 새 코드 셀에서 앞 일곱 자리가 같은 아홉 자리 수 문제만 골라 보자.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> df.loc[</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    (df.condition <span class="op">==</span> <span class="st">"d9_shared"</span>) <span class="op">&amp;</span> (df.model <span class="op">==</span> <span class="st">"Gemma"</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"p_gold"</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 정답 확률을 먼저 평균 내면</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>mixed_probability(p.mean(), <span class="dv">8</span>)<span class="sc">:.2%}</span><span class="ss">"</span>)  <span class="co"># 70.97%</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 문제별로 보상이 섞일 확률을 계산한 뒤 평균 내면</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>mixed_probability(p, <span class="dv">8</span>)<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">"</span>)  <span class="co"># 5.81%</span></span></code><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>첫 번째 계산에서는 256문제 모두 정답 확률이 약 85.68%라고 가정한다. 두 번째 계산에서는 각 문제에 Gemma가 실제로 부여한 정답 확률을 쓴다. <a href="#fig-nine" class="quarto-xref">그림 1</a> 오른쪽 그래프에서 본 Gemma의 초록색 막대가 두 번째 계산 결과인 <strong>5.81%</strong>에 해당한다.</p>
+</div>
+</div>
+</div>
+</section><section id="틀린-37문제에서-정답도-가끔-뽑을까" class="level3"><h3 class="anchored" data-anchor-id="틀린-37문제에서-정답도-가끔-뽑을까">틀린 37문제에서 정답도 가끔 뽑을까?</h3>
+<p>Colab 마지막 셀에서 <code>d9_shared</code> 결과를 보면, Gemma는 37문제 중 <strong>25문제</strong>에서 정답에 1% 미만의 확률을 줬다. 반면 Qwen은 그런 문제가 하나도 없었다.</p>
+<p><a href="#sec-demo">Step 3의 데모</a>에서 그룹 크기를 <strong>8</strong>에서 <strong>32</strong>로 늘려 보자. 기록해 둔 A와 B의 확률은 그대로라서 평가 정답 수는 바뀌지 않는다. 대신 같은 질문에 답을 더 많이 뽑으니 보상이 섞일 기회가 늘어난다. 그만큼 한 문제에 드는 답의 수도 네 배가 된다.</p>
+</section></section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>처음에는 앞자리가 같으면 모델도 나처럼 끝까지 숫자를 비교해야 하니 더 많이 틀릴 거라고 생각했다. 그런데 아홉 자리 수에서 Qwen은 앞부분이 같을 때 더 많이 틀렸고, Gemma는 오히려 더 많이 맞혔다.</p>
+<p>왜 이런 차이가 났을까? 앞부분을 바꾸면서 두 수의 차이도 달라졌고, 33과 65의 예처럼 어느 끝자리가 정답인지도 바뀌었다. 물론 이 결과만으로 모델이 숫자를 어느 방향으로 읽었는지, 어느 자릿수를 보고 답을 골랐는지까지는 알기 어렵다.</p>
+<p>예전 같으면 강화학습에 쓸 데이터를 준비할 때 모델이 틀린 문제부터 모았을 것 같다. 이미 맞힌 문제보다 틀린 문제를 다시 풀게 하는 편이 성능을 올리는 데 더 도움이 될 거라고 생각했기 때문이다.</p>
+<p>그런데 이번에 Gemma가 틀린 37문제 중 25문제는 정답을 뽑을 확률이 1%도 되지 않았다. 이런 문제에서 답을 여덟 번 뽑으면 여덟 번 다 틀릴 가능성이 높다. 그때는 각 답의 보상도 0점이고 그룹 평균도 0점이다. <a href="../2026-12-28_Group_Reward_Advantage/post.html">1편</a>의 방식으로 advantage를 계산하면 <strong>여덟 번 모두 맞혔을 때와 마찬가지로 여덟 개의 값이 전부 0</strong>이 된다.</p>
+<p>한 스텝에 답을 총 128개만 뽑을 수 있다고 해 보자. <strong>한 문제에 답을 더 많이 뽑는 게 좋을까, 아니면 더 다양한 문제를 보여 주는 게 좋을까?</strong></p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: right;">한 스텝에 풀 문제 수</th>
+<th style="text-align: right;">문제당 뽑는 답의 수</th>
+<th style="text-align: right;">전체 답의 수</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">16문제</td>
+<td style="text-align: right;">8개</td>
+<td style="text-align: right;">128개</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8문제</td>
+<td style="text-align: right;">16개</td>
+<td style="text-align: right;">128개</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4문제</td>
+<td style="text-align: right;">32개</td>
+<td style="text-align: right;">128개</td>
+</tr>
+</tbody>
+</table>
+<p>한 문제에 32번씩 답하게 하면 여덟 번만 뽑을 때보다 같은 그룹에서 정답과 오답을 모두 볼 가능성이 높아진다. 대신 한 스텝에서 서로 다른 문제를 네 개밖에 풀지 못한다. 어느 쪽이 실제로 학습에 더 도움이 될까?</p>
+<p>이번에는 평가 기록으로 보상이 섞일 확률을 계산해 봤다. 다음 포스트에서는 <strong>한 스텝에 뽑는 답의 수(샘플링 예산)를 128개로 고정</strong>하고, 위 세 가지 조건으로 각각 학습해 보려고 한다. 문제를 고르는 방법은 같게 두고, 학습 문제를 고를 때 쓰지 않은 새 평가 세트에서 결과를 비교해 보자.</p>
+
+
+</section><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">라이센스</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ko">CC BY 4.0</a></div></div></section></div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "복사완료!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "복사완료!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/ko");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>

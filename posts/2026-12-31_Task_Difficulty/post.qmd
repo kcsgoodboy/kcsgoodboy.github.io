@@ -1,0 +1,250 @@
+---
+title: "Task Difficulty — Do More Digits Make It Harder to Compare Numbers?"
+subtitle: "From RL to Agentic RL"
+description: "Qwen and Gemma each got 219 questions right when the first seven digits matched. With eight draws per question, why would we expect mixed rewards 94.29% of the time for Qwen and only 5.81% for Gemma?"
+date: '2026-12-31'
+image: ./images/task-difficulty-cover.png
+lang: en
+categories:
+  - From RL to Agentic RL
+  - Hands-on Lab
+  - Reinforcement Learning
+  - LLM
+---
+
+### Resources
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/04-task-difficulty.ipynb){.no-lightbox} · [Lab code](https://github.com/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/04-task-difficulty.ipynb) · <a href="/contents/files/examples/from-rl-to-agentic-rl/_notebooks/04-task-difficulty.ipynb" download="04-task-difficulty.ipynb">Download notebook</a> · [Compare model choices](#sec-demo) · [Explore the effect of averaging](#sec-average)
+
+## Introduction
+
+I ended the [previous post](../2026-12-30_Perfect_Accuracy/post.html) with two questions. Try picking the larger number in each pair.
+
+- (A) 123456733, (B) 987654365
+- (A) 123456733, (B) 123456765
+
+For the first pair, I picked B as soon as I saw the 1 and the 9. For the second, I worked my way across the numbers one digit at a time. Once I’d checked that the first seven digits matched, I could compare 33 and 65.
+
+The second pair took me a little longer. Would a model find it harder too?
+
+I put together two sets of 128 pairs of nine-digit numbers and asked about each pair in both orders. When I switched from pairs with different seven-digit prefixes to pairs with the same prefix, Qwen went from **252 correct answers to 219**. So far, so good. But Gemma went from **135 to 219**.
+
+That left both models with 219 correct answers. Did they also miss the same 37 questions?
+
+## Step 1. Add digits in front of 33 and 65
+
+Click [Open in Colab](https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/04-task-difficulty.ipynb) and choose **Runtime → Run all**. The notebook includes the results I recorded for each question on an NVIDIA GB10. You can recreate the questions and analyze the results without a GPU.
+
+Leave `pair_id` at 1 in the first code cell and you’ll see two familiar numbers. I showed Qwen and Gemma 33 and 65 in the [last post](../2026-12-30_Perfect_Accuracy/post.html). This time, I kept those two digits at the end of each number and added more digits in front.
+
+| Condition | A | B | Larger number |
+|:---|---:|---:|:---:|
+| Two digits | 33 | 65 | B |
+| Different seven-digit prefixes | 136356165 | 649011433 | B |
+| Same seven-digit prefix | 649011433 | 649011465 | B |
+
+Look at the middle row. The number ending in 65 is actually smaller. If you looked at just the last two digits and picked the number ending in 65, you’d get this question wrong. The same shortcut works perfectly on the last row.
+
+How did I end up with 33 and 65 in the first place? Let’s recreate the 128 pairs I set aside for testing in Part 3. There are 4,005 ways to pick two distinct numbers from 10 through 99 if we ignore order. I used seed 42 again to shuffle them in the same order as before.
+
+```python
+from itertools import combinations
+from random import Random
+
+pairs = list(combinations(range(10, 100), 2))
+Random(42).shuffle(pairs)
+suffixes = pairs[:128]
+
+print(len(suffixes))  # 128
+print(suffixes[0])    # (33, 65)
+```
+
+There’s our first pair, 33 and 65. I called the list `suffixes` because each number in a pair supplies the **last two digits** of a longer number. Let’s take 6490114 from the range of possible `prefixes` and put it in front of both numbers.
+
+$$
+\begin{aligned}
+6490114 \times 100 + 33 &= 649011433 \\
+6490114 \times 100 + 65 &= 649011465
+\end{aligned}
+$$
+
+Multiplying the prefix by 100 leaves two zeros at the end. Add 33 and 65 and we get the numbers in the last row of the table. Here’s the part of the notebook that does this for all 128 pairs in the nine-digit experiment.
+
+```python
+rng = Random(4200 + 9)
+prefixes = range(1_000_000, 10_000_000)
+shared, distinct = [], []
+
+for a, b in suffixes:
+    u, v = rng.sample(prefixes, 2)
+    shared.append((100*u + a, 100*u + b))
+    distinct.append(tuple(sorted((100*u + a, 100*v + b))))
+
+print(distinct[0])  # (136356165, 649011433)
+print(shared[0])    # (649011433, 649011465)
+```
+
+In `shared`, I used the same prefix twice. In `distinct`, I gave each number a different prefix. Two prefixes count as different if their seven-digit values differ. They can still start with the same digit.
+
+I put the smaller number first and then, as in [Part 2](../2026-12-29_Position_Bias/post.html), asked the question again with the numbers swapped. That’s why B is correct in all three examples above, while A and B are each correct 128 times in every evaluation set.
+
+::: {.callout-note collapse="true"}
+## Did I use the weights I trained in Part 3?
+
+I evaluated Qwen3.5-2B, Gemma 4 E2B-it, and EXAONE 4.0 1.2B **without the LoRA adapters I trained in Part 3**. I started by running the two-digit questions again. For each model, the questions it got right and wrong matched its pre-training results from Part 3 exactly.
+
+I kept the last two digits and added prefixes of one, four, or seven digits to make three-, six-, and nine-digit numbers. That gives us two conditions per length, plus the two-digit baseline, for seven conditions per model. The notebook contains $3 \times 7 \times 256 = 5{,}376$ evaluation records.
+
+The 128 three-digit pairs I sampled at the end of Part 3 were a different set from the ones I made here by adding a digit to each two-digit number.
+:::
+
+## Step 2. How many digits does it take to trip up a model?
+
+Look at the `correct` column in Section 2 of the notebook. It counts how many of the 256 questions each model got right under each condition. As before, I picked the more likely of A and B during evaluation.
+
+| Digits | Prefixes | Qwen | Gemma | EXAONE |
+|:---|:---|---:|---:|---:|
+| 2 | Baseline | 256 | 256 | 165 |
+| 3 | Different | 256 | 255 | 242 |
+| 3 | Same | 256 | 256 | 188 |
+| 6 | Different | 256 | 147 | 159 |
+| 6 | Same | 249 | 246 | 128 |
+| 9 | Different | 252 | 135 | 152 |
+| 9 | Same | 219 | 219 | 129 |
+
+Read down the table one model at a time. Qwen got every two- and three-digit question right. EXAONE got 165 questions right with two digits and beat that score in both three-digit conditions. Adding digits didn’t always bring accuracy down.
+
+What caught my eye was EXAONE’s score of **128** on the six-digit questions with matching prefixes. Exactly half of 256. Where have we seen that before?
+
+In the [demo below](#sec-demo), set **Digits** to **6** and **Prefix** to **Same**. EXAONE picked A all 256 times. How many of the 128 pairs did it get right in both orders? Zero. That’s exactly what Qwen2.5 did in Part 2.
+
+## Step 3. Did the models get the same 219 questions right? {#sec-demo}
+
+Switch back to **9** digits and keep **Prefix** set to **Same**. Qwen and Gemma each got 219 questions right, picked A 165 times, and got 91 pairs right in both orders. Did they make the same choice on every question? Did they even miss the same 37 questions?
+
+Click **Next disagreement** below. Which model got it wrong?
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/task-difficulty.html" data-title="How do the models’ choices change with the number of digits and the prefix?"></div>
+```
+
+Starting from pair 1, **Next disagreement** takes you to pair 2. Click **Swap A ↔ B** to compare the two answers in each order.
+
+| Question | Qwen | Gemma |
+|:---|:---|:---|
+| (A) 144251312, (B) 144251364 | B · Correct | A · Incorrect |
+| (A) 144251364, (B) 144251312 | A · Correct | A · Correct |
+
+The first seven digits match, leaving us with 12 and 64. Qwen picked the number ending in 64 both ways. Gemma picked A both times. How often did the models disagree? In Section 3 of the notebook, I lined up their results question by question and counted.
+
+| 256 questions | Gemma correct | Gemma incorrect |
+|:---|---:|---:|
+| Qwen correct | 196 | 23 |
+| Qwen incorrect | 23 | 14 |
+
+The two models missed just **14 questions** in common. Qwen alone got 23 right, and Gemma alone got another 23 right. Those **46 disagreements** disappeared when I looked only at the total number of correct answers.
+
+## Step 4. What if we give the models eight tries on the questions they missed?
+
+Suppose we’re choosing questions for reinforcement learning. Why not collect the ones a model got wrong and let it try again? Think back to the training loop in [Part 3](../2026-12-30_Perfect_Accuracy/post.html). There’s one more thing I’d like to know. **On a question the model missed, how often would it sample a correct answer?**
+
+First, let’s try a question both models got right. Select **pair 1** again and put the smaller number in position A. Given 649011433 and 649011465, both Qwen and Gemma pick B. But look at how much probability each model gives B.
+
+| Model | Probability of B (correct) | Chance of mixed rewards in eight draws |
+|:---|---:|---:|
+| Qwen | 67.92% | 95.46% |
+| Gemma | 99.78% | 1.73% |
+
+Suppose the probability of drawing the correct answer to one question is $p$. We draw $G$ answers independently. Subtract the chances of getting them all right and getting them all wrong from one, and we have the probability of mixed rewards.
+
+$$
+P(\text{Mixed Rewards}) = 1 - p^G - (1-p)^G
+$$
+
+For the **Mixed** column at the top of the demo, I calculated this probability **for each question first**, then averaged the 256 values. In Part 3, `active` measured the fraction of groups that actually contained both correct and incorrect answers during training. Here, I kept the weights fixed and estimated that fraction from the probabilities in the evaluation logs.
+
+![Accuracy on nine-digit comparisons (left) and the expected share of groups with mixed rewards in eight draws per question (right), for different and matching prefixes.](./images/nine-digits.png){#fig-nine}
+
+Look at the green bars on the left of @fig-nine. Qwen and Gemma both scored 85.55%. On the right, the **expected share of groups with mixed rewards** was **94.29% for Qwen** and **5.81% for Gemma**.
+
+If we draw eight answers for each of the 256 questions, we have 256 groups, one per question. On average, we’d expect about **241 groups** to contain both correct and incorrect answers for Qwen. For Gemma, we’d expect about **15**.
+
+### Can’t we just plug the average probability into the formula? {#sec-average}
+
+If we’re going to take an average anyway, why not average the probabilities of a correct answer first and apply the formula just once?
+
+Let’s try it with two questions. Imagine a model that always gets the first one right and always gets the second one wrong. Here are the rewards we’d see if we sampled eight answers to each question.
+
+| Question | P(correct) | Rewards for eight draws |
+|:---|---:|:---|
+| Question 1 | 100% | 1 1 1 1 1 1 1 1 |
+| Question 2 | 0% | 0 0 0 0 0 0 0 0 |
+
+Read the table one row at a time. The first row contains only ones. The second contains only zeros. **For either question, the chance of seeing both rewards in the same group is 0%.**
+
+Now average the two probabilities, 100% and 0%. That gives us 50%. What happens if we plug that into the formula?
+
+$$
+1 - 0.5^8 - (1 - 0.5)^8 \approx 99.22\%
+$$
+
+We just saw two groups where the rewards could never mix. Yet the formula says we should expect mixed rewards in almost every group. What changed?
+
+In the demo below, slide the probability of a correct answer on question 1 from **100%** down to **50%**. The probability for question 2 rises by the same amount, keeping the average at 50%.
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/average-rewards.html" data-title="How does the chance of mixed rewards change when the mean stays fixed?"></div>
+```
+
+Only when both questions have a 50% chance of a correct answer do the two bars meet at 99.22%. By plugging the average into the formula, we’d assumed all along that the model had a fifty-fifty chance of getting each question right.
+
+**The mean probability stayed at 50%, yet the chance of mixed rewards went from 0% to 99.22%.** We want to know what happens when we draw eight answers to the same question. That’s why I went row by row, calculated the chance of mixed rewards for each question, and then took the average.
+
+::: {.callout-note collapse="true"}
+## Try both calculations with Gemma’s evaluation logs
+
+Run through Section 4 in Colab, then add a code cell to select the nine-digit questions where the first seven digits match.
+
+```python
+p = df.loc[
+    (df.condition == "d9_shared") & (df.model == "Gemma"),
+    "p_gold"
+]
+
+# Average the probabilities of a correct answer first.
+print(f"{mixed_probability(p.mean(), 8):.2%}")  # 70.97%
+
+# Calculate the chance of mixed rewards per question, then average.
+print(f"{mixed_probability(p, 8).mean():.2%}")  # 5.81%
+```
+
+The first calculation gives Gemma the same 85.68% chance of a correct answer on each of the 256 questions. The second uses the probability Gemma assigned to the correct answer on each question. That second calculation gives us **5.81%**, the green bar for Gemma on the right of @fig-nine.
+:::
+
+### How often would we draw a correct answer on those 37 misses?
+
+In the last cell of the notebook, look at the results for `d9_shared`. On **25 of the 37 questions** Gemma missed, it gave the correct answer less than a 1% probability. Qwen had no such questions.
+
+Go back to the [demo in Step 3](#sec-demo) and increase **Group size** from **8** to **32**. The recorded probabilities of A and B stay the same, so the number of correct answers during evaluation stays put too. Drawing more answers gives us a better chance of seeing both rewards, but we spend four times as many draws per question.
+
+## Takeaways
+
+I thought the models would make more mistakes when the first few digits matched. After all, I had to read almost to the end of each number. On the nine-digit questions, Qwen did make more mistakes when the prefixes matched. Gemma actually got more questions right.
+
+Why did the models behave so differently? Changing the prefixes also changed the gap between the numbers and, as we saw with 33 and 65, which ending belonged to the larger number. These results alone can’t tell us which way the models read the numbers or which digits they used to make their choices.
+
+If I’d been putting together a training set before this experiment, I’d probably have started with the questions the model got wrong. I figured it would learn more from trying those again than from practicing questions it could already answer.
+
+But on 25 of Gemma’s 37 misses, the probability of a correct answer was below 1%. On a question like that, there’s a good chance we’ll get eight wrong answers in a row. Each answer earns zero points, and the group mean is zero too. With the rule from [Part 1](../2026-12-28_Group_Reward_Advantage/post.html), **all eight advantages are zero**, just as they would be if every answer were correct.
+
+Suppose we can sample a total of 128 answers per training step. **Should we draw more answers to each question or show the model a wider variety of questions?**
+
+| Questions per step | Draws per question | Total draws |
+|---:|---:|---:|
+| 16 | 8 | 128 |
+| 8 | 16 | 128 |
+| 4 | 32 | 128 |
+
+With 32 draws per question, we’re more likely to see both correct and incorrect answers in a group than we are with eight draws. But we can only fit four different questions into a step. Which trade-off helps the model learn more?
+
+This time, I used the evaluation logs to estimate the chance of mixed rewards. In the next post, I’ll **fix the sampling budget at 128 answers per step** and train a model under each of the three settings above. I’ll use the same method to choose training questions in all three runs and compare the results on a fresh evaluation set that I’ll keep out of the selection process.
