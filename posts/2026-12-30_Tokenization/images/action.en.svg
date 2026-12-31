@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 445" width="900" height="445" font-family="Arial, Helvetica, sans-serif"><title>Token ID for 3.7 mm to the right</title><desc>The normalized input 0.37 falls in bin 5. Its midpoint of 0.375 decodes to 3.75 mm.</desc>
+<rect x="0" y="0" width="900" height="445" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">Token ID for 3.7 mm to the right</text>
+<text x="857" y="54" text-anchor="end" font-size="22" font-weight="700" fill="#466074">3 bits   ·   8 bins</text>
+<rect x="55" y="155" width="97" height="66" rx="6" fill="#e0ecfa"/>
+<text x="103.5" y="197" text-anchor="middle" font-size="23" font-weight="700" fill="#365ca8">ID 0</text>
+<rect x="154" y="155" width="97" height="66" rx="6" fill="#e0ecfa"/>
+<text x="202.5" y="197" text-anchor="middle" font-size="23" font-weight="700" fill="#365ca8">ID 1</text>
+<rect x="253" y="155" width="97" height="66" rx="6" fill="#e0ecfa"/>
+<text x="301.5" y="197" text-anchor="middle" font-size="23" font-weight="700" fill="#365ca8">ID 2</text>
+<rect x="352" y="155" width="97" height="66" rx="6" fill="#e0ecfa"/>
+<text x="400.5" y="197" text-anchor="middle" font-size="23" font-weight="700" fill="#365ca8">ID 3</text>
+<rect x="451" y="155" width="97" height="66" rx="6" fill="#e0ecfa"/>
+<text x="499.5" y="197" text-anchor="middle" font-size="23" font-weight="700" fill="#365ca8">ID 4</text>
+<rect x="550" y="155" width="97" height="66" rx="6" fill="#007765"/>
+<text x="598.5" y="197" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">ID 5</text>
+<rect x="649" y="155" width="97" height="66" rx="6" fill="#e0ecfa"/>
+<text x="697.5" y="197" text-anchor="middle" font-size="23" font-weight="700" fill="#365ca8">ID 6</text>
+<rect x="748" y="155" width="97" height="66" rx="6" fill="#e0ecfa"/>
+<text x="796.5" y="197" text-anchor="middle" font-size="23" font-weight="700" fill="#365ca8">ID 7</text>
+<line x1="54" y1="223" x2="54" y2="232" stroke="#466074" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="54" y="260" text-anchor="middle" font-size="20" font-weight="600" fill="#466074">−1</text>
+<line x1="153" y1="223" x2="153" y2="232" stroke="#466074" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="153" y="260" text-anchor="middle" font-size="20" font-weight="600" fill="#466074">−0.75</text>
+<line x1="252" y1="223" x2="252" y2="232" stroke="#466074" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="252" y="260" text-anchor="middle" font-size="20" font-weight="600" fill="#466074">−0.5</text>
+<line x1="351" y1="223" x2="351" y2="232" stroke="#466074" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="351" y="260" text-anchor="middle" font-size="20" font-weight="600" fill="#466074">−0.25</text>
+<line x1="450" y1="223" x2="450" y2="232" stroke="#466074" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="450" y="260" text-anchor="middle" font-size="20" font-weight="600" fill="#466074">0</text>
+<line x1="549" y1="223" x2="549" y2="232" stroke="#466074" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="549" y="260" text-anchor="middle" font-size="20" font-weight="600" fill="#466074">0.25</text>
+<line x1="648" y1="223" x2="648" y2="232" stroke="#466074" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="648" y="260" text-anchor="middle" font-size="20" font-weight="600" fill="#466074">0.5</text>
+<line x1="747" y1="223" x2="747" y2="232" stroke="#466074" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="747" y="260" text-anchor="middle" font-size="20" font-weight="600" fill="#466074">0.75</text>
+<line x1="846" y1="223" x2="846" y2="232" stroke="#466074" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="846" y="260" text-anchor="middle" font-size="20" font-weight="600" fill="#466074">1</text>
+<text x="596.5200000000001" y="113" text-anchor="middle" font-size="25" font-weight="700" fill="#b84b1d">Input 0.37</text>
+<line x1="596.5200000000001" y1="121" x2="596.5200000000001" y2="143" stroke="#b84b1d" stroke-width="2.3" stroke-dasharray="none"/>
+<path d="M588.5200000000001 139 h16 l-8 12 Z" fill="#b84b1d"/>
+<line x1="549" y1="285" x2="648" y2="285" stroke="#007765" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="549" y1="277" x2="549" y2="293" stroke="#007765" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="648" y1="277" x2="648" y2="293" stroke="#007765" stroke-width="2.5" stroke-dasharray="none"/>
+<text x="599" y="320" text-anchor="middle" font-size="23" font-weight="700" fill="#007765">Midpoint 0.375</text>
+<rect x="37" y="351" width="826" height="68" rx="10" fill="#def4ed"/>
+<text x="450" y="394" text-anchor="middle" font-size="27" font-weight="700" fill="#007765">Recorded 3.70 mm      →      ID 5      →      Decoded 3.75 mm</text>
+</svg>

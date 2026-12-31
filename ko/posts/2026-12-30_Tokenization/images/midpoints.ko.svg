@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 492" width="900" height="492" font-family="Noto Sans CJK KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif"><title>구간을 반으로 나눈 뒤의 복원값</title><desc>입력값 0.37에 대해 3비트에서 0.375, 4비트에서 0.3125로 복원</desc>
+<rect x="0" y="0" width="900" height="492" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">구간을 반으로 나눈 뒤의 복원값</text>
+<text x="86" y="178" text-anchor="middle" font-size="26" font-weight="700" fill="#142d42">3비트</text>
+<rect x="172.0" y="143" width="668.0" height="61" rx="6" fill="#def4ed"/>
+<text x="506.0" y="183" text-anchor="middle" font-size="24" font-weight="700" fill="#007765">ID 5</text>
+<circle cx="506.0" cy="209" r="6" fill="#007765" stroke="none" stroke-width="0"/>
+<text x="506.0" y="245" text-anchor="middle" font-size="23" font-weight="700" fill="#007765">0.375</text>
+<text x="171.0" y="127" text-anchor="middle" font-size="21" font-weight="500" fill="#466074">0.25</text>
+<line x1="171.0" y1="136" x2="171.0" y2="210" stroke="#466074" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="841.0" y="127" text-anchor="middle" font-size="21" font-weight="500" fill="#466074">0.5</text>
+<line x1="841.0" y1="136" x2="841.0" y2="210" stroke="#466074" stroke-width="1.5" stroke-dasharray="none"/>
+<line x1="492.59999999999997" y1="121" x2="492.59999999999997" y2="143" stroke="#b84b1d" stroke-width="2.3" stroke-dasharray="none"/>
+<line x1="492.59999999999997" y1="191" x2="492.59999999999997" y2="212" stroke="#b84b1d" stroke-width="2.3" stroke-dasharray="none"/>
+<path d="M484.59999999999997 129 h16 l-8 12 Z" fill="#b84b1d"/>
+<text x="478.59999999999997" y="125" text-anchor="end" font-size="22" font-weight="700" fill="#b84b1d">입력 0.37</text>
+<text x="86" y="357" text-anchor="middle" font-size="26" font-weight="700" fill="#142d42">4비트</text>
+<rect x="172.0" y="322" width="333.0" height="61" rx="6" fill="#def4ed"/>
+<text x="338.5" y="362" text-anchor="middle" font-size="24" font-weight="700" fill="#007765">ID 10</text>
+<circle cx="338.5" cy="388" r="6" fill="#007765" stroke="none" stroke-width="0"/>
+<text x="338.5" y="424" text-anchor="middle" font-size="23" font-weight="700" fill="#007765">0.3125</text>
+<rect x="507.0" y="322" width="333.0" height="61" rx="6" fill="#e0ecfa"/>
+<text x="673.5" y="362" text-anchor="middle" font-size="24" font-weight="700" fill="#365ca8">ID 11</text>
+<circle cx="673.5" cy="388" r="6" fill="#365ca8" stroke="none" stroke-width="0"/>
+<text x="673.5" y="424" text-anchor="middle" font-size="23" font-weight="700" fill="#365ca8">0.4375</text>
+<text x="171.0" y="306" text-anchor="middle" font-size="21" font-weight="500" fill="#466074">0.25</text>
+<line x1="171.0" y1="315" x2="171.0" y2="389" stroke="#466074" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="841.0" y="306" text-anchor="middle" font-size="21" font-weight="500" fill="#466074">0.5</text>
+<line x1="841.0" y1="315" x2="841.0" y2="389" stroke="#466074" stroke-width="1.5" stroke-dasharray="none"/>
+<line x1="492.59999999999997" y1="300" x2="492.59999999999997" y2="322" stroke="#b84b1d" stroke-width="2.3" stroke-dasharray="none"/>
+<line x1="492.59999999999997" y1="370" x2="492.59999999999997" y2="391" stroke="#b84b1d" stroke-width="2.3" stroke-dasharray="none"/>
+<path d="M484.59999999999997 308 h16 l-8 12 Z" fill="#b84b1d"/>
+<text x="478.59999999999997" y="304" text-anchor="end" font-size="22" font-weight="700" fill="#b84b1d">입력 0.37</text>
+<line x1="506.0" y1="295" x2="506.0" y2="389" stroke="#142d42" stroke-width="1.7" stroke-dasharray="4 3"/>
+<text x="522" y="305" text-anchor="start" font-size="21" font-weight="700" fill="#142d42">경계 0.375</text>
+<text x="852" y="53" text-anchor="end" font-size="21" font-weight="700" fill="#466074">0.25 ~ 0.5 구간 확대</text>
+<text x="450" y="470" text-anchor="middle" font-size="23" font-weight="700" fill="#b84b1d">절대 오차   ·   0.005  →  0.0575</text>
+</svg>
