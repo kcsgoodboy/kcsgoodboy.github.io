@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 494" width="900" height="494" font-family="Arial, Helvetica, sans-serif"><title>Vector direction and distance between tips</title><desc>Vector B keeps its length of 2 as the angle changes from 0 to 90 degrees.</desc>
+<rect x="0" y="0" width="900" height="494" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">Vector direction and distance between tips</text>
+<rect x="24" y="86" width="418" height="384" rx="16" fill="#ffffff"/>
+<text x="228" y="128" text-anchor="middle" font-size="25" font-weight="700" fill="#142d42">Same direction · 0°</text>
+<line x1="136" y1="164" x2="136" y2="346" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="120" y1="330" x2="312" y2="330" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="208" y1="164" x2="208" y2="346" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="120" y1="258" x2="312" y2="258" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="280" y1="164" x2="280" y2="346" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="120" y1="186" x2="312" y2="186" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="208" y1="272" x2="280" y2="272" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="208" y1="264" x2="208" y2="280" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<line x1="280" y1="264" x2="280" y2="280" stroke="#b84b1d" stroke-width="2.5" stroke-dasharray="none"/>
+<text x="244" y="257" text-anchor="middle" font-size="23" font-weight="700" fill="#b84b1d">1</text>
+<line x1="136" y1="330" x2="280" y2="330" stroke="#007765" stroke-width="7" stroke-dasharray="none"/>
+<line x1="136" y1="330" x2="208" y2="330" stroke="#365ca8" stroke-width="7" stroke-dasharray="none"/>
+<circle cx="136" cy="330" r="8" fill="#142d42" stroke="#ffffff" stroke-width="2"/>
+<circle cx="208" cy="330" r="8" fill="#365ca8" stroke="#ffffff" stroke-width="2"/>
+<circle cx="280" cy="330" r="8" fill="#007765" stroke="#ffffff" stroke-width="2"/>
+<text x="126" y="358" text-anchor="middle" font-size="20" font-weight="400" fill="#466074">0</text>
+<text x="208" y="362" text-anchor="middle" font-size="19" font-weight="700" fill="#365ca8">A (1, 0)</text>
+<text x="295" y="336" text-anchor="start" font-size="19" font-weight="700" fill="#007765">B (2, 0)</text>
+<rect x="37" y="391" width="392" height="62" rx="10" fill="#def4ed"/>
+<text x="233" y="431" text-anchor="middle" font-size="20" font-weight="700" fill="#007765">Cosine similarity  1    ·    Distance  1</text>
+<rect x="458" y="86" width="418" height="384" rx="16" fill="#ffffff"/>
+<text x="662" y="128" text-anchor="middle" font-size="25" font-weight="700" fill="#142d42">Right angle · 90°</text>
+<line x1="570" y1="164" x2="570" y2="346" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="554" y1="330" x2="746" y2="330" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="642" y1="164" x2="642" y2="346" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="554" y1="258" x2="746" y2="258" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="714" y1="164" x2="714" y2="346" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="554" y1="186" x2="746" y2="186" stroke="#c8d6e1" stroke-width="1.6" stroke-dasharray="none"/>
+<line x1="642" y1="330" x2="570" y2="186" stroke="#b84b1d" stroke-width="3" stroke-dasharray="6 6"/>
+<text x="638" y="254" text-anchor="middle" font-size="23" font-weight="700" fill="#b84b1d">√5</text>
+<line x1="588" y1="330" x2="588" y2="312" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<line x1="570" y1="312" x2="588" y2="312" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<line x1="570" y1="330" x2="570" y2="186" stroke="#007765" stroke-width="7" stroke-dasharray="none"/>
+<line x1="570" y1="330" x2="642" y2="330" stroke="#365ca8" stroke-width="7" stroke-dasharray="none"/>
+<circle cx="570" cy="330" r="8" fill="#142d42" stroke="#ffffff" stroke-width="2"/>
+<circle cx="642" cy="330" r="8" fill="#365ca8" stroke="#ffffff" stroke-width="2"/>
+<circle cx="570" cy="186" r="8" fill="#007765" stroke="#ffffff" stroke-width="2"/>
+<text x="560" y="358" text-anchor="middle" font-size="20" font-weight="400" fill="#466074">0</text>
+<text x="642" y="362" text-anchor="middle" font-size="19" font-weight="700" fill="#365ca8">A (1, 0)</text>
+<text x="585" y="192" text-anchor="start" font-size="19" font-weight="700" fill="#007765">B (0, 2)</text>
+<rect x="471" y="391" width="392" height="62" rx="10" fill="#def4ed"/>
+<text x="667" y="431" text-anchor="middle" font-size="20" font-weight="700" fill="#007765">Cosine similarity  0    ·    Distance  √5</text>
+</svg>
