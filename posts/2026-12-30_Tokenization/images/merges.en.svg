@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 463" width="900" height="463" font-family="Arial, Helvetica, sans-serif"><title>How playing splits into tokens</title><desc>Each row shows the tokens in playing and the total count for all four words.</desc>
+<rect x="0" y="0" width="900" height="463" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">How playing splits into tokens</text>
+<text x="76" y="110" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">Merges</text>
+<text x="467" y="110" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">playing</text>
+<text x="787" y="110" text-anchor="middle" font-size="22" font-weight="700" fill="#466074">All four words</text>
+<text x="76" y="168" text-anchor="middle" font-size="25" font-weight="700" fill="#142d42">0</text>
+<rect x="144" y="131" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="179.0" y="169" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">p</text>
+<rect x="223" y="131" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="258.0" y="169" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">l</text>
+<rect x="302" y="131" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="337.0" y="169" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">a</text>
+<rect x="381" y="131" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="416.0" y="169" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">y</text>
+<rect x="460" y="131" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="495.0" y="169" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">i</text>
+<rect x="539" y="131" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="574.0" y="169" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">n</text>
+<rect x="618" y="131" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="653.0" y="169" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">g</text>
+<text x="787" y="168" text-anchor="middle" font-size="25" font-weight="700" fill="#142d42">19</text>
+<text x="76" y="246" text-anchor="middle" font-size="25" font-weight="700" fill="#142d42">1</text>
+<rect x="144" y="209" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="179.0" y="247" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">p</text>
+<rect x="223" y="209" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="258.0" y="247" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">l</text>
+<rect x="302" y="209" width="149" height="56" rx="8" fill="#007765"/>
+<text x="376.5" y="247" text-anchor="middle" font-size="27" font-weight="700" fill="#ffffff">ay</text>
+<rect x="460" y="209" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="495.0" y="247" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">i</text>
+<rect x="539" y="209" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="574.0" y="247" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">n</text>
+<rect x="618" y="209" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="653.0" y="247" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">g</text>
+<text x="787" y="246" text-anchor="middle" font-size="25" font-weight="700" fill="#142d42">15</text>
+<text x="76" y="324" text-anchor="middle" font-size="25" font-weight="700" fill="#142d42">2</text>
+<rect x="144" y="287" width="149" height="56" rx="8" fill="#007765"/>
+<text x="218.5" y="325" text-anchor="middle" font-size="27" font-weight="700" fill="#ffffff">pl</text>
+<rect x="302" y="287" width="149" height="56" rx="8" fill="#e1ecfb"/>
+<text x="376.5" y="325" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">ay</text>
+<rect x="460" y="287" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="495.0" y="325" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">i</text>
+<rect x="539" y="287" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="574.0" y="325" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">n</text>
+<rect x="618" y="287" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="653.0" y="325" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">g</text>
+<text x="787" y="324" text-anchor="middle" font-size="25" font-weight="700" fill="#142d42">12</text>
+<text x="76" y="402" text-anchor="middle" font-size="25" font-weight="700" fill="#142d42">3</text>
+<rect x="144" y="365" width="307" height="56" rx="8" fill="#007765"/>
+<text x="297.5" y="403" text-anchor="middle" font-size="27" font-weight="700" fill="#ffffff">play</text>
+<rect x="460" y="365" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="495.0" y="403" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">i</text>
+<rect x="539" y="365" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="574.0" y="403" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">n</text>
+<rect x="618" y="365" width="70" height="56" rx="8" fill="#e1ecfb"/>
+<text x="653.0" y="403" text-anchor="middle" font-size="27" font-weight="700" fill="#365ca8">g</text>
+<text x="787" y="402" text-anchor="middle" font-size="25" font-weight="700" fill="#007765">9</text>
+<rect x="667" y="34" width="20" height="20" rx="4" fill="#007765"/>
+<text x="700" y="54" text-anchor="start" font-size="20" font-weight="700" fill="#466074">New token</text>
+</svg>

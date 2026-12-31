@@ -1,8 +1,9 @@
 [
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
       "/posts/2026-12-30_Perfect_Accuracy/post.html",
+      "/posts/2026-12-30_Tokenization/post.html",
       "/posts/2026-12-29_Moving_Average/post.html",
       "/posts/2026-12-29_Position_Bias/post.html",
       "/posts/2026-12-28_Group_Reward_Advantage/post.html",
@@ -31,9 +32,10 @@
     ]
   },
   {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
       "/posts/2026-12-30_Perfect_Accuracy/post.html",
+      "/posts/2026-12-30_Tokenization/post.html",
       "/posts/2026-12-29_Moving_Average/post.html",
       "/posts/2026-12-29_Position_Bias/post.html",
       "/posts/2026-12-28_Group_Reward_Advantage/post.html",

@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-30_Tokenization/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-30_Tokenization/post.ko.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="dcterms.date" content="2026-12-30">
+<meta name="description" content="What would we have to teach a tokenizer to get it to split playing into play and ing? If we turn a command to move 3.7 mm to the right into a token and decode it, do we get 3.7 mm back?">
+<title>Tokenization — How Do Words and Robot Movements Become Tokens? – Chan’s Research Note</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="../../assets/js/torque-demo.js"></script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Tokenization — How Do Words and Robot Movements Become Tokens? – Chan’s Research Note">
+<meta property="og:description" content="What would we have to teach a tokenizer to get it to split playing into play and ing? If we turn a command to move 3.7 mm to the right into a token and decode it, do we get 3.7 mm back?">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-30_Tokenization/images/tokenization-cover.png">
+<meta property="og:site_name" content="Chan's Research Note">
+<meta property="og:image:height" content="941">
+<meta property="og:image:width" content="1672">
+<meta name="twitter:title" content="Tokenization — How Do Words and Robot Movements Become Tokens? – Chan’s Research Note">
+<meta name="twitter:description" content="What would we have to teach a tokenizer to get it to split playing into play and ing? If we turn a command to move 3.7 mm to the right into a token and decode it, do we get 3.7 mm back?">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-30_Tokenization/images/tokenization-cover.png">
+<meta name="twitter:image-height" content="941">
+<meta name="twitter:image-width" content="1672">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chan’s Research Note</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> English</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/ko/posts/2026-12-30_Tokenization/post.html" id="language-link-ko">한국어</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">Activities</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Tokenization — How Do Words and Robot Movements Become Tokens?</h1>
+            <p class="subtitle lead">From Tokens to Torque</p>
+                  <div>
+        <div class="description">
+          What would we have to teach a tokenizer to get it to split playing into play and ing? If we turn a command to move 3.7 mm to the right into a token and decode it, do we get 3.7 mm back?
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">From Tokens to Torque</div>
+                <div class="quarto-category">LLM</div>
+                <div class="quarto-category">Robotics</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliation</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 30, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#resources" id="toc-resources" class="nav-link active" data-scroll-target="#resources">Resources</a></li>
+  <li><a href="#move-the-arm-just-3.7-mm-to-the-right" id="toc-move-the-arm-just-3.7-mm-to-the-right" class="nav-link" data-scroll-target="#move-the-arm-just-3.7-mm-to-the-right">Move the arm just 3.7 mm to the right</a></li>
+  <li><a href="#how-many-tokens-are-in-playing" id="toc-how-many-tokens-are-in-playing" class="nav-link" data-scroll-target="#how-many-tokens-are-in-playing">How many tokens are in playing?</a></li>
+  <li><a href="#which-token-do-we-learn-before-play" id="toc-which-token-do-we-learn-before-play" class="nav-link" data-scroll-target="#which-token-do-we-learn-before-play">Which token do we learn before play?</a></li>
+  <li><a href="#sec-demo" id="toc-sec-demo" class="nav-link" data-scroll-target="#sec-demo">When do we get ing?</a></li>
+  <li><a href="#which-token-do-we-use-for-3.7-mm" id="toc-which-token-do-we-use-for-3.7-mm" class="nav-link" data-scroll-target="#which-token-do-we-use-for-3.7-mm">Which token do we use for 3.7 mm?</a></li>
+  <li><a href="#what-if-we-add-one-more-bit" id="toc-what-if-we-add-one-more-bit" class="nav-link" data-scroll-target="#what-if-we-add-one-more-bit">What if we add one more bit?</a></li>
+  <li><a href="#what-if-i-want-the-arm-to-stay-still" id="toc-what-if-i-want-the-arm-to-stay-still" class="nav-link" data-scroll-target="#what-if-i-want-the-arm-to-stay-still">What if I want the arm to stay still?</a></li>
+  <li><a href="#sec-reading" id="toc-sec-reading" class="nav-link" data-scroll-target="#sec-reading">Advanced Reading</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="resources" class="level3"><h3 class="anchored" data-anchor-id="resources">Resources</h3>
+<ul>
+<li><a href="../2026-12-29_Moving_Average/post.html">Previous post · Moving Average</a></li>
+<li><a href="#sec-demo">Interactive demo</a></li>
+<li><a href="#sec-reading">Related papers and further reading</a></li>
+</ul></section><section id="move-the-arm-just-3.7-mm-to-the-right" class="level2"><h2 class="anchored" data-anchor-id="move-the-arm-just-3.7-mm-to-the-right">Move the arm just 3.7 mm to the right</h2>
+<p>I left a question open at the end of the last post. Suppose we applied a moving average to the gripper position readings and the robot missed the cup. Could we blame the 20 ms delay we calculated?</p>
+<p>I’d start by pulling up the log from just before the gripper closed. Last time, we looked at where the robot thought the gripper was. This time, I’d like to see <strong>how far we told it to move</strong> from there.</p>
+<p>Suppose we told the arm to move 3.7 mm to the right during a demonstration. I want to train a policy to predict that displacement, but the model can only output an integer from 0 to 7. How do I write down 3.7 mm?</p>
+<p>We could divide the range of motion into eight intervals and give the model the number of the interval that contains 3.7 mm. This is called <em>binning</em>. But if I come back to the log later and all I have is that bin number, can I tell that the original command was exactly 3.7 mm?</p>
+<p>Let’s put the same command into words and try it in the <a href="https://platform.openai.com/tokenizer">OpenAI Tokenizer</a>. I used OpenAI’s open-source <a href="https://github.com/openai/tiktoken"><code>tiktoken</code> library</a> to get the breakdown below.</p>
+<p><code>Move the robot arm 3.7 mm to the right.</code></p>
+<div id="fig-tiktoken" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The sentence contains 13 tokens. The space before 3.7, the digit 3, the decimal point, and the digit 7 each occupy a separate box.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-tiktoken-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/tiktoken-o200k.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1: The 13 tokens produced by o200k_base. Each colored box holds one token, with its ID underneath. The symbol ␣ marks a space."><img src="images/tiktoken-o200k.svg" class="img-fluid figure-img" style="width:100.0%" alt="The sentence contains 13 tokens. The space before 3.7, the digit 3, the decimal point, and the digit 7 each occupy a separate box."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tiktoken-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: The 13 tokens produced by <code>o200k_base</code>. Each colored box holds one token, with its ID underneath. The symbol ␣ marks a space.
+</figcaption></figure>
+</div>
+<p>Look at <code>3.7</code>. I typed one number, and it took up three boxes. Put <code>3</code>, <code>.</code>, and <code>7</code> back together in order and we get the original string, <code>3.7</code>.</p>
+<p>For the arm, we were going to represent the whole displacement with a single bin number. In robotics papers, you’ll see tokens that represent actions like this called <strong>action tokens</strong>.</p>
+<p>In one case, we split <code>3.7</code> into three pieces. In the other, we group several different displacements into one bin. What decides what counts as one token?</p>
+</section><section id="how-many-tokens-are-in-playing" class="level2"><h2 class="anchored" data-anchor-id="how-many-tokens-are-in-playing">How many tokens are in playing?</h2>
+<p>Write down <code>playing</code>. Seven letters. How many tokens?</p>
+<p>If you remember learning the suffix <code>-ing</code> in English class, <code>play</code> and <code>ing</code> might seem like a natural split. But wouldn’t it be simpler to keep <code>playing</code> as one token? We could also take it one letter at a time and end up with seven.</p>
+<p>A <strong>token</strong> is a symbol the model treats as a single unit. The list of available tokens is the <strong>vocabulary</strong>, and the number assigned to each one is its <strong>token ID</strong>.</p>
+<p>Splitting text into tokens is called <strong>tokenization</strong>. The program that does it is a <strong>tokenizer</strong>. How many tokens we get for <code>playing</code> depends on the tokenizer’s vocabulary and rules.</p>
+<p>So where do the vocabulary and rules come from? Let’s build our own.</p>
+</section><section id="which-token-do-we-learn-before-play" class="level2"><h2 class="anchored" data-anchor-id="which-token-do-we-learn-before-play">Which token do we learn before play?</h2>
+<p>We’ll train on just four words. I’ve included <code>play</code> twice on purpose.</p>
+<pre class="text"><code>play
+play
+playing
+stay</code></pre>
+<p>Start with one token per letter. The two copies of <code>play</code> take eight tokens, <code>playing</code> takes seven, and <code>stay</code> takes four. That’s 19 in all. We’ll leave spaces and line breaks out of the count.</p>
+<p>What if we combine two letters that often appear together? We have two copies of <code>play</code>, and <code>playing</code> starts the same way, so I’d expect to save quite a few tokens by merging <code>p</code> and <code>l</code>.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Adjacent letters</th>
+<th style="text-align: right;">Two copies of <code>play</code>
+</th>
+<th style="text-align: right;"><code>playing</code></th>
+<th style="text-align: right;"><code>stay</code></th>
+<th style="text-align: right;">Total</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">
+<code>p</code> + <code>l</code>
+</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">
+<code>l</code> + <code>a</code>
+</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">
+<code>a</code> + <code>y</code>
+</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+<p>Once I put the counts in a table, I noticed that <code>stay</code> ends in <code>ay</code> too. If we merge <code>a</code> and <code>y</code> first, we save one token in each of four places. That brings us from 19 down to 15.</p>
+<p>Which two letters should we merge next? Actually, we need to change the question a little. To the right of <code>l</code> we now have <code>ay</code>, <strong>one token</strong>. From here on, let’s count how often each <strong>pair of adjacent tokens</strong> appears.</p>
+<div id="fig-merges" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The letters in playing merge into ay, then pl, then play. The total token count drops from 19 to 15, 12, and finally 9.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-merges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/merges.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2: After three merges, playing takes four tokens instead of seven. The right column counts tokens across all four words."><img src="images/merges.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="The letters in playing merge into ay, then pl, then play. The total token count drops from 19 to 15, 12, and finally 9."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-merges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 2: After three merges, <code>playing</code> takes four tokens instead of seven. The right column counts tokens across all four words.
+</figcaption></figure>
+</div>
+<p>On the second pass, <code>p</code> followed by <code>l</code> and <code>l</code> followed by <code>ay</code> each appear three times. To break ties, we’ll read the words from top to bottom and each word from left to right, taking the first tied pair we encounter. That gives us <code>pl</code>. On the third pass, <code>pl</code> and <code>ay</code> finally merge into <code>play</code>.</p>
+<p>That’s how we learn the merge rules for <strong>byte pair encoding (BPE)</strong>. Count adjacent pairs, merge the most frequent pair, and repeat.</p>
+<p>To keep the arithmetic easy to follow, we started with letters and only merged within words. Tokenizers can differ in the units they start with and how they handle spaces and word boundaries. The <a href="https://huggingface.co/learn/llm-course/en/chapter2/4">Hugging Face introduction to tokenizers</a> walks through some of those differences.</p>
+</section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">When do we get ing?</h2>
+<p>After three merges we have <code>play</code>, <code>i</code>, <code>n</code>, and <code>g</code>. Will two more merges give us <code>play</code> and <code>ing</code>?</p>
+<p>In the demo below, open <strong>Text tokens</strong> and set <strong>Merge steps</strong> to 3. Look at the candidates for the next merge, then click <strong>Merge next pair</strong>.</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/tokenization.html" data-title="Tokenization — Text tokens and action tokens"></div>
+<p>After the third merge, every remaining pair occurs exactly once. We could merge <code>i</code> and <code>n</code>, but our tie-breaking rule takes us to <code>play</code> and <code>i</code> first. So the fourth token we learn is <code>playi</code>. Click <strong>Merge next pair</strong> again and we get <code>playin</code>.</p>
+<p>What if we made <code>i</code> and <code>n</code> appear together more often?</p>
+<p>Leave <strong>Merge steps</strong> at 5 and check <strong>Add sing twice</strong>. We haven’t touched <code>playing</code>, yet now it splits into <code>play</code> and <code>ing</code>.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: center;">Merge</th>
+<th style="text-align: left;">Original four words</th>
+<th style="text-align: left;">With two copies of <code>sing</code>
+</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">
+<code>pl</code> + <code>ay</code> → <code>play</code>
+</td>
+<td style="text-align: left;">
+<code>pl</code> + <code>ay</code> → <code>play</code>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">
+<code>play</code> + <code>i</code> → <code>playi</code>
+</td>
+<td style="text-align: left;">
+<code>i</code> + <code>n</code> → <code>in</code>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: left;">
+<code>playi</code> + <code>n</code> → <code>playin</code>
+</td>
+<td style="text-align: left;">
+<code>in</code> + <code>g</code> → <code>ing</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The pair <code>i</code>, <code>n</code> occurs once in <code>playing</code> and once in each copy of <code>sing</code>. That’s three times. Merge them and <code>in</code> followed by <code>g</code> also occurs three times. We got the split I expected in the first place without teaching the tokenizer any English grammar.</p>
+<p>That made me wonder. Does an LLM’s tokenizer count pairs all over again every time I type a prompt? If it did, wouldn’t adding <code>sing</code> twice at the end of my question change how it split <code>playing</code> near the beginning?</p>
+<p>What we changed in the demo was the <strong>training data for the tokenizer</strong>. Once training is over, we save the merge rules in order and apply them to new inputs. To see how that works, choose <code>staying</code> under <strong>Test word</strong>. That word never appeared in our training data.</p>
+<p>With the five rules we learned after adding <code>sing</code> twice, <code>staying</code> splits into <code>s</code>, <code>t</code>, <code>ay</code>, and <code>ing</code>. The <code>s</code> and <code>t</code> are right next to each other, but we haven’t learned a rule that merges them.</p>
+<p>Look at the numbers underneath. We numbered the letters starting at 0 in the order we first saw them, then assigned the next available ID to each new token. So <code>s</code> is 7, <code>t</code> is 8, our first merge <code>ay</code> is 9, and our fifth merge <code>ing</code> is 13. With the same vocabulary, I can take <code>[7, 8, 9, 13]</code> and write out <code>staying</code> again.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Fewer tokens, a larger vocabulary?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Fewer tokens, a larger vocabulary?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Go back to the original four words. They contain nine distinct letters, <code>p</code>, <code>l</code>, <code>a</code>, <code>y</code>, <code>i</code>, <code>n</code>, <code>g</code>, <code>s</code>, and <code>t</code>. Adding <code>ay</code>, <code>pl</code>, and <code>play</code> brings the vocabulary up to 12 entries. Meanwhile, the number of tokens we need to write those four words drops from 19 to 9.</p>
+<p>Whenever I mix up those two counts, I ask myself whether I’m counting entries in the vocabulary or tokens in the text in front of me.</p>
+</div>
+</div>
+</section><section id="which-token-do-we-use-for-3.7-mm" class="level2"><h2 class="anchored" data-anchor-id="which-token-do-we-use-for-3.7-mm">Which token do we use for 3.7 mm?</h2>
+<p>Let’s assign numbers to the displacements we send to the arm. Suppose a single command can move it up to 10 mm to the left or 10 mm to the right. Take right as positive and divide each displacement by 10 mm. That puts us in the range <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>, and our 3.7 mm move to the right becomes <span class="math inline">\(0.37\)</span>.</p>
+<p>We have eight IDs to work with. Let’s divide the range into eight equal bins and number them from 0 on the left to 7 on the right. Each bin has width <span class="math inline">\(2/8=0.25\)</span>.</p>
+<div id="fig-action" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The normalized input 0.37 falls in bin 5, from 0.25 inclusive to 0.5 exclusive. Its midpoint of 0.375 decodes to 3.75 mm.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-action-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/action.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3: A command to move 3.7 mm to the right falls in bin 5."><img src="images/action.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="The normalized input 0.37 falls in bin 5, from 0.25 inclusive to 0.5 exclusive. Its midpoint of 0.375 decodes to 3.75 mm."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-action-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 3: A command to move 3.7 mm to the right falls in bin 5.
+</figcaption></figure>
+</div>
+<p>Since <span class="math inline">\(0.25 \leq 0.37 &lt; 0.5\)</span>, our target token ID is 5. Mapping a continuous range of values to a finite set of representative values is called <strong>quantization</strong>. The same idea comes up when we quantize weights to shrink a model. We limit how many distinct values the weights can take.</p>
+<p>Suppose the model predicts exactly the right ID, 5. How far should we tell the arm to move?</p>
+<p>Try writing down a few values that fall in bin 5. We get the same ID for <span class="math inline">\(0.26\)</span>, <span class="math inline">\(0.37\)</span>, and <span class="math inline">\(0.49\)</span>. The ID alone can’t tell us which one was in the demonstration. For this example, I’ll use the <strong>midpoint</strong> of the bin as its representative value.</p>
+<p><span class="math display">\[
+\hat{x}=\frac{0.25+0.5}{2}=0.375
+\]</span></p>
+<p>Multiply by 10 mm and we get 3.75 mm. The model got the token right, yet we’re already 0.05 mm off the original 3.7 mm. We haven’t even sent the command to the motor.</p>
+<p>Here, 5 identifies a bin of displacements. Earlier, when we ran <code>3.7</code> through <code>tiktoken</code>, the IDs for <code>3</code>, <code>.</code>, and <code>7</code> were 18, 13, and 22. The numbers refer to different things in the two examples.</p>
+</section><section id="what-if-we-add-one-more-bit" class="level2"><h2 class="anchored" data-anchor-id="what-if-we-add-one-more-bit">What if we add one more bit?</h2>
+<p>With 3 bits we can represent <span class="math inline">\(2^3=8\)</span> distinct values. One more bit gives us <span class="math inline">\(2^4=16\)</span>. If we divide the same range of motion into 16 bins, each bin is half as wide.</p>
+<p>Go back to the <a href="#sec-demo">demo</a>, open <strong>Action tokens</strong>, and set <strong>Normalized input</strong> to <span class="math inline">\(0.37\)</span>. If we change <strong>Bits for bins</strong> from 3 to 4, will we get closer to 3.7 mm than we did with 3.75 mm?</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">Bits</th>
+<th style="text-align: right;">Bin ID</th>
+<th style="text-align: right;">Decoded value</th>
+<th style="text-align: right;">Decoded displacement</th>
+<th style="text-align: right;">Absolute error</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.375</td>
+<td style="text-align: right;">3.75 mm</td>
+<td style="text-align: right;">0.05 mm</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.3125</td>
+<td style="text-align: right;">3.125 mm</td>
+<td style="text-align: right;">0.575 mm</td>
+</tr>
+</tbody>
+</table>
+<p>I expected a smaller error. Instead it got bigger. I wondered if I’d made a mistake, so I zoomed in on what used to be bin 5.</p>
+<div id="fig-midpoints" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Splitting the bin at 0.375 puts 0.37 in the left half. Its new midpoint is 0.3125.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-midpoints-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/midpoints.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure 4: The midpoint of the 3-bit bin becomes the boundary between two 4-bit bins."><img src="images/midpoints.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="Splitting the bin at 0.375 puts 0.37 in the left half. Its new midpoint is 0.3125."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-midpoints-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 4: The midpoint of the 3-bit bin becomes the boundary between two 4-bit bins.
+</figcaption></figure>
+</div>
+<p>With 3 bits, the midpoint happened to be <span class="math inline">\(0.375\)</span>, right next to our input of <span class="math inline">\(0.37\)</span>. When we split the bin in half, <span class="math inline">\(0.375\)</span> became the boundary. Our input falls just to the left of it, so we get the midpoint of the left half, <span class="math inline">\(0.3125\)</span>.</p>
+<p>What did we gain by going to 4 bits?</p>
+<p>Go back to bin 5 in the 3-bit example and find the value farthest from its midpoint. Try the left edge, <span class="math inline">\(0.25\)</span>. It’s <span class="math inline">\(0.125\)</span> away from <span class="math inline">\(0.375\)</span>. That’s as far as we can get, half the width of the bin. With 4 bits, that distance drops to <span class="math inline">\(0.0625\)</span>.</p>
+<p>For our arm, which can move up to 10 mm in either direction, the <strong>maximum error</strong> from encoding and decoding a command has dropped from 1.25 mm to 0.625 mm. We’d have missed that if we’d only tried <span class="math inline">\(0.37\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Which bin gets a value right on the boundary?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Which bin gets a value right on the boundary?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Each bin includes its left edge. The right edge belongs to the next bin, except for <span class="math inline">\(1\)</span>, which belongs to the last bin. With <span class="math inline">\(b\)</span> bits, we have <span class="math inline">\(K=2^b\)</span> bins of width <span class="math inline">\(\Delta=2/K\)</span>. For an input <span class="math inline">\(x\)</span> between <span class="math inline">\(-1\)</span> and <span class="math inline">\(1\)</span>, the bin ID <span class="math inline">\(i\)</span> and decoded value <span class="math inline">\(\hat{x}\)</span> are</p>
+<p><span class="math display">\[
+i=\min\left(K-1,\left\lfloor\frac{x+1}{\Delta}\right\rfloor\right),
+\qquad
+\hat{x}=-1+\left(i+\frac{1}{2}\right)\Delta.
+\]</span></p>
+<p>Try <span class="math inline">\(x=1\)</span>. The floor operation gives us <span class="math inline">\(K\)</span>, but we started counting at 0, so the last ID is <span class="math inline">\(K-1\)</span>. That’s why we need the <span class="math inline">\(\min\)</span>.</p>
+</div>
+</div>
+</section><section id="what-if-i-want-the-arm-to-stay-still" class="level2"><h2 class="anchored" data-anchor-id="what-if-i-want-the-arm-to-stay-still">What if I want the arm to stay still?</h2>
+<p>There’s one input I care about even more. Suppose the gripper is already centered over the cup. I don’t want it to move left or right. What should I enter?</p>
+<p>In the <a href="#sec-demo">demo</a>, go back to 3 bits and click <strong>Stop</strong>. The input is 0. Now look at the decoded command. It says to move 1.25 mm to the right.</p>
+<p>Zero falls in bin 4, which runs from <span class="math inline">\(0\)</span> up to but excluding <span class="math inline">\(0.25\)</span>. Its midpoint is <span class="math inline">\(0.125\)</span>. Would it help to send a value on the boundary to the bin on the left? Now we’d be asking the arm to move 1.25 mm to the left.</p>
+<p>We set aside eight IDs, from 0 to 7. <strong>None of them can tell the arm to stay exactly where it is.</strong></p>
+<p>Turn on <strong>Dedicated stop ID</strong>. I kept the eight bins and assigned ID 8 to an input of exactly zero. Now zero comes back as zero. We also have nine IDs, from 0 to 8.</p>
+<p>It takes at least 4 bits to store any one of those nine IDs in a fixed-width field. If we have to stick to 3 bits, we could reserve one of the eight IDs for stopping and use the other seven for motion. How we divide up the range depends on which commands we want to represent exactly.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="One token and three bits">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+One token and three bits
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Three bits is the minimum we need to distinguish eight IDs in a fixed-width code. Predicting one token can take more than three bits of memory or communication bandwidth.</p>
+<p>There’s another distinction worth keeping in mind. The 1.25 mm we calculated is the displacement we’d command. To find out how far the arm actually moved, we’d have to check the sensor readings.</p>
+</div>
+</div>
+</section><section id="sec-reading" class="level2"><h2 class="anchored" data-anchor-id="sec-reading">Advanced Reading</h2>
+<p>After we added two copies of <code>sing</code>, we used the tokens we’d learned to write <code>staying</code>, a word we’d never seen in training. Could a translation system do something similar with an unfamiliar name or a long compound word?</p>
+<p><a href="https://aclanthology.org/P16-1162/">Neural Machine Translation of Rare Words with Subword Units</a> <span class="citation" data-cites="sennrich2016subword">(<a href="#ref-sennrich2016subword" role="doc-biblioref">Sennrich, Haddow, and Birch 2016</a>)</span>, presented at ACL 2016, explores how to translate rare words by breaking them into smaller units. Look at Algorithm 1 in Section 3.2. The authors keep a count for each word. It’s like writing <code>play</code> on one line with a count of 2 instead of writing it on two lines. See if you can spot where that 2 enters the count for each adjacent pair.</p>
+<p>How many bins do researchers use on a real robot? In <a href="https://roboticsproceedings.org/rss19/p025.html">RT-1: Robotics Transformer for Real-World Control at Scale</a> <span class="citation" data-cites="brohan2023rt1">(<a href="#ref-brohan2023rt1" role="doc-biblioref">Brohan et al. 2023</a>)</span>, presented at RSS 2023, the authors used 256 bins for each continuous action dimension, including translation, rotation, and gripper opening. See <em>Action tokenization</em> in the <a href="https://www.research.google/blog/rt-1-robotics-transformer-for-real-world-control-at-scale/">research team’s write-up</a>. Set the demo to 8 bits and you’ll get 256 bins too. I chose the motion range and midpoint rule for our example.</p>
+<p>What if we predict several steps at once? Think back to the action chunks we discussed in the last post when we looked at ACT <span class="citation" data-cites="zhao2023act">(<a href="#ref-zhao2023act" role="doc-biblioref">Zhao et al. 2023</a>)</span> and RTC <span class="citation" data-cites="black2025rtc">(<a href="#ref-black2025rtc" role="doc-biblioref">Black, Galliker, and Levine 2025</a>)</span>. If each step has seven values and each value takes one token, predicting the next 50 steps takes <span class="math inline">\(7 \times 50=350\)</span> tokens just for the actions. We use all 350 even when the arm barely moves.</p>
+<p><a href="https://arxiv.org/pdf/2501.09747#page=5">Figure 4</a> in <a href="https://roboticsproceedings.org/rss21/p012.html">FAST: Efficient Action Tokenization for Vision-Language-Action Models</a> <span class="citation" data-cites="pertsch2025fast">(<a href="#ref-pertsch2025fast" role="doc-biblioref">Pertsch et al. 2025</a>)</span>, presented at RSS 2025, brings the two halves of this post together. For each action dimension, the authors take the sequence of values over <strong>time</strong> and use a <strong>discrete cosine transform (DCT)</strong> to express it in terms of <strong>frequency</strong> components. They quantize the coefficients to integers, lay them out in a single sequence, and apply BPE.</p>
+<p>When we were working with <code>playing</code>, we counted how often <code>a</code> and <code>y</code> appeared together. FAST counts adjacent pairs of integers. At what point do we lose the ability to recover the original action exactly? When we scale the DCT coefficients and round them to integers, or when we merge frequent pairs of integers?</p>
+</section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>Back to the question we started with. We took a command to move 3.7 mm to the right and recorded the number 5. Can we tell from that number alone how far we meant to move?</p>
+<p>Put <code>play</code> and <code>ing</code> back together and we get <code>playing</code>. But the displacement in bin 5 could just as easily have been 4.9 mm as 3.7 mm. The bin number can’t tell us which.</p>
+<p>The same thing happens in FAST when two different scaled DCT coefficients round to the same integer. Undoing the BPE merges gives us the exact sequence of integers. The difference between the original coefficients is already gone.</p>
+<p>Before I train a policy on demonstrations from a robot arm, there’s one experiment I’d like to run. I’d take the commands from a demonstration, turn them into tokens, decode them right away, and plot the results alongside the original commands. Then I’d zoom in on the stretch just before the gripper closes around the cup, when we’ve stopped moving sideways. Do the zeros come back as zeros?</p>
+<p>If the decoded commands keep nudging the arm in the same direction whenever we ask it to stop, would I add more bins or set aside a token for stopping?</p>
+<p>I still want to know what part that 20 ms delay played in missing the cup. But before I check when we sent the command, I’d like to see whether our tokens could express the command we meant to send.</p>
+<p>Thinking about the arm left me with one more question. Bins 5 and 6 were neighbors, so the displacements we decoded from them were exactly one bin width apart.</p>
+<p>Does that work for words too? Suppose <code>cup</code> has ID 0, <code>mug</code> has ID 1, and <code>motor</code> has ID 2. Is <code>mug</code> equally close to both?</p>
+<p>I’d put <code>mug</code> much closer to <code>cup</code> than to <code>motor</code>. How does the model learn that?</p>
+
+
+
+</section><div id="quarto-appendix" class="default">
+<section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-black2025rtc" class="csl-entry" role="listitem">
+Black, Kevin, Manuel Galliker, and Sergey Levine. 2025. <span>“Real-Time Execution of Action Chunking Flow Policies.”</span> In <em>Advances in Neural Information Processing Systems</em>. Vol. 38. <a href="https://doi.org/10.52202/085713-1122">https://doi.org/10.52202/085713-1122</a>.
+</div>
+<div id="ref-brohan2023rt1" class="csl-entry" role="listitem">
+Brohan, Anthony, Noah Brown, Justice Carbajal, Yevgen Chebotar, Joseph Dabis, Chelsea Finn, Keerthana Gopalakrishnan, et al. 2023. <span>“<span>RT-1</span>: Robotics Transformer for Real-World Control at Scale.”</span> In <em>Proceedings of Robotics: Science and Systems</em>. Daegu, Republic of Korea. <a href="https://doi.org/10.15607/RSS.2023.XIX.025">https://doi.org/10.15607/RSS.2023.XIX.025</a>.
+</div>
+<div id="ref-pertsch2025fast" class="csl-entry" role="listitem">
+Pertsch, Karl, Kyle Stachowicz, Brian Ichter, Danny Driess, Suraj Nair, Quan Vuong, Oier Mees, Chelsea Finn, and Sergey Levine. 2025. <span>“<span>FAST</span>: Efficient Action Tokenization for Vision-Language-Action Models.”</span> In <em>Proceedings of Robotics: Science and Systems</em>. <a href="https://doi.org/10.15607/RSS.2025.XXI.012">https://doi.org/10.15607/RSS.2025.XXI.012</a>.
+</div>
+<div id="ref-sennrich2016subword" class="csl-entry" role="listitem">
+Sennrich, Rico, Barry Haddow, and Alexandra Birch. 2016. <span>“Neural Machine Translation of Rare Words with Subword Units.”</span> In <em>Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)</em>, 1715–25. Berlin, Germany: Association for Computational Linguistics. <a href="https://doi.org/10.18653/v1/P16-1162">https://doi.org/10.18653/v1/P16-1162</a>.
+</div>
+<div id="ref-zhao2023act" class="csl-entry" role="listitem">
+Zhao, Tony Z., Vikash Kumar, Sergey Levine, and Chelsea Finn. 2023. <span>“Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware.”</span> In <em>Proceedings of Robotics: Science and Systems</em>. Daegu, Republic of Korea. <a href="https://doi.org/10.15607/RSS.2023.XIX.016">https://doi.org/10.15607/RSS.2023.XIX.016</a>.
+</div>
+</div></section><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section>
+</div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>

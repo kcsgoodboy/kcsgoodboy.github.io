@@ -1,0 +1,242 @@
+---
+title: "Tokenization — How Do Words and Robot Movements Become Tokens?"
+subtitle: "From Tokens to Torque"
+description: "What would we have to teach a tokenizer to get it to split playing into play and ing? If we turn a command to move 3.7 mm to the right into a token and decode it, do we get 3.7 mm back?"
+date: '2026-12-30'
+image: ./images/tokenization-cover.png
+bibliography:
+  - ../../contents/references.bib
+lang: en
+categories:
+  - From Tokens to Torque
+  - LLM
+  - Robotics
+---
+
+### Resources
+
+- [Previous post · Moving Average](../2026-12-29_Moving_Average/post.html)
+- [Interactive demo](#sec-demo)
+- [Related papers and further reading](#sec-reading)
+
+## Move the arm just 3.7 mm to the right
+
+I left a question open at the end of the last post. Suppose we applied a moving average to the gripper position readings and the robot missed the cup. Could we blame the 20 ms delay we calculated?
+
+I’d start by pulling up the log from just before the gripper closed. Last time, we looked at where the robot thought the gripper was. This time, I’d like to see **how far we told it to move** from there.
+
+Suppose we told the arm to move 3.7 mm to the right during a demonstration. I want to train a policy to predict that displacement, but the model can only output an integer from 0 to 7. How do I write down 3.7 mm?
+
+We could divide the range of motion into eight intervals and give the model the number of the interval that contains 3.7 mm. This is called *binning*. But if I come back to the log later and all I have is that bin number, can I tell that the original command was exactly 3.7 mm?
+
+Let’s put the same command into words and try it in the [OpenAI Tokenizer](https://platform.openai.com/tokenizer). I used OpenAI’s open-source [`tiktoken` library](https://github.com/openai/tiktoken) to get the breakdown below.
+
+`Move the robot arm 3.7 mm to the right.`
+
+![The 13 tokens produced by `o200k_base`. Each colored box holds one token, with its ID underneath. The symbol ␣ marks a space.](images/tiktoken-o200k.svg){#fig-tiktoken width="100%" fig-alt="The sentence contains 13 tokens. The space before 3.7, the digit 3, the decimal point, and the digit 7 each occupy a separate box."}
+
+Look at `3.7`. I typed one number, and it took up three boxes. Put `3`, `.`, and `7` back together in order and we get the original string, `3.7`.
+
+For the arm, we were going to represent the whole displacement with a single bin number. In robotics papers, you’ll see tokens that represent actions like this called **action tokens**.
+
+In one case, we split `3.7` into three pieces. In the other, we group several different displacements into one bin. What decides what counts as one token?
+
+## How many tokens are in playing?
+
+Write down `playing`. Seven letters. How many tokens?
+
+If you remember learning the suffix `-ing` in English class, `play` and `ing` might seem like a natural split. But wouldn’t it be simpler to keep `playing` as one token? We could also take it one letter at a time and end up with seven.
+
+A **token** is a symbol the model treats as a single unit. The list of available tokens is the **vocabulary**, and the number assigned to each one is its **token ID**.
+
+Splitting text into tokens is called **tokenization**. The program that does it is a **tokenizer**. How many tokens we get for `playing` depends on the tokenizer’s vocabulary and rules.
+
+So where do the vocabulary and rules come from? Let’s build our own.
+
+## Which token do we learn before play?
+
+We’ll train on just four words. I’ve included `play` twice on purpose.
+
+```text
+play
+play
+playing
+stay
+```
+
+Start with one token per letter. The two copies of `play` take eight tokens, `playing` takes seven, and `stay` takes four. That’s 19 in all. We’ll leave spaces and line breaks out of the count.
+
+What if we combine two letters that often appear together? We have two copies of `play`, and `playing` starts the same way, so I’d expect to save quite a few tokens by merging `p` and `l`.
+
+| Adjacent letters | Two copies of `play` | `playing` | `stay` | Total |
+|:---|---:|---:|---:|---:|
+| `p` + `l` | 2 | 1 | 0 | 3 |
+| `l` + `a` | 2 | 1 | 0 | 3 |
+| `a` + `y` | 2 | 1 | 1 | 4 |
+
+Once I put the counts in a table, I noticed that `stay` ends in `ay` too. If we merge `a` and `y` first, we save one token in each of four places. That brings us from 19 down to 15.
+
+Which two letters should we merge next? Actually, we need to change the question a little. To the right of `l` we now have `ay`, **one token**. From here on, let’s count how often each **pair of adjacent tokens** appears.
+
+![After three merges, `playing` takes four tokens instead of seven. The right column counts tokens across all four words.](images/merges.en.svg){#fig-merges width="100%" fig-alt="The letters in playing merge into ay, then pl, then play. The total token count drops from 19 to 15, 12, and finally 9."}
+
+On the second pass, `p` followed by `l` and `l` followed by `ay` each appear three times. To break ties, we’ll read the words from top to bottom and each word from left to right, taking the first tied pair we encounter. That gives us `pl`. On the third pass, `pl` and `ay` finally merge into `play`.
+
+That’s how we learn the merge rules for **byte pair encoding (BPE)**. Count adjacent pairs, merge the most frequent pair, and repeat.
+
+To keep the arithmetic easy to follow, we started with letters and only merged within words. Tokenizers can differ in the units they start with and how they handle spaces and word boundaries. The [Hugging Face introduction to tokenizers](https://huggingface.co/learn/llm-course/en/chapter2/4) walks through some of those differences.
+
+## When do we get ing? {#sec-demo}
+
+After three merges we have `play`, `i`, `n`, and `g`. Will two more merges give us `play` and `ing`?
+
+In the demo below, open **Text tokens** and set **Merge steps** to 3. Look at the candidates for the next merge, then click **Merge next pair**.
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/tokenization.html" data-title="Tokenization — Text tokens and action tokens"></div>
+```
+
+After the third merge, every remaining pair occurs exactly once. We could merge `i` and `n`, but our tie-breaking rule takes us to `play` and `i` first. So the fourth token we learn is `playi`. Click **Merge next pair** again and we get `playin`.
+
+What if we made `i` and `n` appear together more often?
+
+Leave **Merge steps** at 5 and check **Add sing twice**. We haven’t touched `playing`, yet now it splits into `play` and `ing`.
+
+| Merge | Original four words | With two copies of `sing` |
+|:---:|:---|:---|
+| 3 | `pl` + `ay` → `play` | `pl` + `ay` → `play` |
+| 4 | `play` + `i` → `playi` | `i` + `n` → `in` |
+| 5 | `playi` + `n` → `playin` | `in` + `g` → `ing` |
+
+The pair `i`, `n` occurs once in `playing` and once in each copy of `sing`. That’s three times. Merge them and `in` followed by `g` also occurs three times. We got the split I expected in the first place without teaching the tokenizer any English grammar.
+
+That made me wonder. Does an LLM’s tokenizer count pairs all over again every time I type a prompt? If it did, wouldn’t adding `sing` twice at the end of my question change how it split `playing` near the beginning?
+
+What we changed in the demo was the **training data for the tokenizer**. Once training is over, we save the merge rules in order and apply them to new inputs. To see how that works, choose `staying` under **Test word**. That word never appeared in our training data.
+
+With the five rules we learned after adding `sing` twice, `staying` splits into `s`, `t`, `ay`, and `ing`. The `s` and `t` are right next to each other, but we haven’t learned a rule that merges them.
+
+Look at the numbers underneath. We numbered the letters starting at 0 in the order we first saw them, then assigned the next available ID to each new token. So `s` is 7, `t` is 8, our first merge `ay` is 9, and our fifth merge `ing` is 13. With the same vocabulary, I can take `[7, 8, 9, 13]` and write out `staying` again.
+
+::: {.callout-note title="Fewer tokens, a larger vocabulary?"}
+
+Go back to the original four words. They contain nine distinct letters, `p`, `l`, `a`, `y`, `i`, `n`, `g`, `s`, and `t`. Adding `ay`, `pl`, and `play` brings the vocabulary up to 12 entries. Meanwhile, the number of tokens we need to write those four words drops from 19 to 9.
+
+Whenever I mix up those two counts, I ask myself whether I’m counting entries in the vocabulary or tokens in the text in front of me.
+
+:::
+
+## Which token do we use for 3.7 mm?
+
+Let’s assign numbers to the displacements we send to the arm. Suppose a single command can move it up to 10 mm to the left or 10 mm to the right. Take right as positive and divide each displacement by 10 mm. That puts us in the range $-1$ to $1$, and our 3.7 mm move to the right becomes $0.37$.
+
+We have eight IDs to work with. Let’s divide the range into eight equal bins and number them from 0 on the left to 7 on the right. Each bin has width $2/8=0.25$.
+
+![A command to move 3.7 mm to the right falls in bin 5.](images/action.en.svg){#fig-action width="100%" fig-alt="The normalized input 0.37 falls in bin 5, from 0.25 inclusive to 0.5 exclusive. Its midpoint of 0.375 decodes to 3.75 mm."}
+
+Since $0.25 \leq 0.37 < 0.5$, our target token ID is 5. Mapping a continuous range of values to a finite set of representative values is called **quantization**. The same idea comes up when we quantize weights to shrink a model. We limit how many distinct values the weights can take.
+
+Suppose the model predicts exactly the right ID, 5. How far should we tell the arm to move?
+
+Try writing down a few values that fall in bin 5. We get the same ID for $0.26$, $0.37$, and $0.49$. The ID alone can’t tell us which one was in the demonstration. For this example, I’ll use the **midpoint** of the bin as its representative value.
+
+$$
+\hat{x}=\frac{0.25+0.5}{2}=0.375
+$$
+
+Multiply by 10 mm and we get 3.75 mm. The model got the token right, yet we’re already 0.05 mm off the original 3.7 mm. We haven’t even sent the command to the motor.
+
+Here, 5 identifies a bin of displacements. Earlier, when we ran `3.7` through `tiktoken`, the IDs for `3`, `.`, and `7` were 18, 13, and 22. The numbers refer to different things in the two examples.
+
+## What if we add one more bit?
+
+With 3 bits we can represent $2^3=8$ distinct values. One more bit gives us $2^4=16$. If we divide the same range of motion into 16 bins, each bin is half as wide.
+
+Go back to the [demo](#sec-demo), open **Action tokens**, and set **Normalized input** to $0.37$. If we change **Bits for bins** from 3 to 4, will we get closer to 3.7 mm than we did with 3.75 mm?
+
+| Bits | Bin ID | Decoded value | Decoded displacement | Absolute error |
+|---:|---:|---:|---:|---:|
+| 3 | 5 | 0.375 | 3.75 mm | 0.05 mm |
+| 4 | 10 | 0.3125 | 3.125 mm | 0.575 mm |
+
+I expected a smaller error. Instead it got bigger. I wondered if I’d made a mistake, so I zoomed in on what used to be bin 5.
+
+![The midpoint of the 3-bit bin becomes the boundary between two 4-bit bins.](images/midpoints.en.svg){#fig-midpoints width="100%" fig-alt="Splitting the bin at 0.375 puts 0.37 in the left half. Its new midpoint is 0.3125."}
+
+With 3 bits, the midpoint happened to be $0.375$, right next to our input of $0.37$. When we split the bin in half, $0.375$ became the boundary. Our input falls just to the left of it, so we get the midpoint of the left half, $0.3125$.
+
+What did we gain by going to 4 bits?
+
+Go back to bin 5 in the 3-bit example and find the value farthest from its midpoint. Try the left edge, $0.25$. It’s $0.125$ away from $0.375$. That’s as far as we can get, half the width of the bin. With 4 bits, that distance drops to $0.0625$.
+
+For our arm, which can move up to 10 mm in either direction, the **maximum error** from encoding and decoding a command has dropped from 1.25 mm to 0.625 mm. We’d have missed that if we’d only tried $0.37$.
+
+::: {.callout-note title="Which bin gets a value right on the boundary?"}
+
+Each bin includes its left edge. The right edge belongs to the next bin, except for $1$, which belongs to the last bin. With $b$ bits, we have $K=2^b$ bins of width $\Delta=2/K$. For an input $x$ between $-1$ and $1$, the bin ID $i$ and decoded value $\hat{x}$ are
+
+$$
+i=\min\left(K-1,\left\lfloor\frac{x+1}{\Delta}\right\rfloor\right),
+\qquad
+\hat{x}=-1+\left(i+\frac{1}{2}\right)\Delta.
+$$
+
+Try $x=1$. The floor operation gives us $K$, but we started counting at 0, so the last ID is $K-1$. That’s why we need the $\min$.
+
+:::
+
+## What if I want the arm to stay still?
+
+There’s one input I care about even more. Suppose the gripper is already centered over the cup. I don’t want it to move left or right. What should I enter?
+
+In the [demo](#sec-demo), go back to 3 bits and click **Stop**. The input is 0. Now look at the decoded command. It says to move 1.25 mm to the right.
+
+Zero falls in bin 4, which runs from $0$ up to but excluding $0.25$. Its midpoint is $0.125$. Would it help to send a value on the boundary to the bin on the left? Now we’d be asking the arm to move 1.25 mm to the left.
+
+We set aside eight IDs, from 0 to 7. **None of them can tell the arm to stay exactly where it is.**
+
+Turn on **Dedicated stop ID**. I kept the eight bins and assigned ID 8 to an input of exactly zero. Now zero comes back as zero. We also have nine IDs, from 0 to 8.
+
+It takes at least 4 bits to store any one of those nine IDs in a fixed-width field. If we have to stick to 3 bits, we could reserve one of the eight IDs for stopping and use the other seven for motion. How we divide up the range depends on which commands we want to represent exactly.
+
+::: {.callout-note title="One token and three bits"}
+
+Three bits is the minimum we need to distinguish eight IDs in a fixed-width code. Predicting one token can take more than three bits of memory or communication bandwidth.
+
+There’s another distinction worth keeping in mind. The 1.25 mm we calculated is the displacement we’d command. To find out how far the arm actually moved, we’d have to check the sensor readings.
+
+:::
+
+## Advanced Reading {#sec-reading}
+
+After we added two copies of `sing`, we used the tokens we’d learned to write `staying`, a word we’d never seen in training. Could a translation system do something similar with an unfamiliar name or a long compound word?
+
+[Neural Machine Translation of Rare Words with Subword Units](https://aclanthology.org/P16-1162/) [@sennrich2016subword], presented at ACL 2016, explores how to translate rare words by breaking them into smaller units. Look at Algorithm 1 in Section 3.2. The authors keep a count for each word. It’s like writing `play` on one line with a count of 2 instead of writing it on two lines. See if you can spot where that 2 enters the count for each adjacent pair.
+
+How many bins do researchers use on a real robot? In [RT-1: Robotics Transformer for Real-World Control at Scale](https://roboticsproceedings.org/rss19/p025.html) [@brohan2023rt1], presented at RSS 2023, the authors used 256 bins for each continuous action dimension, including translation, rotation, and gripper opening. See *Action tokenization* in the [research team’s write-up](https://www.research.google/blog/rt-1-robotics-transformer-for-real-world-control-at-scale/). Set the demo to 8 bits and you’ll get 256 bins too. I chose the motion range and midpoint rule for our example.
+
+What if we predict several steps at once? Think back to the action chunks we discussed in the last post when we looked at ACT [@zhao2023act] and RTC [@black2025rtc]. If each step has seven values and each value takes one token, predicting the next 50 steps takes $7 \times 50=350$ tokens just for the actions. We use all 350 even when the arm barely moves.
+
+[Figure 4](https://arxiv.org/pdf/2501.09747#page=5) in [FAST: Efficient Action Tokenization for Vision-Language-Action Models](https://roboticsproceedings.org/rss21/p012.html) [@pertsch2025fast], presented at RSS 2025, brings the two halves of this post together. For each action dimension, the authors take the sequence of values over **time** and use a **discrete cosine transform (DCT)** to express it in terms of **frequency** components. They quantize the coefficients to integers, lay them out in a single sequence, and apply BPE.
+
+When we were working with `playing`, we counted how often `a` and `y` appeared together. FAST counts adjacent pairs of integers. At what point do we lose the ability to recover the original action exactly? When we scale the DCT coefficients and round them to integers, or when we merge frequent pairs of integers?
+
+## Takeaways
+
+Back to the question we started with. We took a command to move 3.7 mm to the right and recorded the number 5. Can we tell from that number alone how far we meant to move?
+
+Put `play` and `ing` back together and we get `playing`. But the displacement in bin 5 could just as easily have been 4.9 mm as 3.7 mm. The bin number can’t tell us which.
+
+The same thing happens in FAST when two different scaled DCT coefficients round to the same integer. Undoing the BPE merges gives us the exact sequence of integers. The difference between the original coefficients is already gone.
+
+Before I train a policy on demonstrations from a robot arm, there’s one experiment I’d like to run. I’d take the commands from a demonstration, turn them into tokens, decode them right away, and plot the results alongside the original commands. Then I’d zoom in on the stretch just before the gripper closes around the cup, when we’ve stopped moving sideways. Do the zeros come back as zeros?
+
+If the decoded commands keep nudging the arm in the same direction whenever we ask it to stop, would I add more bins or set aside a token for stopping?
+
+I still want to know what part that 20 ms delay played in missing the cup. But before I check when we sent the command, I’d like to see whether our tokens could express the command we meant to send.
+
+Thinking about the arm left me with one more question. Bins 5 and 6 were neighbors, so the displacements we decoded from them were exactly one bin width apart.
+
+Does that work for words too? Suppose `cup` has ID 0, `mug` has ID 1, and `motor` has ID 2. Is `mug` equally close to both?
+
+I’d put `mug` much closer to `cup` than to `motor`. How does the model learn that?
