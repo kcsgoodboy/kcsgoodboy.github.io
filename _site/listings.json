@@ -1,7 +1,8 @@
 [
   {
-    "listing": "/blog.html",
+    "listing": "/index.html",
     "items": [
+      "/posts/2026-12-31-Embedding/post.html",
       "/posts/2026-12-31_Task_Difficulty/post.html",
       "/posts/2026-12-30_Perfect_Accuracy/post.html",
       "/posts/2026-12-30_Tokenization/post.html",
@@ -31,8 +32,9 @@
     ]
   },
   {
-    "listing": "/index.html",
+    "listing": "/blog.html",
     "items": [
+      "/posts/2026-12-31-Embedding/post.html",
       "/posts/2026-12-31_Task_Difficulty/post.html",
       "/posts/2026-12-30_Perfect_Accuracy/post.html",
       "/posts/2026-12-30_Tokenization/post.html",

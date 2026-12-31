@@ -1,0 +1,368 @@
+---
+title: "Embedding — How Does a Token ID Become a Vector?"
+subtitle: "From Tokens to Torque"
+description: "If cup is 0, mug is 1, and motor is 2, both neighbors are one step away from mug. What happens when we look up the three vectors and measure how far apart they are?"
+date: '2026-12-31'
+image: ./images/embedding-cover.png
+bibliography:
+  - ../../contents/references.bib
+lang: en
+categories:
+  - From Tokens to Torque
+  - LLM
+  - Robotics
+---
+
+### Resources
+
+- [Previous post · Tokenization](../2026-12-30_Tokenization/post.html)
+- [Interactive demo](#sec-demo)
+- [Related papers and further reading](#sec-reading)
+
+## Are cup and mug one unit apart?
+
+In the last post, we turned a command to move the arm 3.7 mm to the right into token 5. When we decoded it, we got 3.75 mm. How far would token 6 tell the arm to move?
+
+We divided the range into equal bins and numbered them in order of increasing displacement. Each bin was 2.5 mm wide, so we can add 2.5 mm to 3.75 mm and get 6.25 mm for token 6.
+
+Then I tried the same reasoning with the three words at the end of the last post.
+
+| Token | ID |
+|:---|---:|
+| `cup` | 0 |
+| `mug` | 1 |
+| `motor` | 2 |
+
+From `mug`, take one step to the left and you’re at `cup`. Take one step to the right and you’re at `motor`. Going by the IDs, both are equally close. Would you say a mug has as much in common with a motor as it does with a cup?
+
+Let’s swap the IDs for `mug` and `motor`. Now there’s a motor between the cup and the mug. Did the cup and the mug just get a little less alike?
+
+## What were we keeping at ID 1?
+
+Suppose I’m logging sensor readings from a robot arm. I put the time in the first column, motor speed in the second, and current in the third.
+
+One day I swap the columns for speed and current. What happens if my plotting code still reads the second column? I’ll get a perfectly good plot of the current when I meant to plot motor speed.
+
+What if the token IDs we just swapped were also telling us where to read a value?
+
+Let’s agree that when we see `mug`, we’ll read row 1 of the table below. I’ve added `robot` and `water` and made up four numbers for each row. For this example, we’ll assume each of the five words is a single token.
+
+| ID | Token | First | Second | Third | Fourth |
+|---:|:---|---:|---:|---:|---:|
+| 0 | `cup` | 0.80 | 0.60 | 0.10 | 0.00 |
+| 1 | `mug` | 0.75 | 0.65 | 0.10 | 0.05 |
+| 2 | `motor` | −0.10 | 0.20 | 0.90 | 0.70 |
+| 3 | `robot` | 0.10 | 0.30 | 0.85 | 0.65 |
+| 4 | `water` | 0.50 | 0.70 | −0.10 | 0.20 |
+
+Here’s how I’d write that in Python.
+
+```python
+import numpy as np
+
+tokens = ["cup", "mug", "motor", "robot", "water"]
+token_id = {word: i for i, word in enumerate(tokens)}
+
+E = np.array([
+    [ 0.80, 0.60,  0.10, 0.00],
+    [ 0.75, 0.65,  0.10, 0.05],
+    [-0.10, 0.20,  0.90, 0.70],
+    [ 0.10, 0.30,  0.85, 0.65],
+    [ 0.50, 0.70, -0.10, 0.20],
+])
+
+print(E[token_id["mug"]])
+# [0.75 0.65 0.1  0.05]
+```
+
+The four numbers we read for `mug` form a vector. We call the vector associated with a token its **embedding**. In the code above, `E` is the **embedding matrix**. Using a token ID to read the corresponding row is an **embedding lookup**.
+
+When we set up the sensor log, we decided what each column would record. With a learned embedding, we usually don’t decide in advance that the first column should tell us how big the cup is and the second whether it has a handle. So where do the numbers come from? I’ll come back to that in a moment.
+
+What happens if we look up `mug`, `cup`, and `mug` in that order?
+
+```python
+ids = [token_id[w] for w in ["mug", "cup", "mug"]]
+print(E[ids].shape)
+# (3, 4)
+```
+
+I picked two distinct words and got three rows back. The first and last rows contain exactly the same four numbers. Keep those two rows in mind for the end of the post.
+
+## Let’s swap the IDs {#sec-demo}
+
+Open **Lookup** in the demo, select `mug`, and click **Swap IDs**. The ID for `mug` changes from 1 to 2, and the first value in the vector goes from 0.75 to −0.10. Which word had a vector that started with −0.10?
+
+```{=html}
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/embedding.html" data-title="Embedding — Lookup, vectors, and memory"></div>
+```
+
+Now click **Swap IDs and rows**. The ID for `mug` is still 2, but there’s our 0.75 again. We moved the contents of row 1 to row 2 along with the ID.
+
+![What we read for `mug` when we swap the IDs for `mug` and `motor`, then swap the corresponding rows as well.](images/lookup.en.svg){#fig-lookup width="100%" fig-alt="ID 1 returns a vector starting with 0.75. Swapping IDs alone returns the motor vector starting with −0.10. Swapping the rows too restores the original vector at ID 2."}
+
+I started out subtracting IDs because I wanted to know how close `cup` and `mug` were. We just doubled the gap between their IDs from 1 to 2 without changing either word’s vector. We could work out the displacement for the next ID in the robot example because we’d chosen the bin width and the order of the bins ourselves.
+
+::: {.callout-note title="Would swapping two rows be enough in a real model?"}
+
+So far, we’ve checked what the model reads on the way in. A language model also uses vocabulary IDs when it predicts the next token. To preserve its behavior after a swap, we’d have to check which token each output score belongs to and how we turn the resulting ID back into text.
+
+:::
+
+## What if we use one-hot encoding?
+
+Go back to the original table, where `mug` has ID 1. If you’ve worked on a classification problem, you may have written class 1 as `[0, 1, 0, 0, 0]`. Putting a 1 at the selected position and zeros everywhere else is called **one-hot encoding**.
+
+Our vector has five entries, and the matrix has five rows. What happens if we multiply the vector by the matrix? Let’s work out just the first column.
+
+$$
+0(0.80)+1(0.75)+0(-0.10)+0(0.10)+0(0.50)=0.75
+$$
+
+The same thing happens in every column. Only the value from the row we marked with a 1 survives.
+
+```python
+one_hot = np.array([0, 1, 0, 0, 0])
+print(np.array_equal(one_hot @ E, E[1]))
+# True
+```
+
+We got exactly the same result as the lookup. If the vocabulary has 128,000 entries, do we have to write down 127,999 zeros and do all those multiplications? We already know which row we want, so we can read it directly by index.
+
+If that’s all there is to it, I could just keep the NumPy array I made earlier. Why put this table inside a model we’re going to train?
+
+## Where did 0.75 come from?
+
+Take another look at what we read from row 1 for `mug`.
+
+$$
+E[1]=[0.75,\ 0.65,\ 0.10,\ 0.05]
+$$
+
+Why 0.75 for the first value? Does it tell us how big the handle is? How much water the mug holds?
+
+I picked 0.75 myself. I filled in the rows for `cup` and `mug` so they’d look alike. If we calculate a high similarity between them now, that won’t be much of a surprise.
+
+Does someone have to sit down and pick numbers for every word in a language model?
+
+When we train embeddings from scratch, we often start by filling the matrix with small random numbers. Then we adjust them as we train the model. The numbers we’ve been reading from the table are **trainable parameters**, just like the other weights in a neural network.
+
+## What changes in one training step?
+
+I wanted to work out by hand which of those four numbers would change and by how much. So I picked a simple task.
+
+When the input is `mug`, let’s add the first two entries to get a score and train the model to bring that score closer to 1. I chose just two entries so we could compare what happens to the ones we use and the ones we leave out. I also picked the target of 1 just for this example.
+
+What’s our score now?
+
+$$
+s = 0.75 + 0.65 = 1.40
+$$
+
+We’re 0.40 above the target. Which of the four values could we reduce to bring the score down?
+
+| Entry in the `mug` vector | Current value | Used in the score? |
+|:---|---:|:---:|
+| First | 0.75 | Yes |
+| Second | 0.65 | Yes |
+| Third | 0.10 | No |
+| Fourth | 0.05 | No |
+
+We could take the third entry all the way from 0.10 to zero and the score would still be 1.40. Reduce the first entry by 0.01 and the score goes down by 0.01. We get the same drop if we change just the second entry by that amount.
+
+How far should we move each one? Let’s define a **loss function** to measure how far the score $s$ is from the target. We’re counting both rows and columns from zero, so $E_{1,0}$ and $E_{1,1}$ are the first two entries in row 1.
+
+$$
+s=E_{1,0}+E_{1,1}, \qquad L=\frac{1}{2}(s-1)^2
+$$
+
+Our loss is $\frac{1}{2}(1.40-1)^2=0.08$. Which way should we move each entry to bring it down?
+
+The derivative of $L$ with respect to $s$ is $s-1$. As we just saw, changing either of the first two entries changes the score by exactly the same amount. So the two partial derivatives are equal.
+
+$$
+\frac{\partial L}{\partial E_{1,0}}
+=\frac{\partial L}{\partial E_{1,1}}
+=s-1=0.40
+$$
+
+Changing the third or fourth entry has no effect on the loss. Both of those derivatives are zero.
+
+Let’s take one step of **gradient descent**. For each entry, we multiply its derivative by the learning rate and subtract the result from the current value. With a learning rate of 0.1, the first two entries each go down by $0.1\times 0.40=0.04$.
+
+$$
+\begin{aligned}
+0.75 - 0.1 \times 0.40 &= 0.71 \\
+0.65 - 0.1 \times 0.40 &= 0.61
+\end{aligned}
+$$
+
+| | First | Second | Third | Fourth | Score | Loss |
+|:---|---:|---:|---:|---:|---:|---:|
+| Before | 0.75 | 0.65 | 0.10 | 0.05 | 1.40 | 0.0800 |
+| After | 0.71 | 0.61 | 0.10 | 0.05 | 1.32 | 0.0512 |
+
+Two drops of 0.04 bring the score down by 0.08. We’re a little closer to 1, and the loss has gone down too.
+
+Click **Reset** in the [demo](#sec-demo), then **Train once**. What’s the new ID for `mug`?
+
+It’s still 1. Earlier we changed the ID and got the same vector back. This time **we kept the ID and got a different vector**.
+
+Now that 0.75 has become 0.71, does the vector do a better job of capturing what a mug is?
+
+I paused training and tried putting each of these three vectors into row 1 by hand.
+
+| Vector for `mug` | Score | Loss |
+|:---|---:|---:|
+| `[0.75, 0.25, 0.10, 0.05]` | 1.00 | 0 |
+| `[0.50, 0.50, 0.10, 0.05]` | 1.00 | 0 |
+| `[0.20, 0.80, 0.10, 0.05]` | 1.00 | 0 |
+
+I can keep the first entry at 0.75 and get zero loss just by setting the second to 0.25. If the first is 0.20, the second can be 0.80. All we asked for was a sum of 1. **That objective alone can’t tell us what the first entry should be.** A lower loss on this task tells us very little about how well we’ve captured the meaning of `mug`.
+
+When we train a language model to predict the next token, the loss depends on how much probability the model assigned to the token that actually came next. Through **backpropagation**, we can work backward through the layers and compute gradients for the input embeddings too. How the vectors change over many sentences depends on the training data and the objective.
+
+What if we look at the whole vectors for `cup` and `mug` instead of trying to find a feature of a mug in one number?
+
+## How close are cup and mug?
+
+Go back to the table before training. This time, let’s subtract the vector for `mug` from the one for `cup`, column by column. We get $[0.05,-0.05,0,-0.05]$. Square each difference, add them up, and take the square root. That gives us the **Euclidean distance** between the two points, also called the $L_2$ distance.
+
+Another measure that comes up often with embeddings is **cosine similarity**. It tells us how closely the directions of two vectors line up. For vectors $a$ and $b$, we can calculate both measures as follows.
+
+$$
+d(a,b)=\lVert a-b\rVert_2,\qquad
+\cos\theta=\frac{a\cdot b}{\lVert a\rVert_2\lVert b\rVert_2}
+$$
+
+In the numerator of the cosine formula, the dot product multiplies corresponding entries and adds up the products. In the denominator, we multiply the lengths of the two vectors. Let’s try it on the original table.
+
+```python
+def compare(a, b):
+    distance = np.linalg.norm(a - b)
+    similarity = (a @ b) / (np.linalg.norm(a) * np.linalg.norm(b))
+    return round(float(distance), 4), round(float(similarity), 4)
+
+print(compare(E[0], E[1]))  # (0.0866, 0.9963)
+print(compare(E[1], E[2]))  # (1.4098, 0.1551)
+```
+
+If you use [SciPy’s `scipy.spatial.distance.cosine`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.cosine.html), keep an eye on the return value. The function gives you cosine **distance**. To get the **similarity** we computed above, use `1 - cosine(a, b)`.
+
+For `cup` and `mug`, we got 0.9963. The two vectors point in almost the same direction. If we got exactly 1, would the vectors be identical?
+
+Let’s make up two new vectors we can draw on a page. Take $[1,0]$ for the first and $[2,0]$ for the second.
+
+![The vectors point in the same direction, but their tips are one unit apart.](images/direction.en.svg){#fig-direction width="100%" fig-alt="Vectors of lengths 1 and 2 point to the right. Their cosine similarity is 1 and their Euclidean distance is 1. Turning the second vector 90 degrees changes the similarity to 0 and the distance to the square root of 5."}
+
+Open **Vectors** in the [demo](#sec-demo) and increase **Length of B** from 1 to 2. The tips move apart, but the cosine similarity stays at 1. Keep that length and set **Angle between vectors** to 90°. Now the tips are $\sqrt{5}$ units apart and the cosine similarity is 0.
+
+Finally, turn the length down to zero. The denominator is now zero, so the demo displays **Undefined**. A vector with no direction is a different case from two vectors at right angles.
+
+## Does a lower loss bring cup and mug closer together?
+
+One training step on `mug` brought the loss down from 0.0800 to 0.0512. Did it bring `mug` closer to `cup` too? Let’s keep `cup` fixed and try both versions of `mug`.
+
+```python
+mug_after = np.array([0.71, 0.61, 0.10, 0.05])
+
+print(compare(E[0], E[1]))       # (0.0866, 0.9963)
+print(compare(E[0], mug_after))  # (0.1034, 0.9964)
+```
+
+| | Loss | Euclidean distance | Cosine similarity |
+|:---|---:|---:|---:|
+| Before | 0.0800 | 0.0866 | 0.9963 |
+| After | 0.0512 | 0.1034 | 0.9964 |
+
+The loss went down, yet the tips of the vectors moved farther apart. Their directions lined up just a little better.
+
+Think back to what we asked the model to do. We wanted the first two entries of `mug` to add up to 1. The vector for `cup` never even appeared in the loss function. So when we train on sentences, what kind of task might bring words that appear in similar contexts closer together? We’ll come back to that with [Word2Vec](#sec-reading).
+
+## If we only read one row, how much memory do we need?
+
+In the last post, we wrote down `play` twice, `playing` once, and `stay` once. Three merges brought the token count for those four words down from 19 to 9. What happened to the vocabulary size?
+
+We started with nine letters. Adding `ay`, `pl`, and `play` brought us up to twelve entries. At four numbers per token, we went from storing $9\times4=36$ values to $12\times4=48$. The input got shorter, but the embedding matrix grew.
+
+Let’s try a larger example. With a vocabulary size $V$ of 128,000 and an embedding dimension $D$ of 4,096, a single lookup reads 4,096 values. At two bytes per value in FP16, that’s 8 KiB. How much memory would I need to put the whole table on the board?
+
+$$
+128{,}000\times4{,}096\times2
+=1{,}048{,}576{,}000\ \mathrm{bytes}
+$$
+
+Divide by $1024^2$ and we get exactly 1,000 MiB. Open **Memory** in the [demo](#sec-demo), select **128K × 4096**, and try changing **Data type**.
+
+| Data type | Bits per value | One row | Full matrix |
+|:---|---:|---:|---:|
+| FP32 | 32 | 16 KiB | 2,000 MiB |
+| FP16 / BF16 | 16 | 8 KiB | 1,000 MiB |
+| INT8 | 8 | 4 KiB | 500 MiB |
+| INT4 | 4 | 2 KiB | 250 MiB |
+
+Now keep the data type at FP16 and choose **256K × 4096**. If we double the vocabulary size, do we read twice as many values for one token? Try **128K × 8192** next to see what happens when we double only the embedding dimension.
+
+| Vocabulary size $V$ | Embedding dimension $D$ | One row | Full matrix |
+|---:|---:|---:|---:|
+| 128,000 | 4,096 | 8 KiB | 1,000 MiB |
+| 256,000 | 4,096 | 8 KiB | 2,000 MiB |
+| 128,000 | 8,192 | 16 KiB | 2,000 MiB |
+
+Doubling the vocabulary gives us twice as many rows. Doubling the embedding dimension gives us twice as many values per row. The full matrix takes 2,000 MiB either way, but a single token’s vector takes 8 KiB in one case and 16 KiB in the other.
+
+::: {.callout-note title="Can I get by with 250 MiB if I switch to INT4?"}
+
+The tables count only the space needed to store the embedding weights. For INT4, I assumed we pack two values into each byte. I left out quantization scales and zero points, padding for alignment, other layers, and memory needed at runtime. The row sizes also describe the stored weights. How much data actually moves and what data type the lookup returns depend on the implementation.
+
+:::
+
+## If the arm moves a little farther, does the vector change a little too?
+
+Let’s go back to token 5 on the robot arm. Using the rule from the last post, tokens 5, 6, and 7 decode to commands to move 3.75 mm, 6.25 mm, and 8.75 mm to the right.
+
+Suppose we feed those action tokens back into the model at the next step, looking up a row in an embedding matrix for each one. Would the vector most similar to the one for 5 be its next-door neighbor, 6?
+
+| Action ID | Decoded displacement | Example embedding |
+|---:|---:|:---|
+| 5 | 3.75 mm | $[1,0]$ |
+| 6 | 6.25 mm | $[0,1]$ |
+| 7 | 8.75 mm | $[2,0]$ |
+
+I made up these embeddings using the vectors from the demo. Of the two alternatives, 6 is closer to 5 in terms of displacement. But the cosine similarity between 5 and 6 is 0, while the similarity between 5 and 7 is 1.
+
+The lookup works just fine with these values. Numbering the bins in order of displacement puts no constraint on how the vectors have to line up during training.
+
+If I get a chance to look inside a model that uses action tokens, I’d like to pick out the tokens for motion along a single axis. I’d compare the similarities of pairs one bin apart with those of pairs two bins apart. If I made the same plot before and after training, would I see a pattern emerge?
+
+## Advanced Reading {#sec-reading}
+
+When we updated the vector for `mug`, I picked a target score of 1. Who gives us the right answers when we train on sentences?
+
+Cover up `mug` in `I poured coffee into the mug this morning.` You could use the surrounding words to guess what goes in the blank. Or I could give you just `mug` and ask which words appeared around it.
+
+Look at the arrows in Figure 1 of [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781) [@mikolov2013efficient]. The two Word2Vec architectures take opposite directions. Continuous Bag-of-Words (CBOW) predicts the center word from the surrounding words. Skip-gram predicts the surrounding words from the center word. In both cases, the sentence itself supplies the answers.
+
+Now replace `mug` with `cup`. With a wide enough context window, Skip-gram gets to practice predicting `coffee` and `into` from either word. Over many examples like this, learning to predict similar neighbors can bring the embeddings closer together.
+
+Could we use that 1,000 MiB table somewhere else in the model too? In Section 3.4 of [Attention Is All You Need](https://papers.nips.cc/paper/7181-attention-is-all-you-need) [@vaswani2017attention], the authors share one weight matrix across the input and output embeddings and the linear transformation just before softmax. On the way in, we use an ID to select one row. On the way out, we can take the dot product of the model’s vector with each row to get a score for every token. Think back to the swap between `mug` and `motor`. It’s worth checking where those IDs end up on both sides.
+
+In the last post we looked at RT-1 [@brohan2023rt1]. Its successor, [RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control](https://proceedings.mlr.press/v229/zitkovich23a.html) [@zitkovich2023rt2], discretizes robot actions and represents them as text tokens. This puts visual question answering and action prediction into a common format. Imagine showing the robot the same scene twice. First ask where the cup is, then ask it to pick up the cup. What would you give it as the target response in each case?
+
+## Takeaways
+
+I started by subtracting the IDs for `cup` and `mug` to see how closely related they were. We managed to change the IDs and still read the same vectors. Then we took one training step and read a different vector from the very same ID.
+
+There’s one question I left open when we looked up `mug` twice. This time, let’s give the arm two instructions.
+
+> Pick up the mug.
+
+> Put down the mug.
+
+Assume each word is one token and `mug` gets the same ID in both sentences. It’s even in the same position, fourth in both.
+
+In one case the arm has to lift the mug. In the other it has to set it down. Yet when we look up `mug`, we read exactly the same four numbers from the embedding matrix.
+
+As the model processes that vector, when does its representation of `mug` start to reflect the difference between `Pick up` and `Put down`?
+
+In the next post, we’ll follow that change through **self-attention**.

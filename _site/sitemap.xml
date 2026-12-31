@@ -2,350 +2,358 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://kcsgoodboy.github.io/ko/activities.html</loc>
-    <lastmod>2026-12-31T04:06:50.307Z</lastmod>
+    <lastmod>2026-12-31T07:33:48.939Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/quantgate/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.493Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.118Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/reward-learning-dryer/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.501Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.126Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/phail-two-policies/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.487Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.113Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/qnx-robot-head/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.491Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.116Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/data-driven-rl-washing-machines/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.474Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.100Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/about.html</loc>
-    <lastmod>2026-12-31T04:06:50.307Z</lastmod>
+    <lastmod>2026-12-31T07:33:48.939Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/posts/2025-12-29_retrospective_of_2025/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.358Z</lastmod>
+    <lastmod>2026-12-31T07:33:48.989Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/posts/2026-03-19_RL_for_LLMs_Preference_Optimization/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.431Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.059Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/posts/2026-03-24_Model_Based_RL/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.442Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-01-23_Transfer_learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.366Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-10_Q_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.401Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2025-08-07_Particle_Tachyon_Unboxing/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.323Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-01-20_Multi-task_learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.360Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-20_Non_Parametric_Few_Shot_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.408Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2025-08-14_Introduction_to_On_Device_AI/post.ko.html</loc>
-    <lastmod>2026-12-31T04:06:50.353Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-23_Coralboard_Environment_Setup/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.443Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-23_Distribution_shift/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.445Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-29_Moving_Average/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.456Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-23_Offline_RL/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.414Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-01-28_Actor_Critic_Methods/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.372Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.315Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/blog.html</loc>
-    <lastmod>2026-12-31T04:06:50.308Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-03-10_Reward_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.425Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-03_Off_Policy_Actor_Critic_Methods/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.387Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2025-07-31_Vibe_Coding_Success_Fail/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.317Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-30_Perfect_Accuracy/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.458Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-02_Black_Box_Meta_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.382Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-30_Tokenization/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.459Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2025-07-28_taylor_expansion/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.315Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-28_Group_Reward_Advantage/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.452Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-29_Position_Bias/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.457Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.447Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-28_Latency/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.454Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.069Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-09_Optimization_Based_Meta_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.395Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.024Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-28_Latency/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.078Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-24_Coralboard_First_Inference/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.072Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-29_Position_Bias/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.081Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-28_Group_Reward_Advantage/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.076Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2025-07-28_taylor_expansion/post.html</loc>
+    <lastmod>2026-12-31T07:33:48.947Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-30_Tokenization/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.083Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-02_Black_Box_Meta_Learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.012Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-30_Perfect_Accuracy/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.082Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2025-07-31_Vibe_Coding_Success_Fail/post.html</loc>
+    <lastmod>2026-12-31T07:33:48.948Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-03_Off_Policy_Actor_Critic_Methods/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.017Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-03-10_Reward_Learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.053Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/blog.html</loc>
+    <lastmod>2026-12-31T07:33:48.939Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/index.html</loc>
+    <lastmod>2026-12-31T07:33:48.946Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-01-28_Actor_Critic_Methods/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.003Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-23_Offline_RL/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.042Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-29_Moving_Average/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.081Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-23_Distribution_shift/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.072Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-23_Coralboard_Environment_Setup/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.070Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2025-08-14_Introduction_to_On_Device_AI/post.ko.html</loc>
+    <lastmod>2026-12-31T07:33:48.984Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-20_Non_Parametric_Few_Shot_Learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.036Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-01-20_Multi-task_learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:48.990Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2025-08-07_Particle_Tachyon_Unboxing/post.html</loc>
+    <lastmod>2026-12-31T07:33:48.955Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-02-10_Q_Learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.030Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-01-23_Transfer_learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:48.997Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-31-Embedding/post.html</loc>
+    <lastmod>2026-12-31T07:33:49.085Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-31_Task_Difficulty/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.460Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.086Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/posts/2026-12-24_Data_Leakage/post.html</loc>
-    <lastmod>2026-12-31T04:06:50.449Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.074Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/publications.html</loc>
-    <lastmod>2026-12-31T04:06:50.502Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.126Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects.html</loc>
-    <lastmod>2026-12-31T04:06:50.502Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.126Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/paired-task-audits-on-device/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.484Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.109Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/neurips-2026-rl-reproductions/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.482Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.107Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/lablens/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.481Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.106Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/edgegate/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.476Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.102Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/ko/projects/ghostlab/index.html</loc>
-    <lastmod>2026-12-31T04:06:50.478Z</lastmod>
+    <lastmod>2026-12-31T07:33:49.103Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/activities.html</loc>
-    <lastmod>2026-12-31T04:06:10.178Z</lastmod>
+    <lastmod>2026-12-31T07:33:07.845Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/quantgate/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.375Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.064Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/reward-learning-dryer/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.385Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.076Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/phail-two-policies/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.369Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.056Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/qnx-robot-head/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.373Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.061Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/data-driven-rl-washing-machines/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.354Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.036Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/about.html</loc>
-    <lastmod>2026-12-31T04:06:10.178Z</lastmod>
+    <lastmod>2026-12-31T07:33:07.845Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/posts/2025-12-29_retrospective_of_2025/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.231Z</lastmod>
+    <lastmod>2026-12-31T07:33:07.899Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/posts/2026-03-19_RL_for_LLMs_Preference_Optimization/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.310Z</lastmod>
+    <lastmod>2026-12-31T07:33:07.981Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/posts/2026-03-24_Model_Based_RL/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.321Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-01-23_Transfer_learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.239Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-02-10_Q_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.275Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-12-29_Position_Bias/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.335Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-12-28_Group_Reward_Advantage/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.330Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2025-07-28_taylor_expansion/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.187Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-12-30_Tokenization/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.338Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-02-02_Black_Box_Meta_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.255Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-12-30_Perfect_Accuracy/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.336Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2025-07-31_Vibe_Coding_Success_Fail/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.188Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-02-03_Off_Policy_Actor_Critic_Methods/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.261Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-03-10_Reward_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.303Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/blog.html</loc>
-    <lastmod>2026-12-31T04:06:10.179Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.186Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-01-28_Actor_Critic_Methods/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.245Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-02-23_Offline_RL/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.290Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-12-29_Moving_Average/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.335Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.325Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-12-23_Coralboard_Environment_Setup/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.322Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2025-08-14_Introduction_to_On_Device_AI/post.ko.html</loc>
-    <lastmod>2026-12-31T04:06:10.225Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-02-20_Non_Parametric_Few_Shot_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.283Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-01-20_Multi-task_learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.232Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.325Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kcsgoodboy.github.io/posts/2026-12-28_Latency/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.332Z</lastmod>
+    <lastmod>2026-12-31T07:33:07.993Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/posts/2026-02-09_Optimization_Based_Meta_Learning/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.269Z</lastmod>
+    <lastmod>2026-12-31T07:33:07.938Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-28_Latency/post.html</loc>
+    <lastmod>2026-12-31T07:33:08.007Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-24_Coralboard_First_Inference/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.997Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-01-20_Multi-task_learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.900Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-02-20_Non_Parametric_Few_Shot_Learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.954Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2025-08-14_Introduction_to_On_Device_AI/post.ko.html</loc>
+    <lastmod>2026-12-31T07:33:07.893Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-23_Coralboard_Environment_Setup/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.994Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-23_Distribution_shift/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.997Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-29_Moving_Average/post.html</loc>
+    <lastmod>2026-12-31T07:33:08.010Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-02-23_Offline_RL/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.961Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-01-28_Actor_Critic_Methods/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.915Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/index.html</loc>
+    <lastmod>2026-12-31T07:33:07.853Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/blog.html</loc>
+    <lastmod>2026-12-31T07:33:07.845Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-03-10_Reward_Learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.974Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-02-03_Off_Policy_Actor_Critic_Methods/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.930Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2025-07-31_Vibe_Coding_Success_Fail/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.855Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-30_Perfect_Accuracy/post.html</loc>
+    <lastmod>2026-12-31T07:33:08.012Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-02-02_Black_Box_Meta_Learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.924Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-30_Tokenization/post.html</loc>
+    <lastmod>2026-12-31T07:33:08.013Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2025-07-28_taylor_expansion/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.854Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-28_Group_Reward_Advantage/post.html</loc>
+    <lastmod>2026-12-31T07:33:08.004Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-29_Position_Bias/post.html</loc>
+    <lastmod>2026-12-31T07:33:08.010Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-02-10_Q_Learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.945Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-01-23_Transfer_learning/post.html</loc>
+    <lastmod>2026-12-31T07:33:07.908Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kcsgoodboy.github.io/posts/2026-12-31-Embedding/post.html</loc>
+    <lastmod>2026-12-31T07:33:08.016Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/posts/2026-12-31_Task_Difficulty/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.338Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.017Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/posts/2026-12-24_Data_Leakage/post.html</loc>
-    <lastmod>2026-12-31T04:06:10.327Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.001Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/publications.html</loc>
-    <lastmod>2026-12-31T04:06:10.385Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.077Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects.html</loc>
-    <lastmod>2026-12-31T04:06:10.385Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.077Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/paired-task-audits-on-device/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.364Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.050Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/neurips-2026-rl-reproductions/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.362Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.047Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/lablens/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.361Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.046Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/edgegate/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.356Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.039Z</lastmod>
   </url>
   <url>
     <loc>https://kcsgoodboy.github.io/projects/ghostlab/index.html</loc>
-    <lastmod>2026-12-31T04:06:10.358Z</lastmod>
+    <lastmod>2026-12-31T07:33:08.041Z</lastmod>
   </url>
 </urlset>

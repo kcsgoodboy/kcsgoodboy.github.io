@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-31-Embedding/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-31-Embedding/post.ko.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="dcterms.date" content="2026-12-31">
+<meta name="description" content="If cup is 0, mug is 1, and motor is 2, both neighbors are one step away from mug. What happens when we look up the three vectors and measure how far apart they are?">
+<title>Embedding — How Does a Token ID Become a Vector? – Chan’s Research Note</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="../../assets/js/torque-demo.js"></script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Embedding — How Does a Token ID Become a Vector? – Chan’s Research Note">
+<meta property="og:description" content="If cup is 0, mug is 1, and motor is 2, both neighbors are one step away from mug. What happens when we look up the three vectors and measure how far apart they are?">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-31-Embedding/images/embedding-cover.png">
+<meta property="og:site_name" content="Chan's Research Note">
+<meta property="og:image:height" content="941">
+<meta property="og:image:width" content="1672">
+<meta name="twitter:title" content="Embedding — How Does a Token ID Become a Vector? – Chan’s Research Note">
+<meta name="twitter:description" content="If cup is 0, mug is 1, and motor is 2, both neighbors are one step away from mug. What happens when we look up the three vectors and measure how far apart they are?">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-31-Embedding/images/embedding-cover.png">
+<meta name="twitter:image-height" content="941">
+<meta name="twitter:image-width" content="1672">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chan’s Research Note</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> English</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/ko/posts/2026-12-31-Embedding/post.html" id="language-link-ko">한국어</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">Activities</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Embedding — How Does a Token ID Become a Vector?</h1>
+            <p class="subtitle lead">From Tokens to Torque</p>
+                  <div>
+        <div class="description">
+          If cup is 0, mug is 1, and motor is 2, both neighbors are one step away from mug. What happens when we look up the three vectors and measure how far apart they are?
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">From Tokens to Torque</div>
+                <div class="quarto-category">LLM</div>
+                <div class="quarto-category">Robotics</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliation</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 31, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#resources" id="toc-resources" class="nav-link active" data-scroll-target="#resources">Resources</a></li>
+  <li><a href="#are-cup-and-mug-one-unit-apart" id="toc-are-cup-and-mug-one-unit-apart" class="nav-link" data-scroll-target="#are-cup-and-mug-one-unit-apart">Are cup and mug one unit apart?</a></li>
+  <li><a href="#what-were-we-keeping-at-id-1" id="toc-what-were-we-keeping-at-id-1" class="nav-link" data-scroll-target="#what-were-we-keeping-at-id-1">What were we keeping at ID 1?</a></li>
+  <li><a href="#sec-demo" id="toc-sec-demo" class="nav-link" data-scroll-target="#sec-demo">Let’s swap the IDs</a></li>
+  <li><a href="#what-if-we-use-one-hot-encoding" id="toc-what-if-we-use-one-hot-encoding" class="nav-link" data-scroll-target="#what-if-we-use-one-hot-encoding">What if we use one-hot encoding?</a></li>
+  <li><a href="#where-did-0.75-come-from" id="toc-where-did-0.75-come-from" class="nav-link" data-scroll-target="#where-did-0.75-come-from">Where did 0.75 come from?</a></li>
+  <li><a href="#what-changes-in-one-training-step" id="toc-what-changes-in-one-training-step" class="nav-link" data-scroll-target="#what-changes-in-one-training-step">What changes in one training step?</a></li>
+  <li><a href="#how-close-are-cup-and-mug" id="toc-how-close-are-cup-and-mug" class="nav-link" data-scroll-target="#how-close-are-cup-and-mug">How close are cup and mug?</a></li>
+  <li><a href="#does-a-lower-loss-bring-cup-and-mug-closer-together" id="toc-does-a-lower-loss-bring-cup-and-mug-closer-together" class="nav-link" data-scroll-target="#does-a-lower-loss-bring-cup-and-mug-closer-together">Does a lower loss bring cup and mug closer together?</a></li>
+  <li><a href="#if-we-only-read-one-row-how-much-memory-do-we-need" id="toc-if-we-only-read-one-row-how-much-memory-do-we-need" class="nav-link" data-scroll-target="#if-we-only-read-one-row-how-much-memory-do-we-need">If we only read one row, how much memory do we need?</a></li>
+  <li><a href="#if-the-arm-moves-a-little-farther-does-the-vector-change-a-little-too" id="toc-if-the-arm-moves-a-little-farther-does-the-vector-change-a-little-too" class="nav-link" data-scroll-target="#if-the-arm-moves-a-little-farther-does-the-vector-change-a-little-too">If the arm moves a little farther, does the vector change a little too?</a></li>
+  <li><a href="#sec-reading" id="toc-sec-reading" class="nav-link" data-scroll-target="#sec-reading">Advanced Reading</a></li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="resources" class="level3"><h3 class="anchored" data-anchor-id="resources">Resources</h3>
+<ul>
+<li><a href="../2026-12-30_Tokenization/post.html">Previous post · Tokenization</a></li>
+<li><a href="#sec-demo">Interactive demo</a></li>
+<li><a href="#sec-reading">Related papers and further reading</a></li>
+</ul></section><section id="are-cup-and-mug-one-unit-apart" class="level2"><h2 class="anchored" data-anchor-id="are-cup-and-mug-one-unit-apart">Are cup and mug one unit apart?</h2>
+<p>In the last post, we turned a command to move the arm 3.7 mm to the right into token 5. When we decoded it, we got 3.75 mm. How far would token 6 tell the arm to move?</p>
+<p>We divided the range into equal bins and numbered them in order of increasing displacement. Each bin was 2.5 mm wide, so we can add 2.5 mm to 3.75 mm and get 6.25 mm for token 6.</p>
+<p>Then I tried the same reasoning with the three words at the end of the last post.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Token</th>
+<th style="text-align: right;">ID</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>cup</code></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>mug</code></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>motor</code></td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<p>From <code>mug</code>, take one step to the left and you’re at <code>cup</code>. Take one step to the right and you’re at <code>motor</code>. Going by the IDs, both are equally close. Would you say a mug has as much in common with a motor as it does with a cup?</p>
+<p>Let’s swap the IDs for <code>mug</code> and <code>motor</code>. Now there’s a motor between the cup and the mug. Did the cup and the mug just get a little less alike?</p>
+</section><section id="what-were-we-keeping-at-id-1" class="level2"><h2 class="anchored" data-anchor-id="what-were-we-keeping-at-id-1">What were we keeping at ID 1?</h2>
+<p>Suppose I’m logging sensor readings from a robot arm. I put the time in the first column, motor speed in the second, and current in the third.</p>
+<p>One day I swap the columns for speed and current. What happens if my plotting code still reads the second column? I’ll get a perfectly good plot of the current when I meant to plot motor speed.</p>
+<p>What if the token IDs we just swapped were also telling us where to read a value?</p>
+<p>Let’s agree that when we see <code>mug</code>, we’ll read row 1 of the table below. I’ve added <code>robot</code> and <code>water</code> and made up four numbers for each row. For this example, we’ll assume each of the five words is a single token.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: right;">ID</th>
+<th style="text-align: left;">Token</th>
+<th style="text-align: right;">First</th>
+<th style="text-align: right;">Second</th>
+<th style="text-align: right;">Third</th>
+<th style="text-align: right;">Fourth</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: left;"><code>cup</code></td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;"><code>mug</code></td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;"><code>motor</code></td>
+<td style="text-align: right;">−0.10</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.70</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;"><code>robot</code></td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">0.65</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;"><code>water</code></td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">−0.10</td>
+<td style="text-align: right;">0.20</td>
+</tr>
+</tbody>
+</table>
+<p>Here’s how I’d write that in Python.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>tokens <span class="op">=</span> [<span class="st">"cup"</span>, <span class="st">"mug"</span>, <span class="st">"motor"</span>, <span class="st">"robot"</span>, <span class="st">"water"</span>]</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>token_id <span class="op">=</span> {word: i <span class="cf">for</span> i, word <span class="kw">in</span> <span class="bu">enumerate</span>(tokens)}</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> np.array([</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    [ <span class="fl">0.80</span>, <span class="fl">0.60</span>,  <span class="fl">0.10</span>, <span class="fl">0.00</span>],</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    [ <span class="fl">0.75</span>, <span class="fl">0.65</span>,  <span class="fl">0.10</span>, <span class="fl">0.05</span>],</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    [<span class="op">-</span><span class="fl">0.10</span>, <span class="fl">0.20</span>,  <span class="fl">0.90</span>, <span class="fl">0.70</span>],</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    [ <span class="fl">0.10</span>, <span class="fl">0.30</span>,  <span class="fl">0.85</span>, <span class="fl">0.65</span>],</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    [ <span class="fl">0.50</span>, <span class="fl">0.70</span>, <span class="op">-</span><span class="fl">0.10</span>, <span class="fl">0.20</span>],</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(E[token_id[<span class="st">"mug"</span>]])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># [0.75 0.65 0.1  0.05]</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The four numbers we read for <code>mug</code> form a vector. We call the vector associated with a token its <strong>embedding</strong>. In the code above, <code>E</code> is the <strong>embedding matrix</strong>. Using a token ID to read the corresponding row is an <strong>embedding lookup</strong>.</p>
+<p>When we set up the sensor log, we decided what each column would record. With a learned embedding, we usually don’t decide in advance that the first column should tell us how big the cup is and the second whether it has a handle. So where do the numbers come from? I’ll come back to that in a moment.</p>
+<p>What happens if we look up <code>mug</code>, <code>cup</code>, and <code>mug</code> in that order?</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ids <span class="op">=</span> [token_id[w] <span class="cf">for</span> w <span class="kw">in</span> [<span class="st">"mug"</span>, <span class="st">"cup"</span>, <span class="st">"mug"</span>]]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(E[ids].shape)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># (3, 4)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>I picked two distinct words and got three rows back. The first and last rows contain exactly the same four numbers. Keep those two rows in mind for the end of the post.</p>
+</section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">Let’s swap the IDs</h2>
+<p>Open <strong>Lookup</strong> in the demo, select <code>mug</code>, and click <strong>Swap IDs</strong>. The ID for <code>mug</code> changes from 1 to 2, and the first value in the vector goes from 0.75 to −0.10. Which word had a vector that started with −0.10?</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-tokens-to-torque/embedding.html" data-title="Embedding — Lookup, vectors, and memory"></div>
+<p>Now click <strong>Swap IDs and rows</strong>. The ID for <code>mug</code> is still 2, but there’s our 0.75 again. We moved the contents of row 1 to row 2 along with the ID.</p>
+<div id="fig-lookup" class="quarto-float quarto-figure quarto-figure-center anchored" alt="ID 1 returns a vector starting with 0.75. Swapping IDs alone returns the motor vector starting with −0.10. Swapping the rows too restores the original vector at ID 2.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-lookup-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/lookup.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1: What we read for mug when we swap the IDs for mug and motor, then swap the corresponding rows as well."><img src="images/lookup.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="ID 1 returns a vector starting with 0.75. Swapping IDs alone returns the motor vector starting with −0.10. Swapping the rows too restores the original vector at ID 2."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lookup-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: What we read for <code>mug</code> when we swap the IDs for <code>mug</code> and <code>motor</code>, then swap the corresponding rows as well.
+</figcaption></figure>
+</div>
+<p>I started out subtracting IDs because I wanted to know how close <code>cup</code> and <code>mug</code> were. We just doubled the gap between their IDs from 1 to 2 without changing either word’s vector. We could work out the displacement for the next ID in the robot example because we’d chosen the bin width and the order of the bins ourselves.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Would swapping two rows be enough in a real model?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Would swapping two rows be enough in a real model?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>So far, we’ve checked what the model reads on the way in. A language model also uses vocabulary IDs when it predicts the next token. To preserve its behavior after a swap, we’d have to check which token each output score belongs to and how we turn the resulting ID back into text.</p>
+</div>
+</div>
+</section><section id="what-if-we-use-one-hot-encoding" class="level2"><h2 class="anchored" data-anchor-id="what-if-we-use-one-hot-encoding">What if we use one-hot encoding?</h2>
+<p>Go back to the original table, where <code>mug</code> has ID 1. If you’ve worked on a classification problem, you may have written class 1 as <code>[0, 1, 0, 0, 0]</code>. Putting a 1 at the selected position and zeros everywhere else is called <strong>one-hot encoding</strong>.</p>
+<p>Our vector has five entries, and the matrix has five rows. What happens if we multiply the vector by the matrix? Let’s work out just the first column.</p>
+<p><span class="math display">\[
+0(0.80)+1(0.75)+0(-0.10)+0(0.10)+0(0.50)=0.75
+\]</span></p>
+<p>The same thing happens in every column. Only the value from the row we marked with a 1 survives.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>one_hot <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.array_equal(one_hot <span class="op">@</span> E, E[<span class="dv">1</span>]))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># True</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>We got exactly the same result as the lookup. If the vocabulary has 128,000 entries, do we have to write down 127,999 zeros and do all those multiplications? We already know which row we want, so we can read it directly by index.</p>
+<p>If that’s all there is to it, I could just keep the NumPy array I made earlier. Why put this table inside a model we’re going to train?</p>
+</section><section id="where-did-0.75-come-from" class="level2"><h2 class="anchored" data-anchor-id="where-did-0.75-come-from">Where did 0.75 come from?</h2>
+<p>Take another look at what we read from row 1 for <code>mug</code>.</p>
+<p><span class="math display">\[
+E[1]=[0.75,\ 0.65,\ 0.10,\ 0.05]
+\]</span></p>
+<p>Why 0.75 for the first value? Does it tell us how big the handle is? How much water the mug holds?</p>
+<p>I picked 0.75 myself. I filled in the rows for <code>cup</code> and <code>mug</code> so they’d look alike. If we calculate a high similarity between them now, that won’t be much of a surprise.</p>
+<p>Does someone have to sit down and pick numbers for every word in a language model?</p>
+<p>When we train embeddings from scratch, we often start by filling the matrix with small random numbers. Then we adjust them as we train the model. The numbers we’ve been reading from the table are <strong>trainable parameters</strong>, just like the other weights in a neural network.</p>
+</section><section id="what-changes-in-one-training-step" class="level2"><h2 class="anchored" data-anchor-id="what-changes-in-one-training-step">What changes in one training step?</h2>
+<p>I wanted to work out by hand which of those four numbers would change and by how much. So I picked a simple task.</p>
+<p>When the input is <code>mug</code>, let’s add the first two entries to get a score and train the model to bring that score closer to 1. I chose just two entries so we could compare what happens to the ones we use and the ones we leave out. I also picked the target of 1 just for this example.</p>
+<p>What’s our score now?</p>
+<p><span class="math display">\[
+s = 0.75 + 0.65 = 1.40
+\]</span></p>
+<p>We’re 0.40 above the target. Which of the four values could we reduce to bring the score down?</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Entry in the <code>mug</code> vector</th>
+<th style="text-align: right;">Current value</th>
+<th style="text-align: center;">Used in the score?</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">First</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Second</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Third</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fourth</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: center;">No</td>
+</tr>
+</tbody>
+</table>
+<p>We could take the third entry all the way from 0.10 to zero and the score would still be 1.40. Reduce the first entry by 0.01 and the score goes down by 0.01. We get the same drop if we change just the second entry by that amount.</p>
+<p>How far should we move each one? Let’s define a <strong>loss function</strong> to measure how far the score <span class="math inline">\(s\)</span> is from the target. We’re counting both rows and columns from zero, so <span class="math inline">\(E_{1,0}\)</span> and <span class="math inline">\(E_{1,1}\)</span> are the first two entries in row 1.</p>
+<p><span class="math display">\[
+s=E_{1,0}+E_{1,1}, \qquad L=\frac{1}{2}(s-1)^2
+\]</span></p>
+<p>Our loss is <span class="math inline">\(\frac{1}{2}(1.40-1)^2=0.08\)</span>. Which way should we move each entry to bring it down?</p>
+<p>The derivative of <span class="math inline">\(L\)</span> with respect to <span class="math inline">\(s\)</span> is <span class="math inline">\(s-1\)</span>. As we just saw, changing either of the first two entries changes the score by exactly the same amount. So the two partial derivatives are equal.</p>
+<p><span class="math display">\[
+\frac{\partial L}{\partial E_{1,0}}
+=\frac{\partial L}{\partial E_{1,1}}
+=s-1=0.40
+\]</span></p>
+<p>Changing the third or fourth entry has no effect on the loss. Both of those derivatives are zero.</p>
+<p>Let’s take one step of <strong>gradient descent</strong>. For each entry, we multiply its derivative by the learning rate and subtract the result from the current value. With a learning rate of 0.1, the first two entries each go down by <span class="math inline">\(0.1\times 0.40=0.04\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+0.75 - 0.1 \times 0.40 &amp;= 0.71 \\
+0.65 - 0.1 \times 0.40 &amp;= 0.61
+\end{aligned}
+\]</span></p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">First</th>
+<th style="text-align: right;">Second</th>
+<th style="text-align: right;">Third</th>
+<th style="text-align: right;">Fourth</th>
+<th style="text-align: right;">Score</th>
+<th style="text-align: right;">Loss</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Before</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">0.0800</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">After</td>
+<td style="text-align: right;">0.71</td>
+<td style="text-align: right;">0.61</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">1.32</td>
+<td style="text-align: right;">0.0512</td>
+</tr>
+</tbody>
+</table>
+<p>Two drops of 0.04 bring the score down by 0.08. We’re a little closer to 1, and the loss has gone down too.</p>
+<p>Click <strong>Reset</strong> in the <a href="#sec-demo">demo</a>, then <strong>Train once</strong>. What’s the new ID for <code>mug</code>?</p>
+<p>It’s still 1. Earlier we changed the ID and got the same vector back. This time <strong>we kept the ID and got a different vector</strong>.</p>
+<p>Now that 0.75 has become 0.71, does the vector do a better job of capturing what a mug is?</p>
+<p>I paused training and tried putting each of these three vectors into row 1 by hand.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Vector for <code>mug</code>
+</th>
+<th style="text-align: right;">Score</th>
+<th style="text-align: right;">Loss</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>[0.75, 0.25, 0.10, 0.05]</code></td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>[0.50, 0.50, 0.10, 0.05]</code></td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>[0.20, 0.80, 0.10, 0.05]</code></td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>I can keep the first entry at 0.75 and get zero loss just by setting the second to 0.25. If the first is 0.20, the second can be 0.80. All we asked for was a sum of 1. <strong>That objective alone can’t tell us what the first entry should be.</strong> A lower loss on this task tells us very little about how well we’ve captured the meaning of <code>mug</code>.</p>
+<p>When we train a language model to predict the next token, the loss depends on how much probability the model assigned to the token that actually came next. Through <strong>backpropagation</strong>, we can work backward through the layers and compute gradients for the input embeddings too. How the vectors change over many sentences depends on the training data and the objective.</p>
+<p>What if we look at the whole vectors for <code>cup</code> and <code>mug</code> instead of trying to find a feature of a mug in one number?</p>
+</section><section id="how-close-are-cup-and-mug" class="level2"><h2 class="anchored" data-anchor-id="how-close-are-cup-and-mug">How close are cup and mug?</h2>
+<p>Go back to the table before training. This time, let’s subtract the vector for <code>mug</code> from the one for <code>cup</code>, column by column. We get <span class="math inline">\([0.05,-0.05,0,-0.05]\)</span>. Square each difference, add them up, and take the square root. That gives us the <strong>Euclidean distance</strong> between the two points, also called the <span class="math inline">\(L_2\)</span> distance.</p>
+<p>Another measure that comes up often with embeddings is <strong>cosine similarity</strong>. It tells us how closely the directions of two vectors line up. For vectors <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>, we can calculate both measures as follows.</p>
+<p><span class="math display">\[
+d(a,b)=\lVert a-b\rVert_2,\qquad
+\cos\theta=\frac{a\cdot b}{\lVert a\rVert_2\lVert b\rVert_2}
+\]</span></p>
+<p>In the numerator of the cosine formula, the dot product multiplies corresponding entries and adds up the products. In the denominator, we multiply the lengths of the two vectors. Let’s try it on the original table.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compare(a, b):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    distance <span class="op">=</span> np.linalg.norm(a <span class="op">-</span> b)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    similarity <span class="op">=</span> (a <span class="op">@</span> b) <span class="op">/</span> (np.linalg.norm(a) <span class="op">*</span> np.linalg.norm(b))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">round</span>(<span class="bu">float</span>(distance), <span class="dv">4</span>), <span class="bu">round</span>(<span class="bu">float</span>(similarity), <span class="dv">4</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(compare(E[<span class="dv">0</span>], E[<span class="dv">1</span>]))  <span class="co"># (0.0866, 0.9963)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(compare(E[<span class="dv">1</span>], E[<span class="dv">2</span>]))  <span class="co"># (1.4098, 0.1551)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>If you use <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.cosine.html">SciPy’s <code>scipy.spatial.distance.cosine</code></a>, keep an eye on the return value. The function gives you cosine <strong>distance</strong>. To get the <strong>similarity</strong> we computed above, use <code>1 - cosine(a, b)</code>.</p>
+<p>For <code>cup</code> and <code>mug</code>, we got 0.9963. The two vectors point in almost the same direction. If we got exactly 1, would the vectors be identical?</p>
+<p>Let’s make up two new vectors we can draw on a page. Take <span class="math inline">\([1,0]\)</span> for the first and <span class="math inline">\([2,0]\)</span> for the second.</p>
+<div id="fig-direction" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Vectors of lengths 1 and 2 point to the right. Their cosine similarity is 1 and their Euclidean distance is 1. Turning the second vector 90 degrees changes the similarity to 0 and the distance to the square root of 5.">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-direction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/direction.en.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2: The vectors point in the same direction, but their tips are one unit apart."><img src="images/direction.en.svg" class="img-fluid figure-img" style="width:100.0%" alt="Vectors of lengths 1 and 2 point to the right. Their cosine similarity is 1 and their Euclidean distance is 1. Turning the second vector 90 degrees changes the similarity to 0 and the distance to the square root of 5."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-direction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 2: The vectors point in the same direction, but their tips are one unit apart.
+</figcaption></figure>
+</div>
+<p>Open <strong>Vectors</strong> in the <a href="#sec-demo">demo</a> and increase <strong>Length of B</strong> from 1 to 2. The tips move apart, but the cosine similarity stays at 1. Keep that length and set <strong>Angle between vectors</strong> to 90°. Now the tips are <span class="math inline">\(\sqrt{5}\)</span> units apart and the cosine similarity is 0.</p>
+<p>Finally, turn the length down to zero. The denominator is now zero, so the demo displays <strong>Undefined</strong>. A vector with no direction is a different case from two vectors at right angles.</p>
+</section><section id="does-a-lower-loss-bring-cup-and-mug-closer-together" class="level2"><h2 class="anchored" data-anchor-id="does-a-lower-loss-bring-cup-and-mug-closer-together">Does a lower loss bring cup and mug closer together?</h2>
+<p>One training step on <code>mug</code> brought the loss down from 0.0800 to 0.0512. Did it bring <code>mug</code> closer to <code>cup</code> too? Let’s keep <code>cup</code> fixed and try both versions of <code>mug</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>mug_after <span class="op">=</span> np.array([<span class="fl">0.71</span>, <span class="fl">0.61</span>, <span class="fl">0.10</span>, <span class="fl">0.05</span>])</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(compare(E[<span class="dv">0</span>], E[<span class="dv">1</span>]))       <span class="co"># (0.0866, 0.9963)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(compare(E[<span class="dv">0</span>], mug_after))  <span class="co"># (0.1034, 0.9964)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Loss</th>
+<th style="text-align: right;">Euclidean distance</th>
+<th style="text-align: right;">Cosine similarity</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Before</td>
+<td style="text-align: right;">0.0800</td>
+<td style="text-align: right;">0.0866</td>
+<td style="text-align: right;">0.9963</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">After</td>
+<td style="text-align: right;">0.0512</td>
+<td style="text-align: right;">0.1034</td>
+<td style="text-align: right;">0.9964</td>
+</tr>
+</tbody>
+</table>
+<p>The loss went down, yet the tips of the vectors moved farther apart. Their directions lined up just a little better.</p>
+<p>Think back to what we asked the model to do. We wanted the first two entries of <code>mug</code> to add up to 1. The vector for <code>cup</code> never even appeared in the loss function. So when we train on sentences, what kind of task might bring words that appear in similar contexts closer together? We’ll come back to that with <a href="#sec-reading">Word2Vec</a>.</p>
+</section><section id="if-we-only-read-one-row-how-much-memory-do-we-need" class="level2"><h2 class="anchored" data-anchor-id="if-we-only-read-one-row-how-much-memory-do-we-need">If we only read one row, how much memory do we need?</h2>
+<p>In the last post, we wrote down <code>play</code> twice, <code>playing</code> once, and <code>stay</code> once. Three merges brought the token count for those four words down from 19 to 9. What happened to the vocabulary size?</p>
+<p>We started with nine letters. Adding <code>ay</code>, <code>pl</code>, and <code>play</code> brought us up to twelve entries. At four numbers per token, we went from storing <span class="math inline">\(9\times4=36\)</span> values to <span class="math inline">\(12\times4=48\)</span>. The input got shorter, but the embedding matrix grew.</p>
+<p>Let’s try a larger example. With a vocabulary size <span class="math inline">\(V\)</span> of 128,000 and an embedding dimension <span class="math inline">\(D\)</span> of 4,096, a single lookup reads 4,096 values. At two bytes per value in FP16, that’s 8 KiB. How much memory would I need to put the whole table on the board?</p>
+<p><span class="math display">\[
+128{,}000\times4{,}096\times2
+=1{,}048{,}576{,}000\ \mathrm{bytes}
+\]</span></p>
+<p>Divide by <span class="math inline">\(1024^2\)</span> and we get exactly 1,000 MiB. Open <strong>Memory</strong> in the <a href="#sec-demo">demo</a>, select <strong>128K × 4096</strong>, and try changing <strong>Data type</strong>.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Data type</th>
+<th style="text-align: right;">Bits per value</th>
+<th style="text-align: right;">One row</th>
+<th style="text-align: right;">Full matrix</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">FP32</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">16 KiB</td>
+<td style="text-align: right;">2,000 MiB</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FP16 / BF16</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">8 KiB</td>
+<td style="text-align: right;">1,000 MiB</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">INT8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4 KiB</td>
+<td style="text-align: right;">500 MiB</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">INT4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2 KiB</td>
+<td style="text-align: right;">250 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>Now keep the data type at FP16 and choose <strong>256K × 4096</strong>. If we double the vocabulary size, do we read twice as many values for one token? Try <strong>128K × 8192</strong> next to see what happens when we double only the embedding dimension.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">Vocabulary size <span class="math inline">\(V\)</span>
+</th>
+<th style="text-align: right;">Embedding dimension <span class="math inline">\(D\)</span>
+</th>
+<th style="text-align: right;">One row</th>
+<th style="text-align: right;">Full matrix</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">128,000</td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">8 KiB</td>
+<td style="text-align: right;">1,000 MiB</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">256,000</td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">8 KiB</td>
+<td style="text-align: right;">2,000 MiB</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">128,000</td>
+<td style="text-align: right;">8,192</td>
+<td style="text-align: right;">16 KiB</td>
+<td style="text-align: right;">2,000 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>Doubling the vocabulary gives us twice as many rows. Doubling the embedding dimension gives us twice as many values per row. The full matrix takes 2,000 MiB either way, but a single token’s vector takes 8 KiB in one case and 16 KiB in the other.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Can I get by with 250 MiB if I switch to INT4?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Can I get by with 250 MiB if I switch to INT4?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The tables count only the space needed to store the embedding weights. For INT4, I assumed we pack two values into each byte. I left out quantization scales and zero points, padding for alignment, other layers, and memory needed at runtime. The row sizes also describe the stored weights. How much data actually moves and what data type the lookup returns depend on the implementation.</p>
+</div>
+</div>
+</section><section id="if-the-arm-moves-a-little-farther-does-the-vector-change-a-little-too" class="level2"><h2 class="anchored" data-anchor-id="if-the-arm-moves-a-little-farther-does-the-vector-change-a-little-too">If the arm moves a little farther, does the vector change a little too?</h2>
+<p>Let’s go back to token 5 on the robot arm. Using the rule from the last post, tokens 5, 6, and 7 decode to commands to move 3.75 mm, 6.25 mm, and 8.75 mm to the right.</p>
+<p>Suppose we feed those action tokens back into the model at the next step, looking up a row in an embedding matrix for each one. Would the vector most similar to the one for 5 be its next-door neighbor, 6?</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: right;">Action ID</th>
+<th style="text-align: right;">Decoded displacement</th>
+<th style="text-align: left;">Example embedding</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3.75 mm</td>
+<td style="text-align: left;"><span class="math inline">\([1,0]\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6.25 mm</td>
+<td style="text-align: left;"><span class="math inline">\([0,1]\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8.75 mm</td>
+<td style="text-align: left;"><span class="math inline">\([2,0]\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>I made up these embeddings using the vectors from the demo. Of the two alternatives, 6 is closer to 5 in terms of displacement. But the cosine similarity between 5 and 6 is 0, while the similarity between 5 and 7 is 1.</p>
+<p>The lookup works just fine with these values. Numbering the bins in order of displacement puts no constraint on how the vectors have to line up during training.</p>
+<p>If I get a chance to look inside a model that uses action tokens, I’d like to pick out the tokens for motion along a single axis. I’d compare the similarities of pairs one bin apart with those of pairs two bins apart. If I made the same plot before and after training, would I see a pattern emerge?</p>
+</section><section id="sec-reading" class="level2"><h2 class="anchored" data-anchor-id="sec-reading">Advanced Reading</h2>
+<p>When we updated the vector for <code>mug</code>, I picked a target score of 1. Who gives us the right answers when we train on sentences?</p>
+<p>Cover up <code>mug</code> in <code>I poured coffee into the mug this morning.</code> You could use the surrounding words to guess what goes in the blank. Or I could give you just <code>mug</code> and ask which words appeared around it.</p>
+<p>Look at the arrows in Figure 1 of <a href="https://arxiv.org/abs/1301.3781">Efficient Estimation of Word Representations in Vector Space</a> <span class="citation" data-cites="mikolov2013efficient">(<a href="#ref-mikolov2013efficient" role="doc-biblioref">Mikolov et al. 2013</a>)</span>. The two Word2Vec architectures take opposite directions. Continuous Bag-of-Words (CBOW) predicts the center word from the surrounding words. Skip-gram predicts the surrounding words from the center word. In both cases, the sentence itself supplies the answers.</p>
+<p>Now replace <code>mug</code> with <code>cup</code>. With a wide enough context window, Skip-gram gets to practice predicting <code>coffee</code> and <code>into</code> from either word. Over many examples like this, learning to predict similar neighbors can bring the embeddings closer together.</p>
+<p>Could we use that 1,000 MiB table somewhere else in the model too? In Section 3.4 of <a href="https://papers.nips.cc/paper/7181-attention-is-all-you-need">Attention Is All You Need</a> <span class="citation" data-cites="vaswani2017attention">(<a href="#ref-vaswani2017attention" role="doc-biblioref">Vaswani et al. 2017</a>)</span>, the authors share one weight matrix across the input and output embeddings and the linear transformation just before softmax. On the way in, we use an ID to select one row. On the way out, we can take the dot product of the model’s vector with each row to get a score for every token. Think back to the swap between <code>mug</code> and <code>motor</code>. It’s worth checking where those IDs end up on both sides.</p>
+<p>In the last post we looked at RT-1 <span class="citation" data-cites="brohan2023rt1">(<a href="#ref-brohan2023rt1" role="doc-biblioref">Brohan et al. 2023</a>)</span>. Its successor, <a href="https://proceedings.mlr.press/v229/zitkovich23a.html">RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control</a> <span class="citation" data-cites="zitkovich2023rt2">(<a href="#ref-zitkovich2023rt2" role="doc-biblioref">Zitkovich et al. 2023</a>)</span>, discretizes robot actions and represents them as text tokens. This puts visual question answering and action prediction into a common format. Imagine showing the robot the same scene twice. First ask where the cup is, then ask it to pick up the cup. What would you give it as the target response in each case?</p>
+</section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>I started by subtracting the IDs for <code>cup</code> and <code>mug</code> to see how closely related they were. We managed to change the IDs and still read the same vectors. Then we took one training step and read a different vector from the very same ID.</p>
+<p>There’s one question I left open when we looked up <code>mug</code> twice. This time, let’s give the arm two instructions.</p>
+<blockquote class="blockquote">
+<p>Pick up the mug.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Put down the mug.</p>
+</blockquote>
+<p>Assume each word is one token and <code>mug</code> gets the same ID in both sentences. It’s even in the same position, fourth in both.</p>
+<p>In one case the arm has to lift the mug. In the other it has to set it down. Yet when we look up <code>mug</code>, we read exactly the same four numbers from the embedding matrix.</p>
+<p>As the model processes that vector, when does its representation of <code>mug</code> start to reflect the difference between <code>Pick up</code> and <code>Put down</code>?</p>
+<p>In the next post, we’ll follow that change through <strong>self-attention</strong>.</p>
+
+
+
+</section><div id="quarto-appendix" class="default">
+<section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-brohan2023rt1" class="csl-entry" role="listitem">
+Brohan, Anthony, Noah Brown, Justice Carbajal, Yevgen Chebotar, Joseph Dabis, Chelsea Finn, Keerthana Gopalakrishnan, et al. 2023. <span>“<span>RT-1</span>: Robotics Transformer for Real-World Control at Scale.”</span> In <em>Proceedings of Robotics: Science and Systems</em>. Daegu, Republic of Korea. <a href="https://doi.org/10.15607/RSS.2023.XIX.025">https://doi.org/10.15607/RSS.2023.XIX.025</a>.
+</div>
+<div id="ref-mikolov2013efficient" class="csl-entry" role="listitem">
+Mikolov, Tomas, Kai Chen, Greg Corrado, and Jeffrey Dean. 2013. <span>“Efficient Estimation of Word Representations in Vector Space.”</span> arXiv:1301.3781. <a href="https://doi.org/10.48550/arXiv.1301.3781">https://doi.org/10.48550/arXiv.1301.3781</a>.
+</div>
+<div id="ref-vaswani2017attention" class="csl-entry" role="listitem">
+Vaswani, Ashish, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, and Illia Polosukhin. 2017. <span>“Attention Is All You Need.”</span> In <em>Advances in Neural Information Processing Systems</em>. Vol. 30. Curran Associates, Inc. <a href="https://papers.nips.cc/paper/7181-attention-is-all-you-need">https://papers.nips.cc/paper/7181-attention-is-all-you-need</a>.
+</div>
+<div id="ref-zitkovich2023rt2" class="csl-entry" role="listitem">
+Zitkovich, Brianna, Tianhe Yu, Sichun Xu, Peng Xu, Ted Xiao, Fei Xia, Jialin Wu, et al. 2023. <span>“<span>RT-2</span>: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control.”</span> In <em>Proceedings of the 7th Conference on Robot Learning</em>, 229:2165–83. Proceedings of Machine Learning Research. PMLR. <a href="https://proceedings.mlr.press/v229/zitkovich23a.html">https://proceedings.mlr.press/v229/zitkovich23a.html</a>.
+</div>
+</div></section><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section>
+</div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>

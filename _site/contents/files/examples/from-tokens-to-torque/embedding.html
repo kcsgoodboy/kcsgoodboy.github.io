@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 12 · Embedding</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--paper:#fff;--bg:#f3f7fa;--ink:#152e42;--sub:#476174;--line:#d0dce5;--wash:#f1f6fa;--b:#305ba9;--bb:#e2ebfe;--t:#006e5d;--tt:#daf4ed;--o:#ad471b;--oo:#ffebde;--solid:#006f60}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--paper:#122231;--bg:#0d1822;--ink:#edf5fb}}
+:root[data-theme=dark]{--paper:#122231;--bg:#0d1822;--ink:#edf5fb;--sub:#b7cadb;--line:#405567;--wash:#1c3446;--b:#a3c3ff;--bb:#263e64;--t:#77e6cc;--tt:#113f40;--o:#ffbc8e;--oo:#502e24;--solid:#006f60}
+body{font:15px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;margin:0;background:var(--bg);color:var(--ink)}
+body.solo{padding:clamp(6px,3vw,30px)}
+main{max-width:790px;margin:auto;background:var(--paper);border:1px solid var(--line);padding:clamp(12px,3vw,26px);border-radius:17px}
+header,nav,.row,.tools,.legend,.motion{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+strong{font-weight:700}
+.brand{color:var(--t);font-size:12px;letter-spacing:1px;font-weight:800}
+.brand:before{content:"";display:inline-block;width:23px;height:13px;background:linear-gradient(110deg,var(--t) 30%,transparent 31% 37%,var(--t) 38% 65%,transparent 66% 71%,var(--b) 72%);vertical-align:-1px;margin-right:8px}
+button,input,select{font:inherit;accent-color:var(--t)}
+button,select{cursor:pointer;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-weight:650;font-size:14px;min-height:38px}
+button:disabled{opacity:.37;cursor:default}
+button:enabled:hover{border-color:var(--t)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+button[aria-pressed=true]{color:white;background:var(--solid);border-color:var(--solid)}
+.tools button{font-size:12px;min-height:32px;padding:5px 10px}
+h1{margin:11px 0 13px;line-height:1.32;font-size:clamp(21px,4vw,29px);letter-spacing:-.5px}
+h2{font-size:16px;margin:0}
+nav{border-bottom:1px solid var(--line);padding-bottom:15px}
+nav button{flex:1}
+label,output{font-size:14px;font-weight:650}
+output{color:var(--t);font-size:16px}
+input[type=range]{display:block;width:100%;margin:2px 0;height:29px}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+[hidden]{display:none!important}
+section{margin-top:16px}
+p{margin:7px 0 13px;font-size:14px;color:var(--sub)}
+.btns,.stats,.grid{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.btns button{flex:1;padding:6px 8px}
+.stats>div{flex:1;min-width:107px;background:var(--wash);border-radius:12px;padding:10px 12px;color:var(--sub);font-size:13px}
+.stats strong{font-size:clamp(18px,3vw,25px);display:block;color:var(--t);line-height:1.3;letter-spacing:-.03em}
+.grid{display:grid;grid-template-columns:1.13fr 1fr;gap:14px;align-items:center}
+.grid>div{min-width:0}
+.box{margin-top:12px;background:var(--tt);color:var(--t);padding:13px 15px;border-radius:12px;font-size:14px}
+.box.warn{background:var(--oo);color:var(--o)}
+.box strong{font-size:clamp(15px,3vw,20px);display:block;margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:center;table-layout:fixed}
+th,td{padding:6px 0;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-size:12px}
+th:first-child{width:9%}th:nth-child(2){width:21%}
+tr.on{color:var(--t);background:var(--tt);font-weight:750}
+tr.bad{background:var(--oo);color:var(--o)}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+#train{color:var(--t);border-color:var(--t)}
+#loss,#compare,#coords{font-size:14px;font-weight:650;margin-top:9px}
+#plot{width:100%;display:block;max-height:255px;background:var(--wash);border-radius:14px}
+select{max-width:100%;margin-left:4px}
+.fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fields select{display:block;width:100%;margin:5px 0;padding:7px}
+.track{background:var(--wash);border-radius:5px;overflow:hidden;height:14px;margin:5px 0 12px}
+.track div{background:var(--t);height:100%}
+.small{font-size:12px;color:var(--sub)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.fields label:last-child{grid-column:1/-1}
+.btns button,nav button{padding:6px 3px;font-size:12px}th,td{font-size:12px}.tools{gap:4px}
+h2{font-size:15px}.brand{font-size:10px}.stats>div{padding:9px}nav,.btns{gap:4px}}
+</style></head>
+<body><main>
+<header><span class="brand">DAY 12　/　EMBEDDING</span><div class="tools"><button id="reset"></button><button id="lang"></button></div></header>
+<h1 id="title"></h1>
+<nav><button id="t0"></button><button id="t1"></button><button id="t2"></button></nav>
+<section id="p0">
+<h2 id="q0"></h2><p id="hint0"></p>
+<div class="btns"><button id="w0">cup</button><button id="w1">mug</button><button id="w2">motor</button><button id="w3">robot</button><button id="w4">water</button></div>
+<div class="btns"><button id="m0"></button><button id="m1"></button><button id="m2"></button></div>
+<table><thead><tr><th>ID</th><th id="token"></th><th>e₁</th><th>e₂</th><th>e₃</th><th>e₄</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="box" id="answer" aria-live="polite"><strong id="chosen"></strong><div id="hot"></div><div id="explain"></div></div>
+<hr><div class="row"><h2 id="lesson"></h2><button id="train"></button></div>
+<div id="loss" aria-live="polite"></div><p id="sgd"></p>
+</section>
+<section id="p1" hidden>
+<h2 id="q1"></h2><p id="hint1"></p>
+<div class="grid"><div>
+<svg viewBox="0 0 360 220" id="plot" role="img" aria-labelledby="coords">
+<defs><pattern id="bg" x="28" y="20" width="76" height="76" patternUnits="userSpaceOnUse"><path d="M76 0H0V76" fill="none" stroke="var(--line)" stroke-width="1.6"/></pattern></defs>
+<rect x="12" y="6" width="336" height="180" fill="url(#bg)"/>
+<path d="M10 172H350 M180 7V187" fill="none" stroke="var(--sub)" stroke-width="1"/>
+<g fill="var(--sub)" text-anchor="middle" font-size="13"><text x="28" y="204">−2</text><text x="104" y="204">−1</text><text x="180" y="204">0</text><text x="256" y="204">1</text><text x="332" y="204">2</text></g>
+<line id="B" x1="180" y1="172" stroke="var(--t)" stroke-width="8" stroke-linecap="round"/>
+<path d="M180 172H256" stroke="var(--b)" stroke-width="4"/>
+<line id="join" x1="256" y1="172" stroke="var(--o)" stroke-width="2.5" stroke-dasharray="4 4"/>
+<circle cx="180" cy="172" r="3.8" fill="var(--ink)"/>
+<circle id="end" r="8.5" stroke-width="3" stroke="var(--t)" fill="var(--paper)"/>
+<circle cx="256" cy="172" r="5.2" fill="var(--b)"/>
+</svg>
+<div id="coords"></div></div>
+<div><div class="row"><label for="mag" id="ml"></label><output id="mv" for="mag"></output></div>
+<input id="mag" type="range" min="0" max="2" step="0.1" value="1">
+<div class="row"><label for="angle" id="al"></label><output for="angle" id="av"></output></div>
+<input id="angle" type="range" min="0" max="180" step="1" value="0">
+<div class="btns"><button id="s0">[2, 0]</button><button id="s1">[0, 2]</button><button id="s2">[0, 0]</button></div>
+<div class="small" id="legend"></div></div></div>
+<div class="stats" aria-live="polite"><div><span id="cl"></span><strong id="cos"></strong></div><div><span id="dl"></span><strong id="dist"></strong></div></div>
+<div class="box" id="reason"></div>
+<hr><h2 id="raw"></h2><div class="row" style="margin-top:10px"><label>A<select id="lhs"></select></label><label>B<select id="rhs"></select></label></div><div id="compare" aria-live="polite"></div>
+</section>
+<section id="p2" hidden>
+<h2 id="q2"></h2><p id="hint2"></p>
+<div class="btns"><button id="base">128K × 4096</button><button id="twov">256K × 4096</button><button id="twod">128K × 8192</button></div>
+<div class="fields">
+<label><span id="vl"></span><select id="v"><option value="32000">32,000</option><option value="64000">64,000</option><option value="128000">128,000</option><option value="256000">256,000</option></select></label>
+<label><span id="diml"></span><select id="dim"><option>512</option><option>1024</option><option>2048</option><option>4096</option><option>8192</option></select></label>
+<label><span id="typel"></span><select id="dtype"><option>FP32</option><option>FP16</option><option>BF16</option><option>INT8</option><option>INT4</option></select></label>
+</div>
+<div class="stats" aria-live="polite"><div><span id="rowl"></span><strong id="one"></strong></div><div><span id="alll"></span><strong id="all"></strong></div></div>
+<div class="box" id="bytes"></div><hr><h2 id="footprint"></h2><div id="bars" style="margin-top:12px"></div><p id="exclude"></p>
+</section>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v;
+const root=document.documentElement,dark=matchMedia('(prefers-color-scheme: dark)');
+function setTheme(){root.dataset.theme=['dark','light'].includes(root.style.colorScheme)?root.style.colorScheme:(dark.matches?'dark':'light')}
+setTheme();dark.addEventListener?.('change',setTheme);new MutationObserver(setTheme).observe(root,{attributes:true,attributeFilter:['style']});
+if(self===top)document.body.classList.add('solo');
+let en=new URLSearchParams(location.search).get('lang')==='en',page=0,word=1,mode=0,trained=false;
+const tr=(k,e)=>en?e:k,press=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
+const words=['cup','mug','motor','robot','water'],E=[[.8,.6,.1,0],[.75,.65,.1,.05],[-.1,.2,.9,.7],[.1,.3,.85,.65],[.5,.7,-.1,.2]];
+const swap=[0,2,1,3,4],bits={FP32:32,FP16:16,BF16:16,INT8:8,INT4:4};
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:6}),fix=(x,n=2)=>(Math.abs(x)<1e-9?0:x).toFixed(n).replace('-','−');
+const options=words.map((w,i)=>'<option value="'+i+'">'+w+'</option>').join('');
+el('lhs').innerHTML=el('rhs').innerHTML=options;
+function lookup(){
+ const table=E.map(r=>r.slice()),g=E[1][0]+E[1][1]-1;
+ if(trained)for(let i=0;i<2;i++)table[1][i]-=.1*g;
+ const id=mode?swap[word]:word,src=i=>mode===2?swap[i]:i,wrong=src(id)!==word;
+ for(let i=0;i<5;i++)press('w'+i,i===word);
+ for(let i=0;i<3;i++)press('m'+i,i===mode);
+ el('rows').innerHTML=words.map((w,i)=>'<tr class="'+(id===i?(wrong?'on bad':'on'):'')+'"><td>'+i+'</td><td>'+words[mode?swap[i]:i]+'</td>'+table[src(i)].map(x=>'<td>'+fix(x)+'</td>').join('')+'</tr>').join('');
+ el('answer').className=wrong?'box warn':'box';
+ put('chosen',words[word]+' → ID '+id+' → ['+table[src(id)].map(x=>fix(x)).join(', ')+']');
+ put('hot','One-hot   ['+words.map((_,i)=>+(id===i)).join(', ')+'] × E');
+ put('explain',wrong?tr('원래 '+words[src(id)]+'에 연결된 행을 읽었어요.','This row used to belong to '+words[src(id)]+'.'):mode===2&&id!==word?tr('행도 옮겼으니 번호가 달라도 같은 벡터예요.','Moving both rows preserves the original lookup.'):tr('현재 선택한 ID와 같은 번호의 행을 읽어요.','The selected ID picks the row with the same number.'));
+ const s=table[1][0]+table[1][1];
+ put('train',trained?tr('학습 취소','Undo step'):tr('한 번 학습','Train once'));
+ put('loss',tr('점수 ','Score ')+(trained?'1.40 → ':'')+fix(s)+'　·　'+tr('손실 ','Loss ')+(trained?'0.0800 → ':'')+fix((s-1)**2/2,4));
+ put('sgd',tr('기본 표에서 mug를 선택해 앞의 두 값만 갱신해요. 점수는 두 값의 합이고, 목표는 1, 학습률은 0.1이에요.','This selects mug in the original mapping. Only its first two values change. Their sum is the score. Target 1, learning rate 0.1.'));
+}
+function vectors(){
+ const m=+el('mag').value,a=+el('angle').value,x=m*Math.cos(a*Math.PI/180),y=m*Math.sin(a*Math.PI/180);
+ put('mv',m.toFixed(1));put('av',m?a+'°':'—');el('angle').disabled=m===0;
+ for(const k of ['B','join','end']){
+ el(k).setAttribute(k==='end'?'cx':'x2',180+76*x);el(k).setAttribute(k==='end'?'cy':'y2',172-76*y)}
+ put('coords','A [1, 0]　 B ['+fix(x)+', '+fix(y)+']');
+ put('cos',m?fix(x/m,4):tr('정의되지 않음','Undefined'));put('dist',fix(Math.hypot(x-1,y),4));
+ put('reason',!m?tr('B의 길이가 0이면 방향이 없어서 코사인 유사도를 구할 수 없어요.','A zero vector has no direction. The denominator is zero.'):a===0?tr('방향이 같아요. B의 길이를 바꾸면서 끝점 사이 거리를 확인해 보세요.','Both point right. Change the length of B and watch the distance.'):a===90?tr('두 벡터가 직각이에요. 길이가 달라도 내적은 0이에요.','The vectors are perpendicular. Their dot product is zero.'):tr('각도를 고정하고 B의 길이만 바꿔 보세요. 코사인 유사도는 어떻게 될까요?','Keep the angle fixed and change only the length of B. What happens to cosine similarity?'));
+ const u=E[+el('lhs').value],v=E[+el('rhs').value],dot=u.reduce((s,z,i)=>s+z*v[i],0);
+ put('compare',tr('코사인 유사도 ','Cosine similarity ')+fix(dot/Math.hypot(...u)/Math.hypot(...v),4)+'　·　'+tr('거리 ','Distance ')+fix(Math.hypot(...u.map((z,i)=>z-v[i])),4));
+}
+function memory(){
+ const v=+el('v').value,d=+el('dim').value,type=el('dtype').value,b=bits[type],size=v*d*b/8;
+ put('one',fmt(d*b/8192)+' KiB');put('all',fmt(size/1048576)+' MiB');
+ put('bytes',fmt(v)+' × '+fmt(d)+' × '+b+' bits ÷ 8 = '+fmt(size)+' bytes');
+ el('bars').innerHTML=Object.entries(bits).map(([t,n])=>'<div class="row"><span>'+(type===t?'● ':'')+t+'</span><b>'+fmt(v*d*n/8388608)+' MiB</b></div><div class="track"><div style="width:'+n/32*100+'%;background:var(--'+(type===t?'t':'b')+')"></div></div>').join('');
+}
+function render(){
+ root.lang=en?'en':'ko';
+ const labels={
+ title:['토큰 하나를 벡터로 바꿔 보기','From a token to a vector'],lang:['English','한국어'],reset:['초기화','Reset'],
+ t0:['토큰 조회','Lookup'],t1:['벡터 비교','Vectors'],t2:['메모리 계산','Memory'],
+ q0:['mug와 motor의 번호를 바꾸면?','What if mug and motor swap IDs?'],
+ hint0:['토큰을 고르고 교환 조건을 바꿔 보세요. 색이 칠해진 행이 지금 읽어 온 벡터예요.','Pick a token and a mapping. The highlighted row shows the vector returned by the lookup.'],
+ m0:['기본','Original'],m1:['ID만 교환','Swap IDs'],m2:['ID와 행 교환','Swap IDs and rows'],token:['토큰','Token'],
+ lesson:['기본 표에서 mug 한 번 학습하기','Train mug in the original mapping'],
+ q1:['방향이 같으면 거리도 0일까?','Does the same direction mean zero distance?'],
+ hint1:['A는 [1, 0]에 고정했어요. B의 길이를 2로 늘린 뒤 각도를 90°로 바꿔 보세요.','A is fixed at [1, 0]. Set the length of B to 2, then turn it 90°.'],
+ ml:['B의 길이','Length of B'],al:['두 벡터 사이 각도','Angle between vectors'],legend:['파랑 A · 초록 B · 주황 점선은 끝점 사이 거리','Blue A · Green B · Orange dashes for distance'],
+ cl:['코사인 유사도','Cosine similarity'],dl:['유클리드 거리','Euclidean distance'],raw:['학습 전의 4차원 벡터 비교','Compare original 4D vectors'],
+ q2:['어휘 수와 차원 중 어느 쪽을 늘릴까?','What changes when you double V or D?'],
+ hint2:['어휘 수와 차원 중 하나만 두 배로 키워 보세요. 한 행의 크기는 언제 달라질까요?','Double one dimension at a time. Which one changes the size of a single row?'],
+ vl:['어휘 수 V','Vocabulary V'],diml:['차원 D','Dimension D'],typel:['자료형','Data type'],rowl:['한 행','Single row'],alll:['전체 행렬','Full table'],
+ footprint:['같은 표를 자료형별로 저장할 때','Table size by data type'],
+ exclude:['K는 1,000을 뜻해요. 가중치만 계산하며 INT4는 1바이트당 두 값을 저장해요. 양자화 부가 정보, 패딩, 실행 메모리는 제외했어요.','K means 1,000. Weights only, with two INT4 values per byte. Excludes quantization metadata, padding and runtime memory.']};
+ for(const [id,pair] of Object.entries(labels))put(id,tr(...pair));
+ for(let i=0;i<3;i++){el('p'+i).hidden=page!==i;press('t'+i,page===i)}
+ lookup();vectors();memory();
+}
+function setVD(v,d){el('v').value=String(v);el('dim').value=String(d);memory()}
+function point(m,a){el('mag').value=String(m);el('angle').value=String(a);vectors()}
+function reset(){
+ word=1;mode=page=0;trained=false;
+ el('lhs').value='0';el('rhs').value='1';el('dtype').value='FP16';setVD(128000,4096);point(1,0);render();
+}
+el('lang').onclick=()=>{en=!en;render()};el('reset').onclick=reset;
+for(let i=0;i<3;i++){
+ el('t'+i).onclick=()=>{page=i;render()};
+ el('m'+i).onclick=()=>{mode=i;lookup()};
+ el('s'+i).onclick=()=>point(...[[2,0],[2,90],[0,0]][i]);
+}
+words.forEach((_,i)=>el('w'+i).onclick=()=>{word=i;lookup()});
+el('train').onclick=()=>{word=1;mode=0;trained=!trained;lookup()};
+for(const k of ['mag','angle','lhs','rhs'])el(k).oninput=vectors;
+for(const k of ['v','dim','dtype'])el(k).oninput=memory;
+el('base').onclick=()=>setVD(128000,4096);el('twov').onclick=()=>setVD(256000,4096);el('twod').onclick=()=>setVD(128000,8192);
+reset();
+</script></body></html>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 387" width="900" height="387" font-family="Noto Sans CJK KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif"><title>mug의 ID와 조회 결과</title><desc>mug와 motor의 ID 교환 전후, 행 교환 후의 임베딩 비교</desc>
+<rect x="0" y="0" width="900" height="387" rx="18" fill="#f8fbfd"/>
+<rect x="30" y="29" width="7" height="32" rx="3" fill="#007765"/>
+<text x="53" y="56" text-anchor="start" font-size="30" font-weight="700" fill="#142d42">mug의 ID와 조회 결과</text>
+<text x="141" y="111" text-anchor="middle" font-size="22" font-weight="600" fill="#466074">교환 조건</text>
+<text x="333" y="111" text-anchor="middle" font-size="22" font-weight="600" fill="#466074">mug의 ID</text>
+<text x="654" y="111" text-anchor="middle" font-size="22" font-weight="600" fill="#466074">조회한 벡터</text>
+<rect x="28" y="132" width="225" height="68" rx="11" fill="#ffffff"/>
+<text x="140" y="175" text-anchor="middle" font-size="24" font-weight="700" fill="#142d42">기본</text>
+<rect x="280" y="132" width="106" height="68" rx="11" fill="#edf3f8"/>
+<text x="333" y="176" text-anchor="middle" font-size="30" font-weight="700" fill="#365ca8">1</text>
+<line x1="387" y1="166" x2="424" y2="166" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<line x1="414" y1="158" x2="424" y2="166" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<line x1="414" y1="174" x2="424" y2="166" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<rect x="436" y="132" width="436" height="68" rx="11" fill="#def4ed"/>
+<text x="492" y="175" text-anchor="middle" font-size="25" font-weight="700" fill="#007765">0.75</text>
+<text x="600" y="175" text-anchor="middle" font-size="25" font-weight="700" fill="#007765">0.65</text>
+<line x1="545" y1="147" x2="545" y2="185" stroke="#ffffff" stroke-width="2" stroke-dasharray="none"/>
+<text x="708" y="175" text-anchor="middle" font-size="25" font-weight="700" fill="#007765">0.10</text>
+<line x1="653" y1="147" x2="653" y2="185" stroke="#ffffff" stroke-width="2" stroke-dasharray="none"/>
+<text x="816" y="175" text-anchor="middle" font-size="25" font-weight="700" fill="#007765">0.05</text>
+<line x1="761" y1="147" x2="761" y2="185" stroke="#ffffff" stroke-width="2" stroke-dasharray="none"/>
+<rect x="28" y="212" width="225" height="68" rx="11" fill="#ffffff"/>
+<text x="140" y="255" text-anchor="middle" font-size="24" font-weight="700" fill="#142d42">ID만 교환</text>
+<rect x="280" y="212" width="106" height="68" rx="11" fill="#edf3f8"/>
+<text x="333" y="256" text-anchor="middle" font-size="30" font-weight="700" fill="#365ca8">2</text>
+<line x1="387" y1="246" x2="424" y2="246" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<line x1="414" y1="238" x2="424" y2="246" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<line x1="414" y1="254" x2="424" y2="246" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<rect x="436" y="212" width="436" height="68" rx="11" fill="#fff1e6"/>
+<text x="492" y="255" text-anchor="middle" font-size="25" font-weight="700" fill="#b84b1d">−0.10</text>
+<text x="600" y="255" text-anchor="middle" font-size="25" font-weight="700" fill="#b84b1d">0.20</text>
+<line x1="545" y1="227" x2="545" y2="265" stroke="#ffffff" stroke-width="2" stroke-dasharray="none"/>
+<text x="708" y="255" text-anchor="middle" font-size="25" font-weight="700" fill="#b84b1d">0.90</text>
+<line x1="653" y1="227" x2="653" y2="265" stroke="#ffffff" stroke-width="2" stroke-dasharray="none"/>
+<text x="816" y="255" text-anchor="middle" font-size="25" font-weight="700" fill="#b84b1d">0.70</text>
+<line x1="761" y1="227" x2="761" y2="265" stroke="#ffffff" stroke-width="2" stroke-dasharray="none"/>
+<rect x="28" y="292" width="225" height="68" rx="11" fill="#ffffff"/>
+<text x="140" y="335" text-anchor="middle" font-size="24" font-weight="700" fill="#142d42">ID와 행 교환</text>
+<rect x="280" y="292" width="106" height="68" rx="11" fill="#edf3f8"/>
+<text x="333" y="336" text-anchor="middle" font-size="30" font-weight="700" fill="#365ca8">2</text>
+<line x1="387" y1="326" x2="424" y2="326" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<line x1="414" y1="318" x2="424" y2="326" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<line x1="414" y1="334" x2="424" y2="326" stroke="#466074" stroke-width="2" stroke-dasharray="none"/>
+<rect x="436" y="292" width="436" height="68" rx="11" fill="#def4ed"/>
+<text x="492" y="335" text-anchor="middle" font-size="25" font-weight="700" fill="#007765">0.75</text>
+<text x="600" y="335" text-anchor="middle" font-size="25" font-weight="700" fill="#007765">0.65</text>
+<line x1="545" y1="307" x2="545" y2="345" stroke="#ffffff" stroke-width="2" stroke-dasharray="none"/>
+<text x="708" y="335" text-anchor="middle" font-size="25" font-weight="700" fill="#007765">0.10</text>
+<line x1="653" y1="307" x2="653" y2="345" stroke="#ffffff" stroke-width="2" stroke-dasharray="none"/>
+<text x="816" y="335" text-anchor="middle" font-size="25" font-weight="700" fill="#007765">0.05</text>
+<line x1="761" y1="307" x2="761" y2="345" stroke="#ffffff" stroke-width="2" stroke-dasharray="none"/>
+</svg>
