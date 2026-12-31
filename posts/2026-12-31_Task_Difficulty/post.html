@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<link rel="alternate" hreflang="en" href="https://kcsgoodboy.github.io/posts/2026-12-31_Task_Difficulty/post.html" />
+<link rel="alternate" hreflang="ko" href="https://kcsgoodboy.github.io/ko/posts/2026-12-31_Task_Difficulty/post.html" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.6">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Chanseok Kang">
+<meta name="dcterms.date" content="2026-12-31">
+<meta name="description" content="Qwen and Gemma each got 219 questions right when the first seven digits matched. With eight draws per question, why would we expect mixed rewards 94.29% of the time for Qwen and only 5.81% for Gemma?">
+<title>Task Difficulty — Do More Digits Make It Harder to Compare Numbers? – Chan’s Research Note</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script><script src="../../site_libs/quarto-nav/headroom.min.js"></script><script src="../../site_libs/clipboard/clipboard.min.js"></script><script src="../../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../../site_libs/quarto-search/fuse.min.js"></script><script src="../../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../../">
+<link href="../../contents/images/favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><script src="../../site_libs/quarto-html/anchor.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4f730df2cb3a1c52a5a9a8701728907f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-e41c71cb8966507afff345c1e73c027d.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script><link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1a3062b777446d5475e0999ce83741c5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-42b431bf1a744a63572b6b5a9bd32776.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script><link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": true,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-0JHM3R8BEZ"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0JHM3R8BEZ', { 'anonymize_ip': true});
+</script><meta name="google-site-verification" content="j6oa7KXvUv4cnzg-UF5drnmRDZ6ZK888N9aNaF4j56s">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="../../assets/js/torque-demo.js"></script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../assets/css/styles.css">
+<meta property="og:title" content="Task Difficulty — Do More Digits Make It Harder to Compare Numbers? – Chan’s Research Note">
+<meta property="og:description" content="Qwen and Gemma each got 219 questions right when the first seven digits matched. With eight draws per question, why would we expect mixed rewards 94.29% of the time for Qwen and only 5.81% for Gemma?">
+<meta property="og:image" content="https://kcsgoodboy.github.io/posts/2026-12-31_Task_Difficulty/images/task-difficulty-cover.png.webp">
+<meta property="og:site_name" content="Chan's Research Note">
+<meta property="og:image:height" content="941">
+<meta property="og:image:width" content="1672">
+<meta name="twitter:title" content="Task Difficulty — Do More Digits Make It Harder to Compare Numbers? – Chan’s Research Note">
+<meta name="twitter:description" content="Qwen and Gemma each got 219 questions right when the first seven digits matched. With eight draws per question, why would we expect mixed rewards 94.29% of the time for Qwen and only 5.81% for Gemma?">
+<meta name="twitter:image" content="https://kcsgoodboy.github.io/posts/2026-12-31_Task_Difficulty/images/task-difficulty-cover.png.webp">
+<meta name="twitter:image-height" content="941">
+<meta name="twitter:image-width" content="1672">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand-lg " data-bs-theme="dark"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chan’s Research Note</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item"><div class="dropdown" id="languages-links-parent">
+<button class="btn btn-primary dropdown-toggle babelquarto-languages-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="languages-button"><i class="bi bi-globe2"></i> English</button><ul class="dropdown-menu" id="languages-links"><li><a class="dropdown-item" href="https://kcsgoodboy.github.io/ko/posts/2026-12-31_Task_Difficulty/post.html" id="language-link-ko">한국어</a></li></ul>
+</div></li>
+<li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../activities.html"> 
+<span class="menu-text">Activities</span></a>
+  </li>  
+</ul>
+<ul class="navbar-nav navbar-nav-scroll ms-auto"></ul>
+</div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Task Difficulty — Do More Digits Make It Harder to Compare Numbers?</h1>
+            <p class="subtitle lead">From RL to Agentic RL</p>
+                  <div>
+        <div class="description">
+          Qwen and Gemma each got 219 questions right when the first seven digits matched. With eight draws per question, why would we expect mixed rewards 94.29% of the time for Qwen and only 5.81% for Gemma?
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">From RL to Agentic RL</div>
+                <div class="quarto-category">Hands-on Lab</div>
+                <div class="quarto-category">Reinforcement Learning</div>
+                <div class="quarto-category">LLM</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliation</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://kcsgoodboy.github.io">Chanseok Kang</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.lge.co.kr/">
+              LG Electronics
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 31, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#resources" id="toc-resources" class="nav-link active" data-scroll-target="#resources">Resources</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#step-1.-add-digits-in-front-of-33-and-65" id="toc-step-1.-add-digits-in-front-of-33-and-65" class="nav-link" data-scroll-target="#step-1.-add-digits-in-front-of-33-and-65">Step 1. Add digits in front of 33 and 65</a></li>
+  <li><a href="#step-2.-how-many-digits-does-it-take-to-trip-up-a-model" id="toc-step-2.-how-many-digits-does-it-take-to-trip-up-a-model" class="nav-link" data-scroll-target="#step-2.-how-many-digits-does-it-take-to-trip-up-a-model">Step 2. How many digits does it take to trip up a model?</a></li>
+  <li><a href="#sec-demo" id="toc-sec-demo" class="nav-link" data-scroll-target="#sec-demo">Step 3. Did the models get the same 219 questions right?</a></li>
+  <li>
+<a href="#step-4.-what-if-we-give-the-models-eight-tries-on-the-questions-they-missed" id="toc-step-4.-what-if-we-give-the-models-eight-tries-on-the-questions-they-missed" class="nav-link" data-scroll-target="#step-4.-what-if-we-give-the-models-eight-tries-on-the-questions-they-missed">Step 4. What if we give the models eight tries on the questions they missed?</a>
+  <ul class="collapse">
+<li><a href="#sec-average" id="toc-sec-average" class="nav-link" data-scroll-target="#sec-average">Can’t we just plug the average probability into the formula?</a></li>
+  <li><a href="#how-often-would-we-draw-a-correct-answer-on-those-37-misses" id="toc-how-often-would-we-draw-a-correct-answer-on-those-37-misses" class="nav-link" data-scroll-target="#how-often-would-we-draw-a-correct-answer-on-those-37-misses">How often would we draw a correct answer on those 37 misses?</a></li>
+  </ul>
+</li>
+  <li><a href="#takeaways" id="toc-takeaways" class="nav-link" data-scroll-target="#takeaways">Takeaways</a></li>
+  </ul></nav></nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content"><section id="resources" class="level3"><h3 class="anchored" data-anchor-id="resources">Resources</h3>
+<p><a href="https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/04-task-difficulty.ipynb" class="no-lightbox"><img src="https://colab.research.google.com/assets/colab-badge.svg" class="img-fluid" alt="Open in Colab"></a> · <a href="https://github.com/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/04-task-difficulty.ipynb">Lab code</a> · <a href="../../contents/files/examples/from-rl-to-agentic-rl/_notebooks/04-task-difficulty.ipynb" download="04-task-difficulty.ipynb">Download notebook</a> · <a href="#sec-demo">Compare model choices</a> · <a href="#sec-average">Explore the effect of averaging</a></p>
+</section><section id="introduction" class="level2"><h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>I ended the <a href="../2026-12-30_Perfect_Accuracy/post.html">previous post</a> with two questions. Try picking the larger number in each pair.</p>
+<ul>
+<li><ol type="A">
+<li>123456733, (B) 987654365</li>
+</ol></li>
+<li><ol type="A">
+<li>123456733, (B) 123456765</li>
+</ol></li>
+</ul>
+<p>For the first pair, I picked B as soon as I saw the 1 and the 9. For the second, I worked my way across the numbers one digit at a time. Once I’d checked that the first seven digits matched, I could compare 33 and 65.</p>
+<p>The second pair took me a little longer. Would a model find it harder too?</p>
+<p>I put together two sets of 128 pairs of nine-digit numbers and asked about each pair in both orders. When I switched from pairs with different seven-digit prefixes to pairs with the same prefix, Qwen went from <strong>252 correct answers to 219</strong>. So far, so good. But Gemma went from <strong>135 to 219</strong>.</p>
+<p>That left both models with 219 correct answers. Did they also miss the same 37 questions?</p>
+</section><section id="step-1.-add-digits-in-front-of-33-and-65" class="level2"><h2 class="anchored" data-anchor-id="step-1.-add-digits-in-front-of-33-and-65">Step 1. Add digits in front of 33 and 65</h2>
+<p>Click <a href="https://colab.research.google.com/github/goodboychan/from-rl-to-agentic-rl/blob/main/notebooks/04-task-difficulty.ipynb">Open in Colab</a> and choose <strong>Runtime → Run all</strong>. The notebook includes the results I recorded for each question on an NVIDIA GB10. You can recreate the questions and analyze the results without a GPU.</p>
+<p>Leave <code>pair_id</code> at 1 in the first code cell and you’ll see two familiar numbers. I showed Qwen and Gemma 33 and 65 in the <a href="../2026-12-30_Perfect_Accuracy/post.html">last post</a>. This time, I kept those two digits at the end of each number and added more digits in front.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Condition</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: center;">Larger number</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Two digits</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: center;">B</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Different seven-digit prefixes</td>
+<td style="text-align: right;">136356165</td>
+<td style="text-align: right;">649011433</td>
+<td style="text-align: center;">B</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Same seven-digit prefix</td>
+<td style="text-align: right;">649011433</td>
+<td style="text-align: right;">649011465</td>
+<td style="text-align: center;">B</td>
+</tr>
+</tbody>
+</table>
+<p>Look at the middle row. The number ending in 65 is actually smaller. If you looked at just the last two digits and picked the number ending in 65, you’d get this question wrong. The same shortcut works perfectly on the last row.</p>
+<p>How did I end up with 33 and 65 in the first place? Let’s recreate the 128 pairs I set aside for testing in Part 3. There are 4,005 ways to pick two distinct numbers from 10 through 99 if we ignore order. I used seed 42 again to shuffle them in the same order as before.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> random <span class="im">import</span> Random</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> <span class="bu">list</span>(combinations(<span class="bu">range</span>(<span class="dv">10</span>, <span class="dv">100</span>), <span class="dv">2</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>Random(<span class="dv">42</span>).shuffle(pairs)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>suffixes <span class="op">=</span> pairs[:<span class="dv">128</span>]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(suffixes))  <span class="co"># 128</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(suffixes[<span class="dv">0</span>])    <span class="co"># (33, 65)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>There’s our first pair, 33 and 65. I called the list <code>suffixes</code> because each number in a pair supplies the <strong>last two digits</strong> of a longer number. Let’s take 6490114 from the range of possible <code>prefixes</code> and put it in front of both numbers.</p>
+<p><span class="math display">\[
+\begin{aligned}
+6490114 \times 100 + 33 &amp;= 649011433 \\
+6490114 \times 100 + 65 &amp;= 649011465
+\end{aligned}
+\]</span></p>
+<p>Multiplying the prefix by 100 leaves two zeros at the end. Add 33 and 65 and we get the numbers in the last row of the table. Here’s the part of the notebook that does this for all 128 pairs in the nine-digit experiment.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> Random(<span class="dv">4200</span> <span class="op">+</span> <span class="dv">9</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>prefixes <span class="op">=</span> <span class="bu">range</span>(<span class="dv">1_000_000</span>, <span class="dv">10_000_000</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>shared, distinct <span class="op">=</span> [], []</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, b <span class="kw">in</span> suffixes:</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    u, v <span class="op">=</span> rng.sample(prefixes, <span class="dv">2</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    shared.append((<span class="dv">100</span><span class="op">*</span>u <span class="op">+</span> a, <span class="dv">100</span><span class="op">*</span>u <span class="op">+</span> b))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    distinct.append(<span class="bu">tuple</span>(<span class="bu">sorted</span>((<span class="dv">100</span><span class="op">*</span>u <span class="op">+</span> a, <span class="dv">100</span><span class="op">*</span>v <span class="op">+</span> b))))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distinct[<span class="dv">0</span>])  <span class="co"># (136356165, 649011433)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shared[<span class="dv">0</span>])    <span class="co"># (649011433, 649011465)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>In <code>shared</code>, I used the same prefix twice. In <code>distinct</code>, I gave each number a different prefix. Two prefixes count as different if their seven-digit values differ. They can still start with the same digit.</p>
+<p>I put the smaller number first and then, as in <a href="../2026-12-29_Position_Bias/post.html">Part 2</a>, asked the question again with the numbers swapped. That’s why B is correct in all three examples above, while A and B are each correct 128 times in every evaluation set.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Did I use the weights I trained in Part 3?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>I evaluated Qwen3.5-2B, Gemma 4 E2B-it, and EXAONE 4.0 1.2B <strong>without the LoRA adapters I trained in Part 3</strong>. I started by running the two-digit questions again. For each model, the questions it got right and wrong matched its pre-training results from Part 3 exactly.</p>
+<p>I kept the last two digits and added prefixes of one, four, or seven digits to make three-, six-, and nine-digit numbers. That gives us two conditions per length, plus the two-digit baseline, for seven conditions per model. The notebook contains <span class="math inline">\(3 \times 7 \times 256 = 5{,}376\)</span> evaluation records.</p>
+<p>The 128 three-digit pairs I sampled at the end of Part 3 were a different set from the ones I made here by adding a digit to each two-digit number.</p>
+</div>
+</div>
+</div>
+</section><section id="step-2.-how-many-digits-does-it-take-to-trip-up-a-model" class="level2"><h2 class="anchored" data-anchor-id="step-2.-how-many-digits-does-it-take-to-trip-up-a-model">Step 2. How many digits does it take to trip up a model?</h2>
+<p>Look at the <code>correct</code> column in Section 2 of the notebook. It counts how many of the 256 questions each model got right under each condition. As before, I picked the more likely of A and B during evaluation.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Digits</th>
+<th style="text-align: left;">Prefixes</th>
+<th style="text-align: right;">Qwen</th>
+<th style="text-align: right;">Gemma</th>
+<th style="text-align: right;">EXAONE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Baseline</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">165</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Different</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">255</td>
+<td style="text-align: right;">242</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">188</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">Different</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">147</td>
+<td style="text-align: right;">159</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: right;">249</td>
+<td style="text-align: right;">246</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">Different</td>
+<td style="text-align: right;">252</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">152</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">Same</td>
+<td style="text-align: right;">219</td>
+<td style="text-align: right;">219</td>
+<td style="text-align: right;">129</td>
+</tr>
+</tbody>
+</table>
+<p>Read down the table one model at a time. Qwen got every two- and three-digit question right. EXAONE got 165 questions right with two digits and beat that score in both three-digit conditions. Adding digits didn’t always bring accuracy down.</p>
+<p>What caught my eye was EXAONE’s score of <strong>128</strong> on the six-digit questions with matching prefixes. Exactly half of 256. Where have we seen that before?</p>
+<p>In the <a href="#sec-demo">demo below</a>, set <strong>Digits</strong> to <strong>6</strong> and <strong>Prefix</strong> to <strong>Same</strong>. EXAONE picked A all 256 times. How many of the 128 pairs did it get right in both orders? Zero. That’s exactly what Qwen2.5 did in Part 2.</p>
+</section><section id="sec-demo" class="level2"><h2 class="anchored" data-anchor-id="sec-demo">Step 3. Did the models get the same 219 questions right?</h2>
+<p>Switch back to <strong>9</strong> digits and keep <strong>Prefix</strong> set to <strong>Same</strong>. Qwen and Gemma each got 219 questions right, picked A 165 times, and got 91 pairs right in both orders. Did they make the same choice on every question? Did they even miss the same 37 questions?</p>
+<p>Click <strong>Next disagreement</strong> below. Which model got it wrong?</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/task-difficulty.html" data-title="How do the models’ choices change with the number of digits and the prefix?"></div>
+<p>Starting from pair 1, <strong>Next disagreement</strong> takes you to pair 2. Click <strong>Swap A ↔︎ B</strong> to compare the two answers in each order.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Qwen</th>
+<th style="text-align: left;">Gemma</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(A) 144251312, (B) 144251364</td>
+<td style="text-align: left;">B · Correct</td>
+<td style="text-align: left;">A · Incorrect</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(A) 144251364, (B) 144251312</td>
+<td style="text-align: left;">A · Correct</td>
+<td style="text-align: left;">A · Correct</td>
+</tr>
+</tbody>
+</table>
+<p>The first seven digits match, leaving us with 12 and 64. Qwen picked the number ending in 64 both ways. Gemma picked A both times. How often did the models disagree? In Section 3 of the notebook, I lined up their results question by question and counted.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">256 questions</th>
+<th style="text-align: right;">Gemma correct</th>
+<th style="text-align: right;">Gemma incorrect</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Qwen correct</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Qwen incorrect</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">14</td>
+</tr>
+</tbody>
+</table>
+<p>The two models missed just <strong>14 questions</strong> in common. Qwen alone got 23 right, and Gemma alone got another 23 right. Those <strong>46 disagreements</strong> disappeared when I looked only at the total number of correct answers.</p>
+</section><section id="step-4.-what-if-we-give-the-models-eight-tries-on-the-questions-they-missed" class="level2"><h2 class="anchored" data-anchor-id="step-4.-what-if-we-give-the-models-eight-tries-on-the-questions-they-missed">Step 4. What if we give the models eight tries on the questions they missed?</h2>
+<p>Suppose we’re choosing questions for reinforcement learning. Why not collect the ones a model got wrong and let it try again? Think back to the training loop in <a href="../2026-12-30_Perfect_Accuracy/post.html">Part 3</a>. There’s one more thing I’d like to know. <strong>On a question the model missed, how often would it sample a correct answer?</strong></p>
+<p>First, let’s try a question both models got right. Select <strong>pair 1</strong> again and put the smaller number in position A. Given 649011433 and 649011465, both Qwen and Gemma pick B. But look at how much probability each model gives B.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Probability of B (correct)</th>
+<th style="text-align: right;">Chance of mixed rewards in eight draws</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Qwen</td>
+<td style="text-align: right;">67.92%</td>
+<td style="text-align: right;">95.46%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gemma</td>
+<td style="text-align: right;">99.78%</td>
+<td style="text-align: right;">1.73%</td>
+</tr>
+</tbody>
+</table>
+<p>Suppose the probability of drawing the correct answer to one question is <span class="math inline">\(p\)</span>. We draw <span class="math inline">\(G\)</span> answers independently. Subtract the chances of getting them all right and getting them all wrong from one, and we have the probability of mixed rewards.</p>
+<p><span class="math display">\[
+P(\text{Mixed Rewards}) = 1 - p^G - (1-p)^G
+\]</span></p>
+<p>For the <strong>Mixed</strong> column at the top of the demo, I calculated this probability <strong>for each question first</strong>, then averaged the 256 values. In Part 3, <code>active</code> measured the fraction of groups that actually contained both correct and incorrect answers during training. Here, I kept the weights fixed and estimated that fraction from the probabilities in the evaluation logs.</p>
+<div id="fig-nine" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-nine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="./images/nine-digits.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1: Accuracy on nine-digit comparisons (left) and the expected share of groups with mixed rewards in eight draws per question (right), for different and matching prefixes."><img src="./images/nine-digits.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: Accuracy on nine-digit comparisons (left) and the expected share of groups with mixed rewards in eight draws per question (right), for different and matching prefixes.
+</figcaption></figure>
+</div>
+<p>Look at the green bars on the left of <a href="#fig-nine" class="quarto-xref">Figure 1</a>. Qwen and Gemma both scored 85.55%. On the right, the <strong>expected share of groups with mixed rewards</strong> was <strong>94.29% for Qwen</strong> and <strong>5.81% for Gemma</strong>.</p>
+<p>If we draw eight answers for each of the 256 questions, we have 256 groups, one per question. On average, we’d expect about <strong>241 groups</strong> to contain both correct and incorrect answers for Qwen. For Gemma, we’d expect about <strong>15</strong>.</p>
+<section id="sec-average" class="level3"><h3 class="anchored" data-anchor-id="sec-average">Can’t we just plug the average probability into the formula?</h3>
+<p>If we’re going to take an average anyway, why not average the probabilities of a correct answer first and apply the formula just once?</p>
+<p>Let’s try it with two questions. Imagine a model that always gets the first one right and always gets the second one wrong. Here are the rewards we’d see if we sampled eight answers to each question.</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: right;">P(correct)</th>
+<th style="text-align: left;">Rewards for eight draws</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Question 1</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: left;">1 1 1 1 1 1 1 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Question 2</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: left;">0 0 0 0 0 0 0 0</td>
+</tr>
+</tbody>
+</table>
+<p>Read the table one row at a time. The first row contains only ones. The second contains only zeros. <strong>For either question, the chance of seeing both rewards in the same group is 0%.</strong></p>
+<p>Now average the two probabilities, 100% and 0%. That gives us 50%. What happens if we plug that into the formula?</p>
+<p><span class="math display">\[
+1 - 0.5^8 - (1 - 0.5)^8 \approx 99.22\%
+\]</span></p>
+<p>We just saw two groups where the rewards could never mix. Yet the formula says we should expect mixed rewards in almost every group. What changed?</p>
+<p>In the demo below, slide the probability of a correct answer on question 1 from <strong>100%</strong> down to <strong>50%</strong>. The probability for question 2 rises by the same amount, keeping the average at 50%.</p>
+<div class="torque-demo" data-demo="/contents/files/examples/from-rl-to-agentic-rl/average-rewards.html" data-title="How does the chance of mixed rewards change when the mean stays fixed?"></div>
+<p>Only when both questions have a 50% chance of a correct answer do the two bars meet at 99.22%. By plugging the average into the formula, we’d assumed all along that the model had a fifty-fifty chance of getting each question right.</p>
+<p><strong>The mean probability stayed at 50%, yet the chance of mixed rewards went from 0% to 99.22%.</strong> We want to know what happens when we draw eight answers to the same question. That’s why I went row by row, calculated the chance of mixed rewards for each question, and then took the average.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Try both calculations with Gemma’s evaluation logs
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Run through Section 4 in Colab, then add a code cell to select the nine-digit questions where the first seven digits match.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> df.loc[</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    (df.condition <span class="op">==</span> <span class="st">"d9_shared"</span>) <span class="op">&amp;</span> (df.model <span class="op">==</span> <span class="st">"Gemma"</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"p_gold"</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Average the probabilities of a correct answer first.</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>mixed_probability(p.mean(), <span class="dv">8</span>)<span class="sc">:.2%}</span><span class="ss">"</span>)  <span class="co"># 70.97%</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate the chance of mixed rewards per question, then average.</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>mixed_probability(p, <span class="dv">8</span>)<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">"</span>)  <span class="co"># 5.81%</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The first calculation gives Gemma the same 85.68% chance of a correct answer on each of the 256 questions. The second uses the probability Gemma assigned to the correct answer on each question. That second calculation gives us <strong>5.81%</strong>, the green bar for Gemma on the right of <a href="#fig-nine" class="quarto-xref">Figure 1</a>.</p>
+</div>
+</div>
+</div>
+</section><section id="how-often-would-we-draw-a-correct-answer-on-those-37-misses" class="level3"><h3 class="anchored" data-anchor-id="how-often-would-we-draw-a-correct-answer-on-those-37-misses">How often would we draw a correct answer on those 37 misses?</h3>
+<p>In the last cell of the notebook, look at the results for <code>d9_shared</code>. On <strong>25 of the 37 questions</strong> Gemma missed, it gave the correct answer less than a 1% probability. Qwen had no such questions.</p>
+<p>Go back to the <a href="#sec-demo">demo in Step 3</a> and increase <strong>Group size</strong> from <strong>8</strong> to <strong>32</strong>. The recorded probabilities of A and B stay the same, so the number of correct answers during evaluation stays put too. Drawing more answers gives us a better chance of seeing both rewards, but we spend four times as many draws per question.</p>
+</section></section><section id="takeaways" class="level2"><h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
+<p>I thought the models would make more mistakes when the first few digits matched. After all, I had to read almost to the end of each number. On the nine-digit questions, Qwen did make more mistakes when the prefixes matched. Gemma actually got more questions right.</p>
+<p>Why did the models behave so differently? Changing the prefixes also changed the gap between the numbers and, as we saw with 33 and 65, which ending belonged to the larger number. These results alone can’t tell us which way the models read the numbers or which digits they used to make their choices.</p>
+<p>If I’d been putting together a training set before this experiment, I’d probably have started with the questions the model got wrong. I figured it would learn more from trying those again than from practicing questions it could already answer.</p>
+<p>But on 25 of Gemma’s 37 misses, the probability of a correct answer was below 1%. On a question like that, there’s a good chance we’ll get eight wrong answers in a row. Each answer earns zero points, and the group mean is zero too. With the rule from <a href="../2026-12-28_Group_Reward_Advantage/post.html">Part 1</a>, <strong>all eight advantages are zero</strong>, just as they would be if every answer were correct.</p>
+<p>Suppose we can sample a total of 128 answers per training step. <strong>Should we draw more answers to each question or show the model a wider variety of questions?</strong></p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: right;">Questions per step</th>
+<th style="text-align: right;">Draws per question</th>
+<th style="text-align: right;">Total draws</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">128</td>
+</tr>
+</tbody>
+</table>
+<p>With 32 draws per question, we’re more likely to see both correct and incorrect answers in a group than we are with eight draws. But we can only fit four different questions into a step. Which trade-off helps the model learn more?</p>
+<p>This time, I used the evaluation logs to estimate the chance of mixed rewards. In the next post, I’ll <strong>fix the sampling budget at 128 answers per step</strong> and train a model under each of the three settings above. I’ll use the same method to choose training questions in all three runs and compare the results on a fresh evaluation set that I’ll keep out of the selection process.</p>
+
+
+</section><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2>
+<div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section></div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/kcsgoodboy\.github\.io\/");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script><input type="hidden" id="giscus-base-theme" value="light"><input type="hidden" id="giscus-alt-theme" value="dark"><script>
+function loadGiscusWhenReady() {
+  // Function to get the theme based on body class
+  const getTheme = () => {
+    const baseTheme = document.getElementById('giscus-base-theme').value;
+    const altTheme = document.getElementById('giscus-alt-theme').value;
+    return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+  };
+  // Create the Giscus script and add it to the desired location
+  const loadGiscus = () => {
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "kcsgoodboy/kcsgoodboy.github.io";
+    script.dataset.repoId = "R_kgDOPRiawA";
+    script.dataset.category = "General";
+    script.dataset.categoryId = "DIC_kwDOPRiawM4CtfeS";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  };
+  // MutationObserver to detect when the 'quarto-light' or 'quarto-dark' class is added to the body
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes" && mutation.attributeName === "class") {
+        if (document.body.classList.contains('quarto-light') || document.body.classList.contains('quarto-dark')) {
+          loadGiscus();
+          observer.disconnect(); // Stop observing once Giscus is loaded
+          break;
+        }
+      }
+    }
+  });
+  // Start observing the body for class attribute changes
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+}
+loadGiscusWhenReady();
+</script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chanseok Kang · Ascent of Applied Wisdom</p>
+</div>   
+    <div class="nav-footer-center">
+       
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+<li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/goodboychan">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chanseokk/">
+      <i class="bi bi-linkedin" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+</div>
+  </div>
+</footer><script>var lightboxQuarto = GLightbox({"closeEffect":"fade","descPosition":"bottom","loop":false,"openEffect":"fade","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+</body>
+</html>
