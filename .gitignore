@@ -22,3 +22,7 @@ projects/reward-learning-dryer/assets/CASE26_0577_MS.pdf
 /_pages/
 /.pages-build-*/
 /.pages-previous-*/
+
+# Local incremental build state and encoded images
+/.build-cache/
+/site-render-*/

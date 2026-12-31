@@ -24,6 +24,14 @@ jobs:
         with:
           node-version: 22
 
+      - name: Reuse optimized images
+        uses: actions/cache@v4
+        with:
+          path: .build-cache/images
+          key: pages-images-${{ runner.os }}-${{ hashFiles('tools/pages/optimize.mjs', 'tools/pages/package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            pages-images-${{ runner.os }}-${{ hashFiles('tools/pages/optimize.mjs', 'tools/pages/package-lock.json') }}-
+
       - name: Optimize Pages assets
         run: |
           npm ci --prefix tools/pages

@@ -30,18 +30,79 @@ build_pages <- function() {
   message("Verified site ready in _pages/")
 }
 
-if (!file.exists("tools/pages/node_modules/sharp/package.json")) {
-  run_step("npm", c("ci", "--prefix", "tools/pages"))
-}
-run_step("python3", "tools/generate_recent_activities.py")
-babelquarto::render_website(preview = FALSE)
+source("tools/incremental.R")
 
-# Standalone demos switch languages via ?lang=, so keep BabelQuarto from
-# pointing them at nonexistent .ko.html translations.
-examples <- "contents/files/examples"
-for (output in c("_site", "_site/ko")) {
-  file.copy(examples, file.path(output, "contents/files"),
-            recursive = TRUE, overwrite = TRUE) || stop("Could not copy examples")
+main <- function(args) {
+  forced <- character()
+  if (identical(args, "--help")) {
+    cat("Usage: Rscript tools/build_site.R [--full | --file path/to/file.qmd]\n")
+    return(invisible(NULL))
+  }
+  if (length(args) == 2L && args[1] == "--file") {
+    forced <- as.character(fs::path_rel(normalizePath(args[2], mustWork = TRUE)))
+    if (!endsWith(forced, ".qmd") || !forced %in% source_files()) stop("Not a project QMD: ", forced)
+  } else if (length(args) && !identical(args, "--full")) {
+    stop("Expected --full or --file path/to/file.qmd")
+  }
+
+  if (!file.exists("tools/pages/node_modules/sharp/package.json")) {
+    run_step("npm", c("ci", "--prefix", "tools/pages"))
+  }
+  run_step("python3", "tools/generate_recent_activities.py")
+  fs::dir_create(".build-cache")
+  state <- ".build-cache/build.rds"
+  now <- snapshot()
+  old <- if (file.exists(state)) tryCatch(readRDS(state), error = function(e) NULL)
+  plan <- if (!identical(args, "--full")) plan_build(old, now, forced)
+  if (!is.null(plan) && !length(plan$docs) && !length(plan$resources)) {
+    if (file.exists("_pages/.nojekyll") && identical(old$distribution, distribution())) {
+      message("No changes since the last verified build.")
+      return(invisible(NULL))
+    }
+    message("No render changes. Refreshing verified distribution from image cache.")
+    build_pages()
+    old$distribution <- distribution()
+    saveRDS(old, state)
+    return(invisible(NULL))
+  }
+  # Quarto skips project inputs if the workspace path contains a dot-directory.
+  work <- tempfile("site-render-", tmpdir = getwd())
+  dir.create(work)
+  on.exit(unlink(work, recursive = TRUE), add = TRUE)
+  site <- file.path(work, "site")
+  if (!is.null(plan)) {
+    message("Incremental build: ", length(plan$docs), " QMD, ", length(plan$resources), " assets")
+    tryCatch(render_changes(work, site, plan), error = function(e) {
+      message("Incremental render failed: ", conditionMessage(e), ". Retrying full build.")
+      plan <<- NULL
+    })
+  }
+  if (is.null(plan)) {
+    message("Full bilingual render")
+    project <- file.path(work, "project")
+    copy_sources(project)
+    babelquarto::render_website(project_path = project, preview = FALSE)
+    site <- file.path(project, "_site")
+  }
+
+  # Standalone demos use ?lang= rather than BabelQuarto's alternate URLs.
+  for (output in c(site, file.path(site, "ko"))) {
+    if (!file.copy("contents/files/examples", file.path(output, "contents/files"),
+                   recursive = TRUE, overwrite = TRUE)) stop("Could not copy examples")
+  }
+  previous <- file.path(work, "previous")
+  if (dir.exists("_site")) fs::file_move("_site", previous)
+  tryCatch({
+    fs::file_move(site, "_site")
+    build_pages()
+  }, error = function(e) {
+    if (dir.exists("_site")) fs::file_move("_site", file.path(work, "failed"))
+    if (dir.exists(previous)) fs::file_move(previous, "_site")
+    stop(e)
+  })
+  now$outputs <- outputs()
+  now$distribution <- distribution()
+  saveRDS(now, state)
 }
 
-build_pages()
+main(commandArgs(trailingOnly = TRUE))

@@ -2,9 +2,31 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 
 const input = '_site';
+const cache = '.build-cache/images';
+fs.mkdirSync(cache, {recursive: true});
+let hits = 0, misses = 0;
+
+// Include the implementation and encoder versions so option changes invalidate old results.
+const version = createHash('sha256').update(fs.readFileSync(new URL(import.meta.url)))
+  .update(JSON.stringify(sharp.versions)).digest('hex');
+async function encode(data, kind, transform) {
+  const key = createHash('sha256').update(version).update(kind).update(data).digest('hex');
+  const file = path.join(cache, key);
+  if (fs.existsSync(file)) {
+    hits++;
+    return fs.readFileSync(file);
+  }
+  misses++;
+  const result = await transform(sharp(data, {animated: kind === 'full'}));
+  const tmp = file + '.' + process.pid;
+  fs.writeFileSync(tmp, result);
+  fs.renameSync(tmp, file);
+  return result;
+}
 const output = process.argv[2] || '_pages';
 const origin = 'https://kcsgoodboy.github.io';
 const files = fs.readdirSync(input, {recursive: true})
@@ -70,17 +92,20 @@ for (const p of files) {
   }
   let dest = p;
   if (base === 'contents/images/favicon.png') {
-    data = await sharp(data).resize(128, 128).png().toBuffer();
+    data = await encode(data, 'icon', image => image.resize(128, 128).png().toBuffer());
   } else if (/\.(png|gif|jpe?g)$/i.test(p) && data.length > 256 * 1024) {
-    const image = sharp(data, {animated: true});
-    const meta = await image.metadata();
-    const quality = meta.format === 'gif' ? 80 : 90;
-    if (meta.format === 'jpeg') image.autoOrient();
-    const encoded = await image.webp({quality, effort: 4}).toBuffer();
-    const result = await sharp(encoded).metadata();
-    // Do not replace animations if encoding alters timing or loop behavior.
-    if (encoded.length < data.length && meta.pages === result.pages &&
-        meta.loop === result.loop && JSON.stringify(meta.delay) === JSON.stringify(result.delay)) {
+    const encoded = await encode(data, 'full', async image => {
+      const meta = await image.metadata();
+      const quality = meta.format === 'gif' ? 80 : 90;
+      if (meta.format === 'jpeg') image.autoOrient();
+      const buf = await image.webp({quality, effort: 4}).toBuffer();
+      const result = await sharp(buf).metadata();
+      // An empty cache entry records that the original must be retained.
+      if (buf.length >= data.length || meta.pages !== result.pages || meta.loop !== result.loop ||
+          JSON.stringify(meta.delay) !== JSON.stringify(result.delay)) return Buffer.alloc(0);
+      return buf;
+    });
+    if (encoded.length) {
       data = encoded;
       dest = p + '.webp';
       converted++;
@@ -96,7 +121,8 @@ const small = new Map();
 for (const p of thumbs.keys()) {
   const dest = targets.get(p);
   if (!small.has(dest)) {
-    const buf = await sharp(read(p)).resize({width: 720, withoutEnlargement: true}).webp({quality: 84}).toBuffer();
+    const buf = await encode(read(p), 'thumbnail', image =>
+      image.resize({width: 720, withoutEnlargement: true}).webp({quality: 84}).toBuffer());
     if (buf.length < fs.statSync(path.join(output, dest)).size) {
       write(dest + '.thumb.webp', buf);
       small.set(dest, dest + '.thumb.webp');
@@ -129,6 +155,7 @@ for (const page of pages) {
   });
   write(page, html);
 }
+console.log(`Image cache: ${hits} hits, ${misses} misses`);
 const mib = bytes => (bytes / 1048576).toFixed(1);
 const before = [...sizes.values()].reduce((a,b) => a+b,0);
 console.log(`Pages: ${mib(before)} -> ${mib(written)} MiB, shared ${mib(shared)} MiB, ${converted} WebP conversions`);
